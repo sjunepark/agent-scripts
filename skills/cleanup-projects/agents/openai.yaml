@@ -1,0 +1,6 @@
+interface:
+  display_name: "Cleanup Projects"
+  short_description: "Reclaim disk space from a folder of local code projects"
+  default_prompt: "Use $cleanup-projects to inventory my projects folder, delete regenerable build and dependency output, and propose which old projects can be removed safely."
+policy:
+  allow_implicit_invocation: false

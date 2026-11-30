@@ -1,0 +1,35 @@
+{
+  "skill_name": "cleanup-projects",
+  "positive": [
+    {
+      "prompt": "Use $cleanup-projects on ~/code: remove node_modules, Rust target folders, and other build output so I get storage back.",
+      "reason": "Explicitly invokes the skill for regenerable output across a projects root."
+    },
+    {
+      "prompt": "$cleanup-projects: in ../ clean up old projects I no longer use that are already pushed to GitHub, plus build artifacts.",
+      "reason": "Explicitly invokes both tiers: artifacts and recoverable project retirement."
+    },
+    {
+      "prompt": "Use $cleanup-projects to show which repos in my IT folder only exist locally and how big they are, without deleting anything yet.",
+      "reason": "Explicitly invokes the inventory and local-only classification."
+    }
+  ],
+  "near_miss": [
+    {
+      "prompt": "In my IT folder, clean up files so I can get storage: old projects, build artifacts, node_modules.",
+      "reason": "In scope but does not explicitly invoke this manual-only skill."
+    },
+    {
+      "prompt": "Delete my merged local and remote Git branches in this repo.",
+      "reason": "Branch cleanup belongs to cleanup-branches."
+    },
+    {
+      "prompt": "C: is almost full; clear temp files, Windows.old, and update caches.",
+      "reason": "System storage cleanup belongs to windows-cleanup."
+    },
+    {
+      "prompt": "Run cargo clean in this project.",
+      "reason": "A single in-project command needs no projects-root workflow."
+    }
+  ]
+}
