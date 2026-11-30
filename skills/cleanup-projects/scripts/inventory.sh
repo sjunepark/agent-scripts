@@ -25,9 +25,8 @@
 #   no-commits      no commits yet
 #   no-remote       no remote; unpushed counts every commit
 #   local-remote    no remote can serve as verified off-machine evidence: each
-#                   is a local path, skipped by fetch --all, uses a
-#                   non-default fetch refspec, or shares its ref namespace
-#                   with another remote
+#                   is a local path or skipped by fetch --all, or any remote
+#                   has a non-default fetch refspec or a nested name
 #   unpushed        commits reachable from any ref or HEAD but from no
 #                   off-machine remote's tracking refs, or stashes
 #   local-changes   staged or unstaged edits (line-ending churn excluded),
@@ -230,28 +229,32 @@ for dir in "${dirs[@]}"; do
   # verified live: a network URL (a local-path or file:// remote is another
   # folder here), not skipped by `git fetch --all`, and only the default
   # refspec, so a prune fetch of that remote refreshes and prunes every ref used as
-  # evidence. No other remote may fetch into its namespace either (a nested
-  # name such as origin/backup, or a custom refspec targeting
-  # refs/remotes/origin/*), because --remotes=origin would count those refs.
+  # evidence. Because --remotes=<r> counts every ref under refs/remotes/<r>/,
+  # no other remote may be able to write there: a nested name such as
+  # origin/backup, or any custom or wildcard refspec. Rather than match
+  # patterns, trust remote refs at all only when every remote, qualifying or
+  # not, uses exactly its own default refspec and no name nests in another.
   remotes=$(git -C "$name" remote 2>/dev/null)
-  # "<remote> <destination>" for every fetch refspec of every remote.
-  dests=$(git -C "$name" config --get-regexp '^remote\..*\.fetch$' 2>/dev/null |
-    sed -E 's/^remote\.(.*)\.fetch [+]?[^:]*:?(.*)$/\1 \2/')
+  trusted=1
+  for o in $remotes; do
+    ospecs=$(git -C "$name" config --get-all "remote.$o.fetch" 2>/dev/null | sed 's/^+//' | sort -u)
+    [ "$ospecs" = "refs/heads/*:refs/remotes/$o/*" ] || trusted=0
+    for n in $remotes; do
+      case "$n" in "$o"/*) trusted=0 ;; esac
+    done
+  done
   remote=""
   exclude=()
   for r in $remotes; do
-    if printf '%s\n' "$dests" | awk -v r="$r" '$1 != r && index($2, "refs/remotes/" r "/") == 1 { f = 1 } END { exit !f }'; then
-      continue
-    fi
+    [ "$trusted" = 1 ] || break
     url=$(g remote get-url "$r")
     # skipDefaultUpdate is the older name for skipFetchAll; either one set to
     # true disqualifies the remote, whatever their precedence.
     skip=$(git -C "$name" config --bool "remote.$r.skipFetchAll" 2>/dev/null)
     [ "$(git -C "$name" config --bool "remote.$r.skipDefaultUpdate" 2>/dev/null)" = true ] && skip=true
-    specs=$(git -C "$name" config --get-all "remote.$r.fetch" 2>/dev/null | sed 's/^+//' | sort -u)
     if printf '%s' "$url" | grep -Eq '^[A-Za-z][A-Za-z0-9+.-]*://|^[^/\\]+@[^/\\]+:' &&
       ! printf '%s' "$url" | grep -q '^file://' &&
-      [ "$skip" != true ] && [ "$specs" = "refs/heads/*:refs/remotes/$r/*" ]; then
+      [ "$skip" != true ]; then
       exclude+=("--remotes=$r")
       [ -z "$remote" ] && remote=$url
     fi

@@ -63,10 +63,10 @@ what to inspect.
 - `has-worktrees`: deleting the main repository breaks its linked worktrees;
   inspect each. `has-submodules`: check each submodule the same way.
   `contains-repos`: inventory that folder as its own root. `local-remote`: no
-  remote can be verified live (local path, `skipFetchAll` or
-  `skipDefaultUpdate`, another remote fetching into its namespace, or a
-  non-default fetch refspec such as a single-branch clone). `bare`: other
-  clones may push here.
+  remote can be verified live: each is a local path or set to `skipFetchAll`
+  or `skipDefaultUpdate`, or any remote has a non-default fetch refspec
+  (such as a single-branch clone) or a name nested in another's. `bare`:
+  other clones may push here.
   `unknown`: Git failed, so treat it as local-only work.
 - A third-party remote is re-clonable; local edits to it still count.
 - Exclude active projects: the current working directory, recent commits or
