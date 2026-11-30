@@ -24,7 +24,9 @@
 #   bare            a bare repository (may be some other clone's only remote)
 #   no-commits      no commits yet
 #   no-remote       no remote; unpushed counts every commit
-#   local-remote    every remote is a local path, so no off-machine copy exists
+#   local-remote    no remote can serve as verified off-machine evidence: each
+#                   is a local path, skipped by fetch --all, or uses a
+#                   non-default fetch refspec
 #   unpushed        commits reachable from any ref or HEAD but from no
 #                   off-machine remote's tracking refs, or stashes
 #   local-changes   staged or unstaged edits (line-ending churn excluded),
@@ -124,9 +126,28 @@ emit_artifact() {
   [ -n "$kind" ] || return 0
   # A folder holding files tracked by Git is source, such as a test fixture
   # named node_modules, whatever its name.
+  # When Git cannot answer inside a repository, the folder goes to review too.
   case "$kind" in
     review:*) ;;
-    *) [ -n "$(git -C "$path" ls-files -- . 2>/dev/null | head -n1)" ] && kind=review:tracked-files ;;
+    *)
+      local tracked p
+      if git -C "$path" rev-parse --git-dir >/dev/null 2>&1; then
+        if tracked=$(git -C "$path" ls-files -- . 2>/dev/null); then
+          [ -n "$tracked" ] && kind=review:tracked-files
+        else
+          kind=review:git-unreadable
+        fi
+      else
+        p=$path
+        while [ "$p" != . ] && [ "$p" != "${p%/*}" ]; do
+          p=${p%/*}
+          if [ -e "$p/.git" ]; then
+            kind=review:git-unreadable
+            break
+          fi
+        done
+      fi
+      ;;
   esac
   if [ "$sizes" = 1 ]; then
     printf 'ARTIFACT\t%s\t%s\t%s\n' "$kind" "$(size_mb "$path")" "$path"
@@ -201,15 +222,21 @@ for dir in "${dirs[@]}"; do
   g() { git -C "$name" "$@" 2>/dev/null || echo 1 >"$fail_flag"; }
   count() { local out; out=$(g "$@") && [ -n "$out" ] && printf '%s\n' "$out" | wc -l | tr -d ' ' || echo 0; }
 
-  # Only remotes with a network URL are off-machine copies; a local-path or
-  # file:// remote is another folder here, so its refs never count as pushed.
+  # A remote's tracking refs count as an off-machine copy only when they can be
+  # verified live: a network URL (a local-path or file:// remote is another
+  # folder here), included in `git fetch --all`, and only the default refspec,
+  # so `git fetch --all --prune` refreshes and prunes every ref used as
+  # evidence.
   remotes=$(git -C "$name" remote 2>/dev/null)
   remote=""
   exclude=()
   for r in $remotes; do
     url=$(g remote get-url "$r")
+    skip=$(git -C "$name" config --bool "remote.$r.skipFetchAll" 2>/dev/null)
+    specs=$(git -C "$name" config --get-all "remote.$r.fetch" 2>/dev/null | sed 's/^+//' | sort -u)
     if printf '%s' "$url" | grep -Eq '^[A-Za-z][A-Za-z0-9+.-]*://|^[^/\\]+@[^/\\]+:' &&
-      ! printf '%s' "$url" | grep -q '^file://'; then
+      ! printf '%s' "$url" | grep -q '^file://' &&
+      [ "$skip" != true ] && [ "$specs" = "refs/heads/*:refs/remotes/$r/*" ]; then
       exclude+=("--remotes=$r")
       [ -z "$remote" ] && remote=$url
     fi
