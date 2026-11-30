@@ -64,7 +64,8 @@ what to inspect.
   inspect each. `has-submodules`: check each submodule the same way.
   `contains-repos`: inventory that folder as its own root. `local-remote`: no
   remote can be verified live (local path, `skipFetchAll` or
-  `skipDefaultUpdate`, or a non-default
+  `skipDefaultUpdate`, another remote fetching into its namespace, or a
+  non-default
   fetch refspec such as a single-branch clone). `bare`: other clones may push
   here.
   `unknown`: Git failed, so treat it as local-only work.
