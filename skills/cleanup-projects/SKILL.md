@@ -59,15 +59,14 @@ what to inspect.
   them before proposing deletion: ignored `input/`, `outputs/`, `testdata/`,
   `.env`, or local settings are often the only copy of real data.
 - `unpushed` counts commits reachable from any branch, tag, HEAD, or worktree
-  but from no remote-tracking ref.
+  but from no qualifying off-machine remote's tracking refs.
 - `has-worktrees`: deleting the main repository breaks its linked worktrees;
   inspect each. `has-submodules`: check each submodule the same way.
   `contains-repos`: inventory that folder as its own root. `local-remote`: no
   remote can be verified live (local path, `skipFetchAll` or
   `skipDefaultUpdate`, another remote fetching into its namespace, or a
-  non-default
-  fetch refspec such as a single-branch clone). `bare`: other clones may push
-  here.
+  non-default fetch refspec such as a single-branch clone). `bare`: other
+  clones may push here.
   `unknown`: Git failed, so treat it as local-only work.
 - A third-party remote is re-clonable; local edits to it still count.
 - Exclude active projects: the current working directory, recent commits or
