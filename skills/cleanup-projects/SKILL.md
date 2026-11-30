@@ -63,7 +63,8 @@ what to inspect.
 - `has-worktrees`: deleting the main repository breaks its linked worktrees;
   inspect each. `has-submodules`: check each submodule the same way.
   `contains-repos`: inventory that folder as its own root. `local-remote`: no
-  remote can be verified live (local path, `skipFetchAll`, or a non-default
+  remote can be verified live (local path, `skipFetchAll` or
+  `skipDefaultUpdate`, or a non-default
   fetch refspec such as a single-branch clone). `bare`: other clones may push
   here.
   `unknown`: Git failed, so treat it as local-only work.
@@ -75,9 +76,11 @@ Act in tiers:
 
 1. **Recoverable**: `clean-pushed` and inactive. The row is judged from
    local remote-tracking refs and a scan that may be minutes old, so
-   immediately before deleting each one, run `git fetch --all --prune` in it
-   and require it to succeed, then rerun the inventory with
-   `--only <project>` and require `clean-pushed` again. That catches a
+   immediately before deleting each one, run `git fetch --prune <remote>`
+   for every name `git remote` lists and require each to succeed (an
+   explicit fetch, unlike `--all`, honors no skip settings), then rerun the
+   inventory with `--only <project>` and require `clean-pushed` again. That
+   catches a
    deleted remote or remote branch and files written since the scan;
    otherwise leave the project and list it for the user. A request to remove
    old pushed projects authorizes these once verified; present the list with

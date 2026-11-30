@@ -227,15 +227,18 @@ for dir in "${dirs[@]}"; do
 
   # A remote's tracking refs count as an off-machine copy only when they can be
   # verified live: a network URL (a local-path or file:// remote is another
-  # folder here), included in `git fetch --all`, and only the default refspec,
-  # so `git fetch --all --prune` refreshes and prunes every ref used as
+  # folder here), not skipped by `git fetch --all`, and only the default
+  # refspec, so a prune fetch of that remote refreshes and prunes every ref used as
   # evidence.
   remotes=$(git -C "$name" remote 2>/dev/null)
   remote=""
   exclude=()
   for r in $remotes; do
     url=$(g remote get-url "$r")
+    # skipDefaultUpdate is the older name for skipFetchAll; either one set to
+    # true disqualifies the remote, whatever their precedence.
     skip=$(git -C "$name" config --bool "remote.$r.skipFetchAll" 2>/dev/null)
+    [ "$(git -C "$name" config --bool "remote.$r.skipDefaultUpdate" 2>/dev/null)" = true ] && skip=true
     specs=$(git -C "$name" config --get-all "remote.$r.fetch" 2>/dev/null | sed 's/^+//' | sort -u)
     if printf '%s' "$url" | grep -Eq '^[A-Za-z][A-Za-z0-9+.-]*://|^[^/\\]+@[^/\\]+:' &&
       ! printf '%s' "$url" | grep -q '^file://' &&
