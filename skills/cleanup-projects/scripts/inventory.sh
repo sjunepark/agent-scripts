@@ -138,13 +138,16 @@ emit_artifact() {
           kind=review:git-unreadable
         fi
       else
+        # Git failed here, so any .git in the folder itself or an ancestor
+        # means broken repository metadata rather than plain output.
         p=$path
-        while [ "$p" != . ] && [ "$p" != "${p%/*}" ]; do
-          p=${p%/*}
+        while :; do
           if [ -e "$p/.git" ]; then
             kind=review:git-unreadable
             break
           fi
+          [ "$p" = . ] || [ "$p" = "${p%/*}" ] && break
+          p=${p%/*}
         done
       fi
       ;;
