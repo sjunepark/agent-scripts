@@ -142,7 +142,7 @@ emit_artifact() {
         # means broken repository metadata rather than plain output.
         p=$path
         while :; do
-          if [ -e "$p/.git" ]; then
+          if { [ -e "$p/.git" ] || [ -L "$p/.git" ]; }; then
             kind=review:git-unreadable
             break
           fi
@@ -208,7 +208,7 @@ for dir in "${dirs[@]}"; do
   # A folder inside a parent repository has a non-empty prefix; only a
   # repository root (or linked worktree root) carries its own git evidence.
   if ! prefix=$(git -C "$name" rev-parse --show-prefix 2>/dev/null) || [ -n "$prefix" ]; then
-    if [ -e "$name/.git" ]; then
+    if { [ -e "$name/.git" ] || [ -L "$name/.git" ]; }; then
       # Has a .git but git refused it (for example dubious ownership).
       project_row "$name" unknown "${dash[@]}" "$sz"
     elif [ -n "$(find "$name" -mindepth 2 -maxdepth 4 -name .git -print -quit 2>/dev/null)" ]; then
