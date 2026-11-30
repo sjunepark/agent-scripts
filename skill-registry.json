@@ -28,6 +28,7 @@
         "address-pr-feedback",
         "agents-md-writer",
         "cleanup-branches",
+        "cleanup-projects",
         "code-review",
         "consult-mytech",
         "context7-cli",
@@ -214,6 +215,12 @@
     },
     {
       "name": "cleanup-branches",
+      "source": "agent-scripts",
+      "manager": "skills-cli",
+      "mode": "copy"
+    },
+    {
+      "name": "cleanup-projects",
       "source": "agent-scripts",
       "manager": "skills-cli",
       "mode": "copy"

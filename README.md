@@ -82,6 +82,11 @@ local and remote Git branches. It decides routine deletions from repository and
 PR evidence, preserves active or retained work, and asks only about consequential
 unresolved cases. It is included in the `dev` project profile.
 
+Use [$cleanup-projects](skills/cleanup-projects/SKILL.md) to reclaim disk space
+in a folder of local projects. It deletes verified build and dependency output,
+retires projects recoverable from their remotes, and asks item by item before
+removing work that exists only locally. It is included in the `dev` profile.
+
 Use [$address-issues](skills/address-issues/SKILL.md) for a specified GitHub
 issue or a confirmed issue queue, through reviewed PR merge and verified
 resolution. Multiple mode requires Codex app task tools and runs one
