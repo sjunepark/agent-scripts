@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Read-only inventory of a folder of local projects for storage cleanup.
 #
-# Usage: inventory.sh <projects-root> [--sizes]
+# Usage: inventory.sh <projects-root> [--sizes] [--only <project>]
+#
+# --only prints just that top-level project's PROJECT row, for the recheck
+# immediately before deleting it.
 #
 # Prints three tab-separated sections:
 #   ARTIFACT  kind  [size_mb]  path
@@ -11,7 +14,8 @@
 #
 # ARTIFACT kinds: node-modules, rust-target, python-venv, python-cache,
 # framework-cache, dotnet-build. Kinds starting with "review:" (preserved
-# copies, deploy output, unverified target or venv folders) are not routine.
+# copies, deploy output, unverified target or venv folders, folders holding
+# files tracked by Git) are not routine.
 #
 # PROJECT states, first match wins:
 #   unknown         a git command failed; treat as local-only work
@@ -20,10 +24,10 @@
 #   bare            a bare repository (may be some other clone's only remote)
 #   no-commits      no commits yet
 #   no-remote       no remote; unpushed counts every commit
-#   local-remote    the remote is a local path, which is not an off-machine copy
+#   local-remote    every remote is a local path, so no off-machine copy exists
 #   unpushed        commits reachable from any ref or HEAD but from no
-#                   remote-tracking ref, or stashes
-#   local-changes   edits to tracked files (line-ending churn excluded),
+#                   off-machine remote's tracking refs, or stashes
+#   local-changes   staged or unstaged edits (line-ending churn excluded),
 #                   untracked files, or ignored files that are not verified
 #                   generated output
 #   has-worktrees   linked worktrees, whose state is reported separately only
@@ -37,14 +41,31 @@
 
 set -u
 export GIT_OPTIONAL_LOCKS=0 # keep git status from refreshing the index
+# Inherited repository overrides would make git -C inspect another repository.
+unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_INDEX_FILE GIT_OBJECT_DIRECTORY \
+  GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_NAMESPACE
 
-root=${1:-}
-sizes=0
-[ "${2:-}" = "--sizes" ] && sizes=1
-if [ -z "$root" ] || [ ! -d "$root" ]; then
-  echo "usage: inventory.sh <projects-root> [--sizes]" >&2
+usage() {
+  echo "usage: inventory.sh <projects-root> [--sizes] [--only <project>]" >&2
   exit 2
-fi
+}
+root=${1:-}
+{ [ -n "$root" ] && [ -d "$root" ]; } || usage
+shift
+sizes=0
+only=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --sizes) sizes=1 ;;
+    --only)
+      [ $# -ge 2 ] || usage
+      only=${2%/}
+      shift
+      ;;
+    *) usage ;;
+  esac
+  shift
+done
 cd "$root" || exit 2
 
 size_mb() {
@@ -101,6 +122,12 @@ emit_artifact() {
   artifact_kind "$path"
   kind=$KIND
   [ -n "$kind" ] || return 0
+  # A folder holding files tracked by Git is source, such as a test fixture
+  # named node_modules, whatever its name.
+  case "$kind" in
+    review:*) ;;
+    *) [ -n "$(git -C "$path" ls-files -- . 2>/dev/null | head -n1)" ] && kind=review:tracked-files ;;
+  esac
   if [ "$sizes" = 1 ]; then
     printf 'ARTIFACT\t%s\t%s\t%s\n' "$kind" "$(size_mb "$path")" "$path"
   else
@@ -111,7 +138,7 @@ emit_artifact() {
 # -prune keeps find out of matched folders and .git, which is what makes this
 # fast enough to run on a whole projects root. A pruned non-.NET bin/obj is
 # not searched further; dependency folders rarely live inside one.
-find . -name .git -prune -o -type d \( \
+[ -z "$only" ] && find . -name .git -prune -o -type d \( \
   -name node_modules -o -name target -o -name .venv -o -name venv \
   -o -name __pycache__ -o -name .pytest_cache -o -name .mypy_cache \
   -o -name .ruff_cache -o -name .next -o -name .nuxt -o -name .svelte-kit \
@@ -141,7 +168,8 @@ project_row() {
   printf 'PROJECT\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$@"
 }
 
-for dir in */ .[!.]*/; do
+if [ -n "$only" ]; then dirs=("$only/"); else dirs=(*/ .[!.]*/); fi
+for dir in "${dirs[@]}"; do
   [ -d "$dir" ] || continue
   name=${dir%/}
   [ "$name" = node_modules ] && continue
@@ -173,9 +201,19 @@ for dir in */ .[!.]*/; do
   g() { git -C "$name" "$@" 2>/dev/null || echo 1 >"$fail_flag"; }
   count() { local out; out=$(g "$@") && [ -n "$out" ] && printf '%s\n' "$out" | wc -l | tr -d ' ' || echo 0; }
 
-  remote_name=$(git -C "$name" remote 2>/dev/null | head -n1)
+  # Only remotes with a network URL are off-machine copies; a local-path or
+  # file:// remote is another folder here, so its refs never count as pushed.
+  remotes=$(git -C "$name" remote 2>/dev/null)
   remote=""
-  [ -n "$remote_name" ] && remote=$(g remote get-url "$remote_name")
+  exclude=()
+  for r in $remotes; do
+    url=$(g remote get-url "$r")
+    if printf '%s' "$url" | grep -Eq '^[A-Za-z][A-Za-z0-9+.-]*://|^[^/\\]+@[^/\\]+:' &&
+      ! printf '%s' "$url" | grep -q '^file://'; then
+      exclude+=("--remotes=$r")
+      [ -z "$remote" ] && remote=$url
+    fi
+  done
   last=$(git -C "$name" log --all -1 --format=%cs 2>/dev/null)
   [ -z "$last" ] && last=none
 
@@ -183,11 +221,13 @@ for dir in */ .[!.]*/; do
     # --numstat honors --ignore-cr-at-eol (--name-only does not), but shows
     # 0/0 for line-ending churn and also for added, deleted, or renamed empty
     # files and mode changes, so those are collected separately.
-    real=$({
-      g diff --ignore-cr-at-eol --numstat HEAD | awk -F '\t' '!($1 == "0" && $2 == "0") { print $3 }'
-      g diff --name-only --diff-filter=ADRCT HEAD
-      g diff --summary HEAD | sed -n 's/^ mode change [0-7]* => [0-7]* //p'
-    } | sort -u | wc -l | tr -d ' ')
+    # The index and the working tree are each compared with HEAD: content
+    # staged and then reverted in the working tree shows only with --cached.
+    real=$(for c in "" --cached; do
+      g diff $c --ignore-cr-at-eol --numstat HEAD | awk -F '\t' '!($1 == "0" && $2 == "0") { print $3 }'
+      g diff $c --name-only --diff-filter=ADRCT HEAD
+      g diff $c --summary HEAD | sed -n 's/^ mode change [0-7]* => [0-7]* //p'
+    done | sort -u | wc -l | tr -d ' ')
   else
     # Unborn HEAD (new repo or orphan branch): every staged file is local work.
     real=$(count ls-files)
@@ -195,7 +235,7 @@ for dir in */ .[!.]*/; do
   untracked=$(count ls-files --others --exclude-standard)
   ignored=$(g status --ignored --porcelain --untracked-files=normal | sed -n 's/^!! //p' | count_ignored_other "$name")
   # --all covers every branch, tag, other ref, HEAD and worktree HEADs.
-  unpushed=$(count rev-list --all --not --remotes)
+  unpushed=$(count rev-list --all --not ${exclude[@]+"${exclude[@]}"})
   stashes=$(count stash list)
   worktrees=$(($(count worktree list) - 1))
   submodules=$(count submodule status)
@@ -204,10 +244,9 @@ for dir in */ .[!.]*/; do
     state=unknown
   elif [ "$last" = none ]; then
     state=no-commits
-  elif [ -z "$remote" ]; then
+  elif [ -z "$remotes" ]; then
     state=no-remote
-  elif ! printf '%s' "$remote" | grep -Eq '^[A-Za-z][A-Za-z0-9+.-]*://|^[^/\\]+@[^/\\]+:' ||
-    printf '%s' "$remote" | grep -q '^file://'; then
+  elif [ -z "$remote" ]; then
     state=local-remote
   elif [ "$unpushed" -gt 0 ] || [ "$stashes" -gt 0 ]; then
     state=unpushed
@@ -224,6 +263,7 @@ for dir in */ .[!.]*/; do
     "$unpushed" "$stashes" "$worktrees" "${remote:--}" "$sz"
 done
 
+[ -n "$only" ] && exit 0
 find . -maxdepth 1 -type f -size +10M 2>/dev/null | sort | while IFS= read -r f; do
   if [ "$sizes" = 1 ]; then
     printf 'LOOSE\t%s\t%s\n' "$(size_mb "$f")" "$f"

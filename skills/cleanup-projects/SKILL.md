@@ -71,13 +71,16 @@ what to inspect.
 
 Act in tiers:
 
-1. **Recoverable**: `clean-pushed` and inactive. The row is judged from local
-   remote-tracking refs, so immediately before deleting run
-   `git fetch --prune` for its remote and confirm it succeeds and that
-   `git rev-list --all --not --remotes` is still empty; a deleted remote or a
-   deleted remote branch shows up only then. A request to remove old pushed
-   projects authorizes these once verified; present the list with total size
-   in one confirmation when inactivity is inferred rather than stated.
+1. **Recoverable**: `clean-pushed` and inactive. The row is judged from
+   local remote-tracking refs and a scan that may be minutes old, so
+   immediately before deleting each one, run `git fetch --all --prune` in it
+   and require it to succeed, then rerun the inventory with
+   `--only <project>` and require `clean-pushed` again. That catches a
+   deleted remote or remote branch and files written since the scan;
+   otherwise leave the project and list it for the user. A request to remove
+   old pushed projects authorizes these once verified; present the list with
+   total size in one confirmation when inactivity is inferred rather than
+   stated.
 2. **Local-only work**: every other state, plus `LOOSE` files such as backup
    bundles. Delete only with an item-specific yes. Ask in grouped multi-select
    questions by size, each option naming what would be lost (commit count,
