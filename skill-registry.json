@@ -44,6 +44,7 @@
       "skills": [
         "dart-dsd",
         "darty",
+        "edgartools",
         "kasb",
         "kisnet-ytm",
         "krx-cli",
@@ -97,6 +98,10 @@
     "darty": {
       "kind": "external",
       "location": "https://github.com/cpaikr/darty/tree/main/skill/darty"
+    },
+    "edgartools-manual": {
+      "kind": "external",
+      "location": "https://github.com/dgunning/edgartools/tree/main/edgar/ai/skills"
     },
     "impeccable": {
       "kind": "external",
@@ -261,6 +266,11 @@
       "manager": "skills-cli",
       "mode": "copy",
       "fullDepth": true
+    },
+    {
+      "name": "edgartools",
+      "source": "edgartools-manual",
+      "manager": "manual"
     },
     {
       "name": "excel",
