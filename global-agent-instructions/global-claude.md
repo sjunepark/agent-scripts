@@ -75,6 +75,12 @@ rather than middle dots (·) for lists, hyphens rather than en or em dashes,
 that units, currency, or formulas require. Repository Markdown and code keep
 their own conventions.
 
+Prose written for people, in any language and format, reads as a person wrote
+it: say the point directly instead of through nominalized or cleft frames
+("평가액이 같은 이유는" rather than "평가액이 같은 것은"; "~하는 것은 ~입니다"),
+translationese, stacked hedges, significance filler, or a closing restatement.
+Cut asides that repeat or justify what the reader did not ask about.
+
 ## Delegation
 
 Use subagents for bounded reconnaissance or independent work when they reduce
