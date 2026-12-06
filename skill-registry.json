@@ -10,7 +10,6 @@
   "global": {
     "baseline": [
       "codex-cleanup",
-      "interview",
       "pdf-to-markdown",
       "sjskills"
     ]
@@ -19,16 +18,13 @@
     "dev": {
       "access": "public",
       "skills": [
-        "address-pr-feedback",
         "cleanup-branches",
         "cleanup-projects",
         "code-review",
         "consult-mytech",
         "context7-cli",
-        "create-pr",
-        "delegate",
-        "develop-skills",
         "explore-repo",
+        "github-pr",
         "harmonize-docs",
         "merge-branch"
       ]
@@ -162,20 +158,11 @@
     "codex-cleanup": [
       ".agents"
     ],
-    "delegate": [
-      ".agents"
-    ],
     "impeccable": [
       ".claude"
     ]
   },
   "skills": [
-    {
-      "name": "address-pr-feedback",
-      "source": "agent-scripts",
-      "manager": "skills-cli",
-      "mode": "copy"
-    },
     {
       "name": "cagr-research",
       "source": "kicpa",
@@ -225,12 +212,6 @@
       "manager": "manual"
     },
     {
-      "name": "create-pr",
-      "source": "agent-scripts",
-      "manager": "skills-cli",
-      "mode": "copy"
-    },
-    {
       "name": "crowe-design",
       "source": "kicpa",
       "manager": "skills-cli",
@@ -245,18 +226,6 @@
     {
       "name": "darty",
       "source": "darty",
-      "manager": "skills-cli",
-      "mode": "copy"
-    },
-    {
-      "name": "delegate",
-      "source": "agent-scripts",
-      "manager": "skills-cli",
-      "mode": "copy"
-    },
-    {
-      "name": "develop-skills",
-      "source": "agent-scripts",
       "manager": "skills-cli",
       "mode": "copy"
     },
@@ -285,6 +254,12 @@
       "mode": "copy"
     },
     {
+      "name": "github-pr",
+      "source": "agent-scripts",
+      "manager": "skills-cli",
+      "mode": "copy"
+    },
+    {
       "name": "harmonize-docs",
       "source": "agent-scripts",
       "manager": "skills-cli",
@@ -294,12 +269,6 @@
       "name": "impeccable",
       "source": "impeccable",
       "manager": "manual"
-    },
-    {
-      "name": "interview",
-      "source": "agent-scripts",
-      "manager": "skills-cli",
-      "mode": "copy"
     },
     {
       "name": "kasb",

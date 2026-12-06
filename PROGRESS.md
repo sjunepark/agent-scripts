@@ -1,8 +1,26 @@
+# Catalog pruning, second pass (2026-12-06)
+
+- Retired `develop-skills`, `interview`, and `delegate`: current models
+  supply their guidance unprompted. The invocation rules develop-skills held now
+  live in `AGENTS.md` under Skill invocation; the global baseline is
+  `codex-cleanup`, `pdf-to-markdown`, and `sjskills`.
+- Merged `create-pr` and `address-pr-feedback` into `github-pr`, with one
+  stacked-PR workflow and one review-bot reference. Slimmed `merge-branch`
+  (update-base mode removed), `modern-go` and `modern-rust` (older releases
+  condensed to idioms and gotchas; the Go doc-comment guide that absorbed
+  `write-go-docs` is gone), and removed dated eval records; links to
+  them point at `a4c95b8`.
+- Skill validation, the Node suite, the Go suite, and the collector encoding
+  test pass. Trigger selection for `github-pr` was not exercised live.
+- Next action: after merge, reconcile project and global installs with
+  `sjskills` so retired copies leave `~/.claude/skills` and
+  `~/.agents/skills`.
+
 # Catalog pruning (2026-11-27)
 
 - Retired 11 skills and merged four more into their nearest owners; the global
-  baseline is now `codex-cleanup`, `interview`, `pdf-to-markdown`, and
-  `sjskills`. The [pruning audit](skills/develop-skills/evals/catalog-audit-2026-11-27.md)
+  baseline then was `codex-cleanup`, `interview`, `pdf-to-markdown`, and
+  `sjskills`. The [pruning audit](https://github.com/sjunepark/agent-scripts/blob/a4c95b8/skills/develop-skills/evals/catalog-audit-2026-11-27.md)
   owns per-skill decisions and evidence limits.
 - Structural validation and the Node registry suite pass; no behavioral
   evaluation of the merged or trimmed skills was run.
@@ -17,7 +35,7 @@
   are unchanged.
 - Local revisions, structural checks, paired scenario evaluation, independent
   bounded review, and affected documentation alignment are complete. The
-  [catalog audit](skills/develop-skills/evals/catalog-audit-2026-09-17.md) owns
+  [catalog audit](https://github.com/sjunepark/agent-scripts/blob/a4c95b8/skills/develop-skills/evals/catalog-audit-2026-09-17.md) owns
   per-skill decisions, raw evidence, and live-execution limits.
 - Source revision is complete. Publication and configured machine synchronization
   are authorized; Git and retained sjskills execution evidence own their results.
@@ -30,7 +48,7 @@
   process and make completion and conditional guidance explicit.
 - Local rewrite, structural validation, independent scenario checks, bounded
   review, and affected documentation alignment are complete. The
-  [evaluation record](skills/develop-skills/evals/evaluation-2026-09-17.md)
+  [evaluation record](https://github.com/sjunepark/agent-scripts/blob/a4c95b8/skills/develop-skills/evals/evaluation-2026-09-17.md)
   owns decisions, evidence, and live-execution limits.
 - Source revision is complete. Publication and skill installation remain
   outside this request.
@@ -82,7 +100,7 @@ PR #23 review follow-up: confirmed comments 3979633085 (commit pins), 3979633091
   Bounded independent code review found no actionable issues; affected docs are
   aligned. Hosted native reconciliation and installer tests passed on both
   macOS targets and Windows x64. Skill trials are recorded in
-  `skills/sjskills/evals/evaluation-2026-09-10.json`.
+  [an evaluation record](https://github.com/sjunepark/agent-scripts/blob/a4c95b8/skills/sjskills/evals/evaluation-2026-09-10.json).
 - Committed and pushed as `4aad1dc`; the immutable release and local v1.2.0
   installation are verified in the [delivery record](plans/sjskills-release.md).
   Requested publication and CLI update are complete. Live skill reconciliation
@@ -112,7 +130,7 @@ PR #23 review follow-up: confirmed comments 3979633085 (commit pins), 3979633091
 - Skill validation, registry tests, the full Go suite, and bounded independent
   reviews passed. Synthetic behavior trials passed 6/6 and trigger cases 8/8;
   evidence and live-execution limits are in
-  `skills/address-issues/evals/evaluation.md`.
+  [its evaluation record](https://github.com/sjunepark/agent-scripts/blob/e4f01f2/skills/address-issues/evals/evaluation.md).
 - On 2026-09-10, synced this project's dev+go selection from the published source:
   both address-issues copies installed and verified; all 33 project placements
   and all 16 fixed-global placements are exact. No quarantines or blockers.

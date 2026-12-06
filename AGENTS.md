@@ -46,9 +46,7 @@
 - Keep `SKILL.md` frontmatter portable to the Agent Skills specification; put
   client-specific interface and invocation policy in that client's metadata
   file instead of adding custom top-level fields. The one exception is
-  `disable-model-invocation: true`, which Claude Code reads only from
-  frontmatter; use it only as
-  `skills/develop-skills/guides/claude-invocation.md` directs. Use one-line
+  `disable-model-invocation`, covered under Skill invocation. Use one-line
   scalar values and, when needed, a one-level string mapping under `metadata`.
   Quote metadata values and any scalar more complex than a simple word or
   phrase.
@@ -72,6 +70,26 @@
   outside the skill directory.
 - `scripts/validate-skills` enforces the frontmatter subset, name and directory
   alignment, link targets, runtime pointers, and registry coverage.
+
+## Skill invocation
+- New skills default to explicit invocation: end the description with
+  `Explicit invocation only.` and set `policy.allow_implicit_invocation: false`
+  in `agents/openai.yaml`, which is what stops Codex from selecting the skill
+  on its own. Opt into implicit discovery only for recurring tasks the
+  description matches reliably. Preserve an existing skill's policy unless a
+  change is requested.
+- Claude Code treats `Explicit invocation only.` as advice, not enforcement;
+  only `disable-model-invocation: true` in frontmatter makes a skill
+  manual-only. The field also stops Claude from loading the skill when an
+  instruction names it, such as the global `/code-review` follow-up, so never
+  set it on a skill another instruction routes to. Set it only when
+  `agents/openai.yaml` also disables implicit invocation.
+- Until the Claude desktop Code tab accepts a slash command followed by another
+  slash command, a link, or inline formatting in one message
+  ([anthropics/claude-code#98568](https://github.com/anthropics/claude-code/issues/98568),
+  [#98577](https://github.com/anthropics/claude-code/issues/98577)), reserve
+  the field for standalone operational skills, which are not combined with
+  others. Revisit this when those issues close.
 
 ## Skill install scope
 - `skill-registry.json` is the authoritative classification and install policy
@@ -171,7 +189,7 @@
   conventions.
 - When a skill's behavior changes, update `SKILL.md` and any referenced files
   in the same change.
-- For catalog-wide revisions, use the explicitly requested skill-development
-  workflow, account for each skill, and retain compliant skills without
-  cosmetic edits. Preserve activation policies unless their migration is
+- For catalog-wide revisions, account for each skill, keep only guidance a
+  current model would not supply on its own, and retain compliant skills
+  without cosmetic edits. Preserve activation policies unless their migration is
   requested.
