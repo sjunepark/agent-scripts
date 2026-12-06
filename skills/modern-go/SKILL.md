@@ -1,6 +1,6 @@
 ---
 name: modern-go
-description: "Modern Go release awareness for any Go source, test, module, tooling, build, upgrade, or API work from Go 1.21 onward, plus Go doc comment writing, revision, pruning, and audits."
+description: "Modern Go release awareness for any Go source, test, module, tooling, build, upgrade, or API work from Go 1.21 onward."
 ---
 
 # Modern Go
@@ -18,22 +18,11 @@ cutoff.
 3. Read every release crossed by an upgrade and any release whose feature or
    behavior affects the task.
 
-## Documentation
-
-When writing, revising, pruning, or auditing Go package or declaration
-comments, examples, or deprecation notices, read
-[Go doc comments](guides/docs.md).
-
 ## Release Radar
 
-- [Go 1.21](references/go1.21.md) — strict toolchain requirements, PGO,
-  structured logging, and generic collection helpers.
-- [Go 1.22](references/go1.22.md) — per-iteration loop variables, integer
-  ranges, enhanced HTTP routing, and `math/rand/v2`.
-- [Go 1.23](references/go1.23.md) — range-over-function iterators, timer
-  semantics, and iterator-aware library APIs.
-- [Go 1.24](references/go1.24.md) — generic type aliases, tool dependencies,
-  Swiss maps, weak pointers, and new testing APIs.
+- [Go 1.21-1.24](references/go1.21-1.24.md) — idioms to prefer (generic
+  collection helpers, `slog`, integer and function ranges, `ServeMux` patterns,
+  `go.mod` tools) plus toolchain, loop-variable, and timer gotchas.
 - [Go 1.25](references/go1.25.md) — container-aware `GOMAXPROCS`,
   `WaitGroup.Go`, stable `synctest`, and experimental JSON v2.
 - [Go 1.26](references/go1.26.md) — `new(expr)`, modernized `go fix`, Green Tea

@@ -1,0 +1,4 @@
+interface:
+  display_name: "GitHub PR"
+  short_description: "Create PRs, address review feedback, and land PR stacks."
+  default_prompt: "Use $github-pr to open or update a PR with the right review-bot controls, address all feedback on a PR or stack, or land an authorized PR stack."

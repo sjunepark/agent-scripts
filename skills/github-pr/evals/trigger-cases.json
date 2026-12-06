@@ -1,0 +1,16 @@
+{
+  "policy": "Implicit discovery",
+  "cases": [
+    {"id": "open", "prompt": "Open a PR for this branch.", "activate": true},
+    {"id": "for-review", "prompt": "Put this work up for review.", "activate": true},
+    {"id": "retarget", "prompt": "Change the base of PR #42 to the parent feature branch.", "activate": true},
+    {"id": "comments", "prompt": "Address the review comments on PR #61.", "activate": true},
+    {"id": "bot", "prompt": "CodeRabbit left findings on my PR. Fix the valid ones and reply.", "activate": true},
+    {"id": "changes-requested", "prompt": "The reviewer requested changes; sort it out.", "activate": true},
+    {"id": "land-stack", "prompt": "Land the stacked PRs #70 through #72.", "activate": true},
+    {"id": "fresh-review", "prompt": "Review PR #61 and tell me what you think.", "activate": false},
+    {"id": "merge", "prompt": "Merge the feature branch into dev locally.", "activate": false},
+    {"id": "commit-only", "prompt": "Commit these changes; don't push.", "activate": false},
+    {"id": "issue", "prompt": "Fix GitHub issue #45.", "activate": false}
+  ]
+}

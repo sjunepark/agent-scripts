@@ -41,15 +41,11 @@ and Clippy preferences.
 
 Read a file when its feature affects the task or an upgrade crosses it.
 
-- **2023-2025:** [1.72-1.87](references/rust1.72-1.87.md) MSRV, Rust 2024,
-  resolver 3, build-script, target, and patch-release gotchas only.
-- **2025:** [1.88](references/rust1.88.md) let-chains and cache collection ·
-  [1.89](references/rust1.89.md) const inference and the Wasm C ABI ·
-  [1.90](references/rust1.90.md) `rust-lld` and workspace publishing ·
-  [1.91](references/rust1.91.md) C variadics and strict arithmetic ·
-  [1.92](references/rust1.92.md) never fallback and zeroed allocation.
-- **2026:** [1.93](references/rust1.93.md) musl and conditional assembly ·
-  [1.94](references/rust1.94.md) `array_windows` and Cargo config inclusion ·
+- **2023-2026:** [1.72-1.93](references/rust1.72-1.93.md) idioms to prefer,
+  Edition 2024 and resolver 3, lint, linker, target, and patch-release
+  gotchas.
+- **2026:** [1.94](references/rust1.94.md) `array_windows` and Cargo config
+  inclusion ·
   [1.95](references/rust1.95.md) `if let` guards and `cfg_select!` ·
   [1.96](references/rust1.96.md) core ranges and stricter Wasm linking ·
   [1.97](references/rust1.97.md) v0 mangling and Cargo warning controls ·
@@ -57,9 +53,9 @@ Read a file when its feature affects the task or an upgrade crosses it.
   [1.99](references/rust1.99.md) C-variadic definitions and raw vector parts.
 
 Rust remains on SemVer major 1; this skill treats each stable `1.N` feature
-release as a version. Coverage starts at Rust 1.72, with 1.72-1.87 condensed
-to decision notes, and ends at 1.99. For a newer or uncertain toolchain, check
-the current [official release announcements](https://blog.rust-lang.org/releases/)
+release as a version. Coverage starts at Rust 1.72, with 1.72-1.93 condensed
+to idioms and gotchas, and ends at 1.99. For a newer or uncertain toolchain,
+check the current [official release announcements](https://blog.rust-lang.org/releases/)
 before making version-sensitive decisions. Use these files for orientation, then
 verify exact APIs and behavior in the official documentation for the relevant
 toolchain.

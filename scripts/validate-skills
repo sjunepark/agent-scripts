@@ -26,7 +26,7 @@ const allowedFrontMatterFields = new Set([
   "compatibility",
   "description",
   // Claude Code reads invocation policy only from frontmatter; see
-  // skills/develop-skills/guides/claude-invocation.md.
+  // AGENTS.md "Skill invocation".
   "disable-model-invocation",
   "license",
   "metadata",

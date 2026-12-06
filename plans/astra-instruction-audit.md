@@ -6,7 +6,7 @@ Scope: apply current Astra guidance to shared instructions and the published
 catalog. Consolidate overlapping rules, retain task steering and the Git
 workflow fixes, and preserve deliberate authority and activation boundaries.
 Coverage, validation, and limits are recorded in the
-[evaluation](../skills/develop-skills/evals/evaluation-2026-09-07.md).
+[evaluation](https://github.com/sjunepark/agent-scripts/blob/a4c95b8/skills/develop-skills/evals/evaluation-2026-09-07.md).
 
 Published `a4d03b0` to `main` and verified its skill trees before reconciliation.
 The committed `dev` and `go` profiles applied successfully; the final project

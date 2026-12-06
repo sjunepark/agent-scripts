@@ -173,9 +173,6 @@ state against the one fixed baseline. `sjskills`, not chezmoi, owns
 reconciliation. Machine profiles and host inference are retired; manual and
 workflow entries remain with their recorded manager.
 
-The `delegate` skill installs only for Codex because it pins GPT-5.6 Luna
-workers; Claude Code delegation follows the global instructions instead.
-
 Do not reproduce the reconciler's placement work in chezmoi. It maps the
 registry's `.agents` target to `~/.agents/skills` and `.claude` to
 `~/.claude/skills`, and creates no Pi-specific copy. Read-only inspection is:

@@ -50,13 +50,12 @@ test("version 5 resolves one fixed global baseline with target exceptions", () =
     entries.map((entry) => entry.name),
     [
       "codex-cleanup",
-      "interview",
       "pdf-to-markdown",
       "sjskills"
     ]
   );
   assert.deepEqual(entries.find((entry) => entry.name === "codex-cleanup").targets, [".agents"]);
-  assert.deepEqual(entries.find((entry) => entry.name === "interview").targets, [".agents", ".claude"]);
+  assert.deepEqual(entries.find((entry) => entry.name === "pdf-to-markdown").targets, [".agents", ".claude"]);
   assert.ok(entries.every((entry) => entry.manager === "skills-cli" && entry.mode === "copy"));
 });
 
@@ -87,11 +86,11 @@ test("version 5 validates desired-set integrity", () => {
     "global.baseline references unknown skill missing-skill"
   );
   assertErrorIncludes(
-    validationErrors((registry) => registry.profiles.dev.skills.push("interview")),
-    "interview appears in multiple desired sets"
+    validationErrors((registry) => registry.profiles.dev.skills.push("pdf-to-markdown")),
+    "pdf-to-markdown appears in multiple desired sets"
   );
   assertErrorIncludes(
-    validationErrors((registry) => registry.global.baseline.push("interview")),
+    validationErrors((registry) => registry.global.baseline.push("pdf-to-markdown")),
     "global.baseline repeats a skill"
   );
 });
@@ -105,9 +104,9 @@ test("version 5 validates targets and installable remote sources", () => {
   );
   assertErrorIncludes(
     validationErrors((registry) => {
-      registry.targetExceptions.interview = [".claude", ".agents"];
+      registry.targetExceptions["pdf-to-markdown"] = [".claude", ".agents"];
     }),
-    "target exception interview must contain sorted unique supported targets"
+    "target exception pdf-to-markdown must contain sorted unique supported targets"
   );
   assertErrorIncludes(
     validationErrors((registry) => {
@@ -120,7 +119,7 @@ test("version 5 validates targets and installable remote sources", () => {
 test("version 5 rejects unclassified repository skills", () => {
   const registry = liveRegistry();
   const errors = validateSkillRegistry(registry, {
-    repositorySkillNames: ["interview", "not-classified"]
+    repositorySkillNames: ["pdf-to-markdown", "not-classified"]
   });
 
   assertErrorIncludes(errors, "repository skill is not classified: not-classified");
