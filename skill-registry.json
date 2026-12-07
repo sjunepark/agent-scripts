@@ -65,6 +65,7 @@
         "report-prose-review",
         "rfi",
         "tf-basic-data-prep",
+        "valley-financials",
         "wacc-peer-screening"
       ]
     },
@@ -381,6 +382,12 @@
     {
       "name": "todoist-cli",
       "source": "todoist-cli",
+      "manager": "skills-cli",
+      "mode": "copy"
+    },
+    {
+      "name": "valley-financials",
+      "source": "kicpa",
       "manager": "skills-cli",
       "mode": "copy"
     },
