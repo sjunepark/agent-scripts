@@ -62,7 +62,7 @@
         "organize-engagement-files",
         "render-markdown-pdf",
         "report-prose-review",
-        "sync-rfi",
+        "rfi",
         "tf-basic-data-prep",
         "wacc-peer-screening"
       ]
@@ -343,6 +343,12 @@
       "mode": "copy"
     },
     {
+      "name": "rfi",
+      "source": "kicpa",
+      "manager": "skills-cli",
+      "mode": "copy"
+    },
+    {
       "name": "sjskills",
       "source": "agent-scripts",
       "manager": "skills-cli",
@@ -356,12 +362,6 @@
     {
       "name": "smbs",
       "source": "smbs",
-      "manager": "skills-cli",
-      "mode": "copy"
-    },
-    {
-      "name": "sync-rfi",
-      "source": "kicpa",
       "manager": "skills-cli",
       "mode": "copy"
     },
