@@ -9,6 +9,11 @@
       "name": "sjskills-maintenance",
       "source": "./plugins/sjskills-maintenance",
       "description": "Check sjskills CLI and configured skill status at startup and tell the agent about drift so it can offer a sync."
+    },
+    {
+      "name": "taskbar-flash",
+      "source": "./plugins/taskbar-flash",
+      "description": "Flash the Claude desktop app's Windows taskbar button when a session finishes a turn or waits for you."
     }
   ]
 }
