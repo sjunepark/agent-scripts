@@ -1,0 +1,45 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ \"$CLAUDE_CODE_ENTRYPOINT\" = claude-desktop ] && [ \"$OS\" = Windows_NT ] || exit 0; powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"$CLAUDE_PLUGIN_ROOT/scripts/flash-claude.ps1\"",
+            "shell": "bash",
+            "async": true,
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "matcher": "permission_prompt|elicitation_dialog",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ \"$CLAUDE_CODE_ENTRYPOINT\" = claude-desktop ] && [ \"$OS\" = Windows_NT ] || exit 0; powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"$CLAUDE_PLUGIN_ROOT/scripts/flash-claude.ps1\"",
+            "shell": "bash",
+            "async": true,
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ \"$CLAUDE_CODE_ENTRYPOINT\" = claude-desktop ] && [ \"$OS\" = Windows_NT ] || exit 0; powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"$CLAUDE_PLUGIN_ROOT/scripts/flash-claude.ps1\"",
+            "shell": "bash",
+            "async": true,
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

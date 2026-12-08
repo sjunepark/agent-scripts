@@ -111,6 +111,8 @@
 - A plugin that also ships for Claude Code adds `.claude-plugin/plugin.json`
   beside its Codex manifest and an entry in `.claude-plugin/marketplace.json`,
   sharing one `hooks/hooks.json`. Validate with `claude plugin validate`.
+  A Claude-only plugin, such as `taskbar-flash`, has only the Claude manifest
+  and marketplace entry.
 - Keep plugin lifecycle hooks read-only unless the user explicitly asks for a
   mutating hook. The `chezmoi-sync` startup hook must only check and report.
 - Validate a plugin with
@@ -122,6 +124,10 @@
   `codex plugin marketplace upgrade personal` and
   `codex plugin add <plugin-name>@personal`. `docs/settings-sync.md` has the
   full sequence; update it in the same change when plugin behavior changes.
+  For a plugin that ships for Claude Code, also run
+  `claude plugin marketplace update personal` and
+  `claude plugin update <plugin-name>@personal`; a Claude-only plugin skips
+  the Codex steps.
 - The marketplace for ongoing machine use is the remote:
   `codex plugin marketplace add https://github.com/sjunepark/agent-scripts.git --ref main`.
   Point it at a local working tree only for explicitly requested temporary

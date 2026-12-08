@@ -245,8 +245,11 @@ Use local plugin marketplace paths only for temporary development testing.
 For ongoing machine setup, commit and push plugin changes first, then run
 `codex plugin marketplace upgrade personal` and reinstall the affected plugin.
 
-For Claude Code, `sjskills-maintenance` is the only plugin shipped; see
+For Claude Code, `sjskills-maintenance` also ships; see
 [docs/sjskills-startup-hook.md](docs/sjskills-startup-hook.md#claude-code).
+`taskbar-flash` is Claude-only: it blinks the Claude desktop app's Windows
+taskbar button when a session needs you. See
+[plugins/taskbar-flash/README.md](plugins/taskbar-flash/README.md).
 
 The `chezmoi-sync` startup hook only checks and reports. Use the bundled
 review helper before mutating actions such as `chezmoi apply`, `chezmoi add`,

@@ -1,0 +1,7 @@
+{
+  "name": "taskbar-flash",
+  "description": "Flash the Claude desktop app's Windows taskbar button when a session finishes a turn or waits for you.",
+  "author": {
+    "name": "Sejun Park"
+  }
+}

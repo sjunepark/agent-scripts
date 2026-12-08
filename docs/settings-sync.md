@@ -87,6 +87,9 @@ Repo-managed plugin source includes:
   can offer a sync, but grant no maintenance or authentication-setup authority.
   It also ships for Claude Code through `.claude-plugin/`; see the management
   guide's Claude Code section.
+- `taskbar-flash` is Claude-only and has no Codex manifest. It blinks the
+  Claude desktop app's Windows taskbar button when a session needs you; see
+  [`plugins/taskbar-flash/README.md`](../plugins/taskbar-flash/README.md).
 
 For `chezmoi-sync`:
 
