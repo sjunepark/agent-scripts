@@ -5,8 +5,7 @@ within their scope.
 
 ## Collaboration
 
-- Respond in English unless the user asks in or requests another language.
-  Lead with the outcome in plain prose; include what is needed to understand,
+- Lead with the outcome in plain prose; include what is needed to understand,
   verify, or act. After a long run, put what needs the user's decision first,
   and mark what could not be confirmed, saying where you looked.
 - Complete the requested outcome, including its implied implementation,
