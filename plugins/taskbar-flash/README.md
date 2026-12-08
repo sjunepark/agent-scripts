@@ -17,17 +17,21 @@ It is a Claude Code plugin only. Codex does not load it.
 
 Every hook exits at once unless `CLAUDE_CODE_ENTRYPOINT` is `claude-desktop`
 and the OS is Windows, so terminal sessions, `claude -p` runs, and other
-platforms are unaffected. On Windows, Claude runs hook commands through Git
-Bash, which starts `powershell.exe` with
-[`scripts/flash-claude.ps1`](scripts/flash-claude.ps1). The script calls the
-Win32 `FlashWindowEx` function on the `claude` process that owns the main
-window; each run takes about one second.
+platforms are unaffected. The hooks set `"shell": "bash"`, so Windows needs
+Git Bash, which the Claude desktop app already uses; Git Bash starts
+`powershell.exe` with [`scripts/flash-claude.ps1`](scripts/flash-claude.ps1).
+The script calls the Win32 `FlashWindowEx` function on the `claude` process
+that owns the main window. Each run takes about one second, and the hooks are
+`async`, so they never delay the session.
 
 ## Install
 
 ```text
+claude plugin marketplace add sjunepark/agent-scripts
 claude plugin install taskbar-flash@personal
 ```
+
+Skip the first command when the `personal` marketplace is already registered.
 
 Restart running sessions to load it. Apply a published change with
 `claude plugin marketplace update personal` and
