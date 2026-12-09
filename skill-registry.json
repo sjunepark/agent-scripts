@@ -56,6 +56,7 @@
       "access": "github-authenticated",
       "skills": [
         "bizbox-mail",
+        "bopm",
         "cagr-research",
         "crowe-design",
         "excel",
@@ -81,6 +82,10 @@
       "kind": "repository",
       "location": "https://github.com/sjunepark/agent-scripts/tree/main/skills",
       "catalogPath": "skills"
+    },
+    "bopm": {
+      "kind": "external",
+      "location": "https://github.com/cpaikr/bopm/tree/main/skills/bopm"
     },
     "context7": {
       "kind": "external",
@@ -168,6 +173,12 @@
     {
       "name": "bizbox-mail",
       "source": "kicpa",
+      "manager": "skills-cli",
+      "mode": "copy"
+    },
+    {
+      "name": "bopm",
+      "source": "bopm",
       "manager": "skills-cli",
       "mode": "copy"
     },
