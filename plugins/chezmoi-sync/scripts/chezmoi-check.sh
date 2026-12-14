@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 set -u
 
-# Read-only startup check for Codex lifecycle hooks.
+# Both hosts add startup stdout to model context. Only the manual review shows paths.
 # This script intentionally never mutates chezmoi state, git refs, or files.
 
 main() {
 	local verbose="${CHEZMOI_SYNC_VERBOSE:-0}"
+	if [ "${1:-}" = "--hook" ]; then
+		verbose=0
+	fi
 
 	if ! command -v chezmoi >/dev/null 2>&1; then
 		[ "$verbose" = "1" ] && echo "chezmoi-sync: chezmoi is not installed or not on PATH."
@@ -14,8 +17,8 @@ main() {
 
 	local status
 	if ! status="$(chezmoi status 2>&1)"; then
-		echo "chezmoi-sync: chezmoi status failed:"
-		echo "$status"
+		echo "chezmoi-sync: check incomplete. Run chezmoi status to review."
+		[ "$verbose" = "1" ] && echo "$status"
 		exit 0
 	fi
 
@@ -43,6 +46,11 @@ main() {
 	if [ "$script_count" -gt 0 ]; then
 		echo "- $script_count chezmoi script action(s) are pending."
 	fi
+	if [ "$verbose" != "1" ]; then
+		[ -n "$repo_summary" ] && echo "- Local Git state in the chezmoi source needs review."
+		echo "Offer to review drift without interrupting the current task. Sync only at the user's request."
+		exit 0
+	fi
 	if [ -n "$source_dir" ]; then
 		echo "- chezmoi source: $source_dir"
 	fi
@@ -54,8 +62,6 @@ main() {
 		echo "chezmoi status:"
 		printf '%s\n' "$status" | sed 's/^/  /'
 	fi
-	echo
-	echo "Ask Codex to review chezmoi sync state before taking explicit next steps. The startup hook only reports; it does not sync."
 	exit 0
 }
 
@@ -65,7 +71,7 @@ git_summary() {
 
 	branch="$(git -C "$repo" branch --show-current 2>/dev/null || true)"
 	upstream="$(git -C "$repo" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)"
-	porcelain="$(git -C "$repo" status --porcelain 2>/dev/null || true)"
+	porcelain="$(git --no-optional-locks -C "$repo" status --porcelain 2>/dev/null || true)"
 	ahead=0
 	behind=0
 

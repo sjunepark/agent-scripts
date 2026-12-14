@@ -10,7 +10,7 @@
             "args": [
               "hook"
             ],
-            "commandWindows": "xllock hook",
+            "commandWindows": "node \"%PLUGIN_ROOT%/scripts/codex-hook.cjs\"",
             "timeout": 5
           }
         ]

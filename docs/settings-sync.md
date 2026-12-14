@@ -12,7 +12,7 @@ either this repo or public skill installs.
 | Layer | Owner | Examples | Sync method |
 | --- | --- | --- | --- |
 | Reusable agent assets | `agent-scripts` | `skills/`, `bin/`, docs, validation scripts, optional hooks | Git commit and push |
-| Repo-managed Codex plugins | `agent-scripts` | `plugins/`, `.agents/plugins/marketplace.json` | Remote-backed repo marketplace install and reinstall |
+| Desktop plugins | `agent-scripts` | `plugins/` and both marketplace manifests | Install and update per host from the remote marketplace |
 | Published skill installs | `bunx skills` from the GitHub `skills/` subpath | Selected Claude Code and Codex skill copies | Re-run explicit install commands |
 | Machine pointers | chezmoi or harness-specific setup | symlinks or scripts that point tools at this repo | Chezmoi source repo or explicit local setup |
 | Stable personal defaults | chezmoi, with care | selected model, reasoning effort, sandbox default | Template or idempotent update script |
@@ -66,90 +66,65 @@ Machine-local or Codex-managed sections to preserve:
 - `[plugins.*]` installed plugin state.
 - UI onboarding and keymap state unless intentionally standardized.
 
-## Codex Plugins
+## Desktop plugins
 
-Keep local Codex plugin source in this repo under `plugins/<plugin-name>/`.
-Keep the repo marketplace at `.agents/plugins/marketplace.json`; it is
-repository metadata, not machine runtime state.
+Choose from the [plugin table](../README.md#desktop-plugins-and-hooks).
+Codex reads `.agents/plugins/marketplace.json` and Claude Code reads
+`.claude-plugin/marketplace.json`. The [packaging decisions](../tasks/claude-code-plugin-evaluation.md)
+explain which hooks share code and how to test them.
 
-Repo-managed plugin source includes:
+### chezmoi-sync
 
-- `chezmoi-sync` checks and reviews chezmoi drift from Codex.
-- `codex-pushover-notify` sends turn-completion notifications and exposes
-  Pushover MCP tools. Its credentials remain machine-local; setup and checks
-  are documented in
-  [`plugins/codex-pushover-notify/README.md`](../plugins/codex-pushover-notify/README.md).
-- `sjskills-maintenance` runs direct check-only CLI, skill, and plugin status
-  inspection at startup. Its [management guide](sjskills-startup-hook.md) owns
-  reporting, prerequisites, and explicit installation/update procedures; the
-  [delivery plan](../plans/sjskills-startup-check.md) separates source validation
-  from publication and host activation. Startup findings reach the agent so it
-  can offer a sync, but grant no maintenance or authentication-setup authority.
-  It also ships for Claude Code through `.claude-plugin/`; see the management
-  guide's Claude Code section.
-- `taskbar-flash` is Claude-only and has no Codex manifest. It blinks the
-  Claude desktop app's Windows taskbar button when a session needs you; see
-  [`plugins/taskbar-flash/README.md`](../plugins/taskbar-flash/README.md).
-- `xllock-audit` ships for Codex and Claude Code on Windows. Its read-only
-  `PostToolUse` hook runs `xllock hook` after each shell command and reports a
-  workbook version saved outside xllock; see
-  [`plugins/xllock-audit/README.md`](../plugins/xllock-audit/README.md).
+Both hosts run the installed [startup check](../plugins/chezmoi-sync/scripts/chezmoi-check.sh)
+on startup and resume. It reads `chezmoi status` and checks the source
+repository against existing local Git refs. It stays silent when clean or
+when chezmoi is absent. The hook reports counts, a Git drift flag or a
+short status failure. Paths, Git details and error text stay out of
+startup context.
 
-For `chezmoi-sync`:
+Put `chezmoi` on the hook's PATH. The check uses Bash on macOS and Linux,
+Git Bash for Claude on Windows and `%ProgramFiles%\Git\bin\bash.exe` for
+Codex on Windows. It uses the installed plugin root, so the session can
+start outside this checkout.
 
-- `plugins/chezmoi-sync/hooks/hooks.json` registers a `SessionStart` hook.
-- `plugins/chezmoi-sync/scripts/chezmoi-check.sh` is read-only and exits zero;
-  it reports only.
-- `plugins/chezmoi-sync/scripts/chezmoi-review.sh` is the explicit review
-  helper for status and optional diff/fetch.
+From this repository, inspect details with
+`bash plugins/chezmoi-sync/scripts/chezmoi-review.sh`. Add `--diff` for
+content or `--fetch` to update remote refs as part of an explicit review.
+Keep sync operations separate from the check.
 
-The installed startup hook currently resolves its script only at
-`$HOME/IT/agent-scripts/plugins/chezmoi-sync/scripts/chezmoi-check.sh`. That
-checkout and executable script must exist, `bash` must be available, and
-`chezmoi` must be on the hook's `PATH`. Otherwise the hook exits without a
-report. A machine using another checkout location must run the review helper
-directly until the hook implementation supports a configurable path.
+### Installation and updates
 
-The plugin intentionally does not bundle Codex skills. Keep mutating actions
-explicit: review `chezmoi-review.sh --diff`, choose `chezmoi add`,
-`chezmoi apply`, or `chezmoi update`, then re-run the review.
+Use the remote marketplace for ongoing use. Register it once per host,
+then install only the plugins needed there. For example, to use the
+chezmoi check in both apps, run the corresponding commands in each.
 
-Install or verify the repo marketplace on this machine from the remote, then
-install the plugins that machine should use:
-
-```bash
+```sh
 codex plugin marketplace add https://github.com/sjunepark/agent-scripts.git --ref main
 codex plugin add chezmoi-sync@personal
-codex plugin add codex-pushover-notify@personal
-codex plugin list --marketplace personal --json
+codex plugin list --marketplace personal --available --json
+
+claude plugin marketplace add sjunepark/agent-scripts
+claude plugin install chezmoi-sync@personal
 ```
 
-Do not leave this repo's marketplace pointed at `/Users/sejunpark/IT/agent-scripts`
-or another local working tree for normal machine use. Local marketplace paths
-are only for temporary development testing.
+For a shared plugin change, bump the Codex manifest cachebuster, validate
+the package in both hosts, then publish through a PR. Claude manifests
+omit the version so updates follow the published commit. Test local
+marketplaces only in isolated configurations. After the change is on
+`main`, refresh the installed copies on each applicable machine.
 
-After editing plugin metadata, hooks, scripts, or MCP configuration for ongoing
-use, update that plugin's cachebuster, validate it, commit and push first, then
-refresh the remote-backed marketplace snapshot and reinstall the affected
-plugin. For example, for `chezmoi-sync`:
-
-```bash
-python3 ~/.codex/skills/.system/plugin-creator/scripts/update_plugin_cachebuster.py \
-  /Users/sejunpark/IT/agent-scripts/plugins/chezmoi-sync
-git add plugins/chezmoi-sync
-git commit -m "Update chezmoi sync plugin"
-git push origin main
+```sh
 codex plugin marketplace upgrade personal
 codex plugin add chezmoi-sync@personal
+
+claude plugin marketplace update personal
+claude plugin update chezmoi-sync@personal
 ```
 
-Run the plugin validation before committing any plugin change. Script-only
-edits still need the commit, push, marketplace upgrade, and affected-plugin
-reinstall flow before they affect remote-backed installs.
+Review changed hook trust in `/hooks` and restart sessions. Keep plugin
+caches, settings and trust records local to each host.
 
-Do not manage `~/.codex/plugins/cache`, plugin trust records, or installed
-plugin state through chezmoi. Recreate those with `codex plugin marketplace
-add`, `codex plugin add`, `/plugins`, and `/hooks` on each machine.
+### Standalone Codex hooks
 
 Machine-specific lifecycle repairs use the standalone hook module in
 `codex-hooks/` instead of a plugin. This repository owns the canonical manifest

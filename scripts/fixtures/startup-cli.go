@@ -1,4 +1,4 @@
-// Native process fixture for the startup adapter; never used by the plugin.
+// Native process fixture for plugin hook tests. Never shipped in a plugin.
 package main
 
 import (
@@ -40,6 +40,13 @@ func main() {
 	}
 	if len(os.Args) == 7 && os.Args[1] == "plugin" && os.Args[2] == "list" {
 		fmt.Println(os.Getenv("HOOK_FIXTURE_PLUGINS"))
+		return
+	}
+	if len(os.Args) == 2 && os.Args[1] == "hook" {
+		if report := os.Getenv("HOOK_FIXTURE_REPORT"); report != "" {
+			fmt.Fprintln(os.Stderr, report)
+			os.Exit(2)
+		}
 		return
 	}
 	os.Exit(17)

@@ -19,8 +19,7 @@ rubrics, recipes, or factual references.
   symlinked into `~/.local/bin`.
 - [global-agent-instructions/](global-agent-instructions/README.md): personal
   instruction sources symlinked from each agent's user-level configuration.
-- `plugins/`: repo-managed local Codex plugins; those with a
-  `.claude-plugin/` manifest also ship for Claude Code.
+- `plugins/`: plugin source for [both desktops](#desktop-plugins-and-hooks).
 - `.agents/plugins/marketplace.json`: repo-local Codex plugin marketplace.
 - `.claude-plugin/marketplace.json`: Claude Code plugin marketplace.
 - `codex-hooks/`: canonical standalone Codex hook definitions and scripts.
@@ -225,62 +224,25 @@ and legacy Pi copies remain outside that boundary.
 wrapper for `sjskills plan --global`; its profile and mutation arguments are
 retired.
 
-## Codex Plugins
+## Desktop plugins and hooks
 
-Install the remote-backed plugin marketplace, then install the plugins needed
-on the machine:
+Use the same hook for both apps when they need the same check. Choose the
+plugin by task and install it separately in each app that needs it.
 
-```bash
-codex plugin marketplace add https://github.com/sjunepark/agent-scripts.git --ref main
-codex plugin add chezmoi-sync@personal
-codex plugin add codex-pushover-notify@personal
-```
+| Plugin | Codex | Claude Code | What it does |
+| --- | --- | --- | --- |
+| [sjskills-maintenance](docs/sjskills-startup-hook.md) | Yes | Yes | Checks the CLI and skills on startup and resume. Codex also checks the plugin version. |
+| [chezmoi-sync](docs/settings-sync.md#chezmoi-sync) | Yes | Yes | Reports configuration drift without syncing. |
+| [xllock-audit](plugins/xllock-audit/README.md) | Windows | Windows | Reports new workbook versions saved outside xllock after shell commands. |
+| [codex-pushover-notify](plugins/codex-pushover-notify/README.md) | Yes | No | Sends completion notices and exposes Pushover MCP tools. |
+| [taskbar-flash](plugins/taskbar-flash/README.md) | No | Windows desktop | Flashes the Claude window when a session needs you. |
 
-`chezmoi-sync` checks and reviews chezmoi drift. `codex-pushover-notify` sends
-turn-completion notifications and exposes Pushover MCP tools; it requires
-machine-local Pushover credentials. See
-[plugins/codex-pushover-notify/README.md](plugins/codex-pushover-notify/README.md).
+See [plugin setup and updates](docs/settings-sync.md#desktop-plugins) for
+marketplace commands. Registering a plugin in this repository leaves local
+installations and hook trust unchanged. The [startup-check plan](plans/sjskills-startup-check.md)
+tracks activation of the sjskills check.
 
-Use local plugin marketplace paths only for temporary development testing.
-For ongoing machine setup, commit and push plugin changes first, then run
-`codex plugin marketplace upgrade personal` and reinstall the affected plugin.
-
-For Claude Code, `sjskills-maintenance` also ships; see
-[docs/sjskills-startup-hook.md](docs/sjskills-startup-hook.md#claude-code).
-`taskbar-flash` is Claude-only: it blinks the Claude desktop app's Windows
-taskbar button when a session needs you. See
-[plugins/taskbar-flash/README.md](plugins/taskbar-flash/README.md).
-`xllock-audit` ships for both hosts on Windows: after every shell command it
-runs `xllock hook` and tells the session when it saved a timestamp-versioned
-Excel workbook outside xllock. It needs xllock 0.1.2 or later; see
-[plugins/xllock-audit/README.md](plugins/xllock-audit/README.md).
-
-The `chezmoi-sync` startup hook only checks and reports. Use the bundled
-review helper before mutating actions such as `chezmoi apply`, `chezmoi add`,
-`chezmoi update`, commits, or pushes.
-
-Its current hook command expects this repository at
-`$HOME/IT/agent-scripts`, requires executable plugin scripts, and invokes them
-through `bash`; `chezmoi` must also be on the hook's `PATH`. If that exact
-checkout is absent, the startup hook exits without reporting. Run the review
-helper directly when using a different checkout layout.
-
-Use chezmoi for machine-level pointers and config templates, not for copying
-live runtime directories such as `~/.codex`, `~/.pi`, or `~/.claude` wholesale.
-See [docs/settings-sync.md](docs/settings-sync.md).
-
-Standalone personal lifecycle workarounds do not need a plugin. Install or
-update the repository-owned hook module with `bin/install-codex-hooks`; inspect
-drift with `bin/install-codex-hooks --check`. Repair boundaries, machine-state
-ownership, and upstream removal checks are documented in
-[docs/codex-lifecycle-workarounds.md](docs/codex-lifecycle-workarounds.md).
-
-`sjskills-maintenance` checks the native CLI, configured skills, and published
-plugin version on startup and resume. Healthy checks stay silent; findings or
-incomplete verification produce one short report naming the affected skills,
-and the agent receives the same facts so it can offer a sync. It never updates
-installations itself, and the agent acts only after the user agrees. See the
-[plugin guide](docs/sjskills-startup-hook.md) for per-host installation, hook trust, and migration from the retired standalone
-installer. The [startup-check plan](plans/sjskills-startup-check.md) tracks
-publication and activation; older installations retain their previous behavior
-until replaced.
+The [standalone lifecycle repairs](docs/codex-lifecycle-workarounds.md)
+target Codex processes and the Chrome plugin link. Install or check them
+with `bin/install-codex-hooks` or `bin/install-codex-hooks --check`.
+The optional [pre-commit hook](hooks/pre-commit) runs under Git.

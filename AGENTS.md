@@ -2,7 +2,7 @@
 
 ## Scope
 - This repository publishes personal agent skills, the `sjskills` reconciler
-  that installs them, Codex plugins and hooks, and the user-level global agent
+  that installs them, desktop plugins and hooks, and the user-level global agent
   instructions.
 - Skills and global instructions are consumed by both Claude Code and Codex.
   Write and verify changes for both harnesses unless a file is explicitly
@@ -101,35 +101,26 @@
 - When checking which skills an agent loads, verify the intended installed
   subset, not every skill under `skills/`.
 
-## Codex plugins
-- Store each plugin in `plugins/<plugin-name>/` with its manifest at
-  `.codex-plugin/plugin.json`. Keep plugin skills under the plugin's own
-  `skills/` directory, and keep plugins skillless unless agent-facing
-  instructions are worth the persistent context.
-- A plugin that also ships for Claude Code adds `.claude-plugin/plugin.json`
-  beside its Codex manifest and an entry in `.claude-plugin/marketplace.json`,
-  sharing one `hooks/hooks.json`. Validate with `claude plugin validate`.
-  A Claude-only plugin, such as `taskbar-flash`, has only the Claude manifest
-  and marketplace entry.
+## Desktop plugins
+- Keep one plugin directory in `plugins/<plugin-name>/` with a manifest
+  and marketplace entry for each supported host. Shared plugins use one
+  `hooks/hooks.json`. See [hook support and checks](tasks/claude-code-plugin-evaluation.md).
+  Keep plugin skills under the plugin's own `skills/` directory and add them
+  only when the agent needs persistent instructions.
+- Validate Claude packages with `claude plugin validate plugins/<plugin-name>`
+  and `claude plugin validate .`.
 - Keep plugin lifecycle hooks read-only unless the user explicitly asks for a
   mutating hook. The `chezmoi-sync` startup hook must only check and report.
-- Validate a plugin with
+- Validate a Codex plugin with
   `python3 ~/.codex/skills/.system/plugin-creator/scripts/validate_plugin.py plugins/<plugin-name>`.
   If it reports missing `yaml`, run it from a temporary virtualenv with
-  `PyYAML` installed.
-- After changing plugin metadata, skills, hooks, or scripts for ongoing use:
-  update the plugin's cachebuster, validate, commit and push, then run
-  `codex plugin marketplace upgrade personal` and
-  `codex plugin add <plugin-name>@personal`. `docs/settings-sync.md` has the
-  full sequence; update it in the same change when plugin behavior changes.
-  For a plugin that ships for Claude Code, also run
-  `claude plugin marketplace update personal` and
-  `claude plugin update <plugin-name>@personal`; a Claude-only plugin skips
-  the Codex steps.
-- The marketplace for ongoing machine use is the remote:
-  `codex plugin marketplace add https://github.com/sjunepark/agent-scripts.git --ref main`.
-  Point it at a local working tree only for explicitly requested temporary
-  development testing.
+  `PyYAML` installed. If the validator is absent, use an isolated
+  `CODEX_HOME` to register a temporary local marketplace, install the
+  affected plugins and verify the installed files against the source.
+- Bump the Codex cachebuster for changes to a Codex plugin. Validate before
+  publication and follow [the per-host update procedure](docs/settings-sync.md#installation-and-updates)
+  after the change lands on `main`. Keep ongoing installs on the remote
+  marketplace. Update that guide when plugin behavior changes.
 
 ## Commands
 - `bin/` holds stable user-facing commands and is the only directory intended
@@ -147,7 +138,7 @@
   hook.
 - Run the Node tests with `node --test scripts/lib/skill-registry.test.js
   scripts/lib/global-instructions.test.js scripts/audit-global-skills.test.js
-  scripts/sjskills-hook.test.js`.
+  scripts/sjskills-hook.test.js scripts/plugin-hooks.test.js`.
 - Run `go vet ./...` and `go test ./...` after changing `cmd/` or `internal/`,
   and `python3 scripts/release_test.py` after changing release tooling.
 - Pull-request checks run on Linux only; checks targeting `main` and releases

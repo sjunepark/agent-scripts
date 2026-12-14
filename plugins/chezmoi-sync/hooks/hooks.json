@@ -2,13 +2,15 @@
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "startup|resume",
+        "matcher": "^(startup|resume)$",
         "hooks": [
           {
             "type": "command",
-            "command": "bash -lc 'script=\"$HOME/IT/agent-scripts/plugins/chezmoi-sync/scripts/chezmoi-check.sh\"; if [ -x \"$script\" ]; then exec \"$script\"; fi; exit 0'",
+            "command": "bash \"$CLAUDE_PLUGIN_ROOT/scripts/chezmoi-check.sh\" --hook",
             "timeout": 30,
-            "statusMessage": "Checking chezmoi sync"
+            "statusMessage": "Checking chezmoi sync",
+            "commandWindows": "@\"%ProgramFiles%\\Git\\bin\\bash.exe\" \"%PLUGIN_ROOT%/scripts/chezmoi-check.sh\" --hook",
+            "shell": "bash"
           }
         ]
       }

@@ -1,0 +1,7 @@
+{
+  "name": "chezmoi-sync",
+  "description": "Check for chezmoi drift on startup and resume. Report counts without syncing files.",
+  "author": {
+    "name": "Sejun Park"
+  }
+}

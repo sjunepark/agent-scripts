@@ -6,6 +6,11 @@
   "description": "Personal Claude Code plugins from agent-scripts.",
   "plugins": [
     {
+      "name": "chezmoi-sync",
+      "source": "./plugins/chezmoi-sync",
+      "description": "Check for chezmoi drift on startup and resume. Report counts without syncing files."
+    },
+    {
       "name": "sjskills-maintenance",
       "source": "./plugins/sjskills-maintenance",
       "description": "Check sjskills CLI and configured skill status at startup and tell the agent about drift so it can offer a sync."
