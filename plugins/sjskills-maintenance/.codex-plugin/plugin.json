@@ -1,6 +1,6 @@
 {
   "name": "sjskills-maintenance",
-  "version": "0.1.0+codex.20261112071654",
+  "version": "0.1.0+codex.20261215022703",
   "description": "Check CLI, configured skills, and published plugin status at startup and tell the agent about drift so it can offer a sync.",
   "author": {
     "name": "Local developer"

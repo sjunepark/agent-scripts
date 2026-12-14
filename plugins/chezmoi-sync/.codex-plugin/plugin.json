@@ -1,6 +1,6 @@
 {
   "name": "chezmoi-sync",
-  "version": "0.1.0+codex.20260617160340",
+  "version": "0.1.0+codex.20261215022703",
   "description": "Read-only chezmoi drift checks and explicit sync helper scripts for Codex.",
   "author": {
     "name": "Local developer"
@@ -8,7 +8,7 @@
   "interface": {
     "displayName": "Chezmoi Sync",
     "shortDescription": "Check chezmoi drift and guide explicit syncs.",
-    "longDescription": "Chezmoi Sync adds a read-only Codex startup check for chezmoi drift and helper scripts for reviewed apply, add, update, commit, and push operations.",
+    "longDescription": "Check for chezmoi drift on startup and resume. Review file details and diffs separately before choosing what to sync.",
     "developerName": "Local developer",
     "category": "Productivity",
     "capabilities": [

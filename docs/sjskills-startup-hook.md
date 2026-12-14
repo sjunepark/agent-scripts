@@ -57,13 +57,13 @@ sjskills: project skills differ (missing dart-dsd; update context7-cli). Review 
 
 For a validated `SessionStart` event, the same facts go to the agent through
 `hookSpecificOutput.additionalContext`, which both Claude Code and Codex accept.
-The context lists the findings, says when verification did not finish (so
-skill state is unconfirmed and the agent should suggest `sjskills status`), and
-ends with one fixed sentence: mention the results and offer a sync or update,
-changing nothing unless the user agrees. It names no mutating command. Its
-length stays under 2,500 characters even for the largest possible drift. Output
-for unparseable, oversized, or late hook input stays user-only, because the
-event it would be attached to is unknown. A validated event whose session
+The context names each incomplete check and suggests a manual review.
+A failed Codex plugin lookup leaves a successful skill check intact.
+The agent should briefly offer help, continue the requested
+task and wait for the user's agreement before changing skills, the CLI or
+plugins. The check names no mutating command and keeps context under
+2,500 characters. Only the user sees diagnostics for unparseable,
+oversized or late input because the event is unknown. A validated event whose session
 directory is missing or relative is an incomplete check and reaches the agent.
 An unsupported release target also gets only the skip message.
 

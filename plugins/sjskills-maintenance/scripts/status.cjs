@@ -81,7 +81,8 @@ function report(results, { context = false } = {}) {
   const parts = findings.map((f) => f.summary);
   if (incomplete.length) parts.push(`check incomplete (${incomplete.join(", ")})`);
   const reviews = [...new Set(findings.flatMap((f) => f.review ? [f.review] : []))];
-  const manual = results.some((r) => r.plugin && (r.findings.length || r.incomplete.length))
+  const pluginIssue = results.some((r) => r.plugin && (r.findings.length || r.incomplete.length));
+  const manual = pluginIssue
     ? "Review sjskills status and the plugin configuration manually." : "Run sjskills status manually.";
   const next = [reviews.length ? `Review with ${reviews.join(" and ")}.` : "",
     incomplete.length || findings.some((f) => !f.review) ? manual : ""].filter(Boolean).join(" ");
@@ -90,9 +91,10 @@ function report(results, { context = false } = {}) {
   const lines = ["sjskills startup check (read-only) results for this session:"];
   for (const f of findings) lines.push(`- ${f.summary}${f.review ? `. Review: ${f.review}` : ""}.`);
   if (incomplete.length) {
-    lines.push(`- Verification did not finish (${incomplete.join(", ")}), so skill state is unconfirmed. Suggest running sjskills status.`);
+    lines.push(`- Verification did not finish (${incomplete.join(", ")}). ${manual}`);
   }
-  lines.push(`In your first reply, briefly mention these results and offer to ${findings.length ? "sync or update" : "run sjskills status"}. Change nothing unless the user agrees.`);
+  const offer = findings.length ? "sync or update" : pluginIssue ? "review the plugin configuration" : "run sjskills status";
+  lines.push(`Briefly mention the findings in your first reply and offer to ${offer}. Continue the requested task. Only change skills, the CLI or plugins with the user's agreement.`);
   output.hookSpecificOutput = { hookEventName: "SessionStart", additionalContext: lines.join("\n") };
   return output;
 }

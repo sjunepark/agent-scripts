@@ -14,13 +14,11 @@
    Shipped in `sjskills-v1.4.0` and installed on the Windows machine;
    installation on the remaining machines remains.
 
-## Tasks
-
-1. [Evaluate Claude Code packaging for the Codex plugins](tasks/claude-code-plugin-evaluation.md)
-   is not started; `codex-pushover-notify` is the first candidate.
-
 ## Completed
 
+- [Evaluate hook support in both desktop apps](tasks/claude-code-plugin-evaluation.md).
+  The source covers the shared checks. Installation and fresh-session
+  verification remain per host.
 - [Roll out the fixed global skill baseline](plans/sjskills-global-rollout.md):
   evidence-bound configured sync is delivered; per-machine runs keep their own
   execution evidence.

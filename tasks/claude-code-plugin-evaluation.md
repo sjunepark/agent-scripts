@@ -1,30 +1,48 @@
-# Evaluate Claude Code packaging for the Codex plugins
+# Hook support in Codex and Claude Code
 
-## Outcome
+The [plugin table](../README.md#desktop-plugins-and-hooks) records the
+packaging decisions. Choose behavior by host and event. Astra, Opus and
+Fable need the same facts when a check finds a problem.
 
-Decide whether any plugin under `plugins/` should also ship for Claude Code,
-and in what form. `sjskills-maintenance` ships; the others are undecided.
+## Shared checks
 
-## Decisions
+Each shared plugin has two marketplace entries, two manifests and one
+`hooks/hooks.json`. Keep the manifests free of extra hook paths so Claude
+loads each handler once. Use the installed plugin directory even when the
+session starts in a different checkout.
 
-- Command-style `hooks/hooks.json` ships unchanged with only a
-  `.claude-plugin/plugin.json` added; no mod is needed. Claude tolerates the
-  Codex-only `statusMessage` and `commandWindows` fields and runs `command`
-  through Git Bash on Windows (Claude Code 2.1.286, probed 2026-10-06).
-- A manifest `hooks` path supplements `hooks/hooks.json` rather than replacing
-  it, so a per-harness hooks file would run both.
-- `sjskills-maintenance` runs only CLI status under Claude; see
-  [docs/sjskills-startup-hook.md](../docs/sjskills-startup-hook.md#claude-code).
+- [sjskills](../docs/sjskills-startup-hook.md) shares the native status
+  check. Codex also checks its own installed plugin. A failed plugin lookup
+  should leave verified skill results intact.
+- [chezmoi](../docs/settings-sync.md#chezmoi-sync) shares a read-only startup
+  check. Both hosts add startup text to model context, so keep paths, raw
+  errors and Git details in the explicit review.
+- [xllock](../plugins/xllock-audit/README.md) uses the same audit on Windows.
+  The Codex adapter preserves the shell result. Claude receives the report
+  directly on success or failure.
 
-## Remaining candidates
+The [Codex hook reference](https://learn.chatgpt.com/docs/hooks) and
+[Claude Code hook reference](https://code.claude.com/docs/en/hooks) describe
+the event, process and output contracts.
 
-- `codex-pushover-notify`: times a turn across two command hooks and a state
-  file, and ships an MCP server (`.mcp.json`) that Claude packaging must
-  account for. Not requested yet.
-- `chezmoi-sync`: a session-start notice with a hardcoded checkout path; low
-  value.
+## Host-specific behavior
 
-## Open questions
+Keep phone notifications with the Codex integration. Its configured Pushover
+destination receives a reply preview and can receive the folder name.
+Adding Claude would expand what leaves the machine. The Claude taskbar
+plugin targets a specific Windows process. The standalone Codex repairs touch
+Codex-owned state. Git runs the pre-commit validator independently of the app.
 
-- Whether a mod should also log skill invocations to give field evidence for
-  implicit-skill selection.
+## Acceptance
+
+Run `node --test scripts/sjskills-hook.test.js scripts/plugin-hooks.test.js`
+for the source checks. Use a temporary home and synthetic data. Never send
+a real notification as part of validation.
+
+After publication and installation, review changed hooks in each host.
+Start and resume a fresh session in each app. Compare a clean case, a known
+finding and a missing prerequisite. Check that a finding appears once, that
+the requested task continues, and that the agent leaves maintenance to the
+user's decision. Include a failed shell call with a synthetic workbook
+warning and verify that both the failure and the warning reach the agent.
+Source tests cannot establish trust or presentation in a live session.

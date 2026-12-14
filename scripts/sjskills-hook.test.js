@@ -58,7 +58,7 @@ test("project drift names each affected skill for the user and the agent; health
   assert.equal(r.hookSpecificOutput.hookEventName,"SessionStart");
   const context=r.hookSpecificOutput.additionalContext;
   assert.match(context,/project skills differ \(missing dart-dsd; update context7-cli\)\. Review: sjskills plan\./);
-  assert.match(context,/offer to sync or update\. Change nothing unless the user agrees\./);
+  assert.match(context,/offer to sync or update\. Continue the requested task\. Only change skills, the CLI or plugins with the user's agreement\./);
   assert.doesNotMatch(context,unsafeContext);
   assert.equal(await check(event,{...claudeHost,run:async()=>({code:0,stdout:JSON.stringify(healthy())})}),null);
 });
@@ -82,8 +82,8 @@ test("incomplete checks tell the agent verification did not finish",async()=>{
   const r=await check(event,{...claudeHost,run:async()=>({code:0,stdout:JSON.stringify(v)})});
   assert.equal(r.systemMessage,"sjskills: check incomplete (project verification). Run sjskills status manually.");
   const context=r.hookSpecificOutput.additionalContext;
-  assert.match(context,/Verification did not finish \(project verification\), so skill state is unconfirmed\. Suggest running sjskills status\./);
-  assert.match(context,/offer to run sjskills status\. Change nothing unless the user agrees\./);
+  assert.match(context,/Verification did not finish \(project verification\)\. Run sjskills status manually\./);
+  assert.match(context,/offer to run sjskills status\. Continue the requested task\./);
   assert.doesNotMatch(context,/timed out/);assert.doesNotMatch(context,unsafeContext);
   const missing=await check(event,{...claudeHost,resolve:()=>{throw Error("absent");}});
   assert.match(missing.hookSpecificOutput.additionalContext,/native CLI status/);
@@ -97,6 +97,14 @@ test("Codex host passes skill and plugin findings to the agent; an unsupported t
   assert.match(r.hookSpecificOutput.additionalContext,/missing dart-dsd; update context7-cli\)\. Review: sjskills plan\.\n- plugin update available\./);
   assert.doesNotMatch(r.hookSpecificOutput.additionalContext,unsafeContext);
   assert.deepEqual(await check(event,{...codex,platform:"linux"}),{systemMessage:"sjskills: check skipped (unsupported release target)."});
+});
+test("a Codex plugin check failure does not cast doubt on verified skills",async()=>{
+  const r=await check({...event,source:"resume"},{...claudeHost,env:{PLUGIN_ROOT:"/p"},
+    run:async()=>({code:0,stdout:JSON.stringify(healthy())}),observe:async()=>{throw Error("private");}});
+  const context=r.hookSpecificOutput.additionalContext;
+  assert.match(context,/plugin verification.*plugin configuration/);
+  assert.match(context,/offer to review the plugin configuration/);
+  assert.doesNotMatch(context,/private|skill state is unconfirmed|offer to sync|Change nothing/);
 });
 test("adapter runs exactly one status in event cwd, retains nonzero output, ignores other events",async()=>{
   const calls=[];const options={platform:"darwin",arch:"arm64",now,resolve:()=>process.execPath,observe:async()=>healthyPlugin,run:async(exe,args,opts)=>{calls.push({exe,args,cwd:opts.cwd});return {code:0,stdout:JSON.stringify(healthy())};}};
@@ -165,11 +173,27 @@ test("registered command executes controlled native checks in both native shells
 test("native resolution rejects a building wrapper without executing it",t=>{
   const root=temp(t);const name=process.platform==="win32"?"sjskills.exe":"sjskills";fs.writeFileSync(path.join(root,name),"#!/bin/sh\necho bad\n",{mode:0o755});assert.throws(()=>nativeExecutable("sjskills",{PATH:root}));assert.equal(nativeExecutable("sjskills",{PATH:nativeRoot}),fs.realpathSync(executable));
 });
+// A cold Windows PowerShell supervisor may still be compiling the job object
+// when a short timer fires. Keep process startup separate from teardown timing.
+const childDeadline = process.platform === "win32" ? 15000 : 3000;
 test("bounded process output and cancellation clean up owned descendants",async t=>{
-  await assert.rejects(runProcess(process.execPath,["-e","process.stdout.write('x'.repeat(20000));setInterval(()=>{},1000)"],{cwd:repo,limit:1000,signal:AbortSignal.timeout(3000)}));
+  await assert.rejects(runProcess(process.execPath,["-e","process.stdout.write('x'.repeat(20000));setInterval(()=>{},1000)"],{cwd:repo,limit:1000,signal:AbortSignal.timeout(childDeadline)}));
   const root=temp(t),pidFile=path.join(root,"pid");
   const code="const c=require('child_process').spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore',windowsHide:true});require('fs').writeFileSync(process.argv[1],String(c.pid));setInterval(()=>{},1000)";
-  const start=Date.now();await assert.rejects(runProcess(process.execPath,["-e",code,pidFile],{cwd:root,signal:AbortSignal.timeout(1500)}));assert.ok(Date.now()-start<5000);
+  const cancel = new AbortController();
+  let started;
+  const ready = setInterval(() => {
+    if (!cancel.signal.aborted && fs.statSync(pidFile, {throwIfNoEntry:false})?.size) {
+      started = Date.now();
+      cancel.abort();
+    }
+  }, 25);
+  try {
+    const signal = AbortSignal.any([cancel.signal, AbortSignal.timeout(childDeadline)]);
+    await assert.rejects(runProcess(process.execPath,["-e",code,pidFile],{cwd:root,signal}));
+  } finally { clearInterval(ready); }
+  assert.ok(started, "child did not start before the test deadline");
+  assert.ok(Date.now()-started<3500, "cancellation exceeded its cleanup budget");
   const pid=Number(fs.readFileSync(pidFile,"utf8"));await assertStopped(pid);
 });
 test("malformed hook input is bounded and never echoes untrusted content",()=>{
@@ -229,13 +253,13 @@ test("mixed valid and invalid findings preserve known drift",()=>{
 });
 test("native parent exit cannot leave a pipe-holding descendant running",async t=>{
   const root=temp(t),file=path.join(root,"orphan-pid"),begin=Date.now();
-  await runProcess(executable,["--orphan",process.execPath,file],{cwd:root,signal:AbortSignal.timeout(3000)}).catch(()=>{});
-  assert.ok(Date.now()-begin<5500);const pid=Number(fs.readFileSync(file,"utf8"));
+  await runProcess(executable,["--orphan",process.execPath,file],{cwd:root,signal:AbortSignal.timeout(childDeadline)}).catch(()=>{});
+  assert.ok(Date.now()-begin<childDeadline+2500);const pid=Number(fs.readFileSync(file,"utf8"));
   await assertStopped(pid);
 });
 test("native parent exit cannot leave a descendant with closed output running",async t=>{
   const root=temp(t),file=path.join(root,"orphan-pid");
-  const result=await runProcess(executable,["--orphan-closed",process.execPath,file],{cwd:root,signal:AbortSignal.timeout(3000)});
+  const result=await runProcess(executable,["--orphan-closed",process.execPath,file],{cwd:root,signal:AbortSignal.timeout(childDeadline)});
   assert.equal(result.code,0);
   await assertStopped(Number(fs.readFileSync(file,"utf8")));
 });

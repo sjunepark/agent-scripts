@@ -3,12 +3,13 @@
 ## Outcome
 
 On startup and resume, the hook runs a deterministic check of the installed
-sjskills CLI, configured skill scopes, and this plugin's published version.
+sjskills CLI and configured skill scopes. Codex also checks this plugin's
+published version.
 Healthy checks stay out of the conversation. Findings requiring attention produce
 one short diagnostic with a next step, and the same bounded facts reach the
 agent so its first reply can name the drift and offer a sync. The hook never
-updates, installs, synchronizes, quarantines, or restores, and the agent acts
-only after the user agrees.
+updates, installs, synchronizes, quarantines or restores. The agent continues
+the requested task and waits for consent before performing maintenance.
 
 The user selected **only check and report** on 2026-09-15. This replaces the
 previous automatic-maintenance target. Stages A–D were delivered through the
@@ -128,7 +129,7 @@ output or remote instructions.
 | --- | --- | --- |
 | `ok` | All applicable checks have fresh evidence and no actionable findings | No conversation context or message; a short execution status label is sufficient |
 | `attention` | Update available, missing/extra/changed skill, conflict, or configuration requiring intervention | One concise factual line naming affected scopes, skills, and review command; the same facts as agent context with an offer-only instruction |
-| `unavailable` | Missing prerequisite, unsupported/incomplete JSON, stale/unavailable evidence, timeout, or failed inspection | One concise line saying verification could not complete and why; agent context saying skill state is unconfirmed |
+| `unavailable` | Missing prerequisite, unsupported/incomplete JSON, stale/unavailable evidence, timeout, or failed inspection | Name the incomplete check and suggest a manual review. Preserve verified results from other checks. |
 
 If some checks have findings and others fail, retain both facts in the one-line
 summary; never replace known findings with a generic success or failure.

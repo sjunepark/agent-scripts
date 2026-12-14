@@ -5,7 +5,7 @@ usage() {
 	cat <<'USAGE'
 Usage: chezmoi-review.sh [--fetch] [--diff [target...]]
 
-Review chezmoi sync state for Codex. This script is read-only except --fetch,
+Review chezmoi sync state. This script is read-only except --fetch,
 which updates git remote refs for the chezmoi source repository.
 USAGE
 }
@@ -63,7 +63,7 @@ fi
 
 echo "# Chezmoi sync review"
 echo
-CHEZMOI_SYNC_VERBOSE=1 "$(dirname "$0")/chezmoi-check.sh"
+CHEZMOI_SYNC_VERBOSE=1 bash "$(dirname "$0")/chezmoi-check.sh"
 
 if [ "$show_diff" -eq 1 ]; then
 	echo

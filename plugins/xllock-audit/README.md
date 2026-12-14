@@ -24,34 +24,26 @@ an exact list of tool names. Reads, edits, and searches do not trigger it.
 
 ## What the session sees
 
-| xllock on `PATH` | Model | User |
-| --- | --- | --- |
-| 0.1.2 or later, nothing new | Nothing | Nothing |
-| 0.1.2 or later, a version saved outside xllock | xllock's paragraph | The host's hook error or feedback entry |
-| Missing | Nothing useful | A hook failure notice after every shell command |
-| 0.1.0 or 0.1.1 (no `hook` subcommand) | An empty hook error | A hook failure notice after every shell command |
+Install xllock 0.1.2 or later before enabling the plugin. Codex on Windows
+also needs Node.js on PATH. Both hosts stay quiet when xllock returns 0,
+including when xllock encounters an internal problem.
 
-`xllock hook` prints nothing and exits 0 when there is nothing to report, and
-on any internal problem. It reports on stderr with exit 2. In Claude Code,
-exit 2 from either event shows the stderr to Claude next to the tool result. In
-Codex, exit 2 replaces that shell call's result with the report, so the model
-does not see the command's own output for that call.
+When a new version appears outside xllock, the CLI writes one paragraph to
+stderr and exits with code 2. The hosts deliver that report differently.
 
-## How it runs, and its cost
+- Claude Code launches `xllock.exe hook` directly with an argument vector.
+  The report appears next to the tool result on either success or failure.
+- Codex runs a [Node adapter](scripts/codex-hook.cjs) through the Windows
+  command override. It returns the paragraph as `PostToolUse`
+  `additionalContext` with exit 0. This keeps the original tool result
+  available, including for a nonzero shell exit. Passing through exit 2
+  would [replace the result or reject a nested tool call](https://learn.chatgpt.com/docs/hooks#posttooluse).
 
-Claude Code starts `xllock.exe hook` directly, in exec form. Codex on Windows
-runs `xllock hook` through `%COMSPEC% /C`. There is no wrapper and no guard for
-a missing or old xllock: on the owner's Windows 11 machine a guard that kept
-those cases silent cost about 131 ms per shell command, against about 26 ms for
-the direct call (20 runs each, PowerShell `Measure-Command`, medians), and the
-hook runs after every shell command. Of the direct call's time about 10 ms is
-xllock's own work with a warm cache; the rest is process start. Once per ten
-minutes per project one call walks the tree instead, which took 0.1 to 0.4
-seconds on a folder of about 19,000 files. The hook timeout is 5 seconds.
-
-So install xllock 0.1.2 or later first, and upgrade an older one with
-`xllock upgrade`. The failure notices in the table above are the cost of
-skipping that.
+Budget for an extra Node process per Codex shell command. The adapter
+limits xllock to four seconds within the five-second hook timeout. Claude
+retains the direct call. Missing or outdated executables can produce a
+notice after every shell command. The Codex adapter reports an unavailable
+check if it catches a process failure or an unrecognized exit-2 message.
 
 ## Install
 
@@ -98,6 +90,7 @@ Validate with `claude plugin validate plugins/xllock-audit` and
 `xllock hook` and read the exit code: 0 with no output, or 2 with a paragraph
 on stderr.
 
-The earlier guarded form was exercised with stand-in executables. The direct
-call, and the report's presentation in a live Claude Code or Codex session,
-have not been observed yet.
+Run `node --test scripts/plugin-hooks.test.js` from the repository root
+for the command and output checks with a stand-in executable. Both command
+paths also ran with xllock 0.1.2 and synthetic series on Windows. Confirm
+presentation separately in fresh sessions after installation.

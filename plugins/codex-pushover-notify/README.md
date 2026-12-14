@@ -3,6 +3,8 @@
 Codex Pushover Notify sends a Pushover notification when a Codex turn stops.
 The `UserPromptSubmit` hook records a start timestamp, and the `Stop` hook
 sends the duration plus a preview of the latest assistant message.
+Both hooks need Node.js on PATH. The Windows commands use the installed
+plugin directory supplied by Codex. This plugin is Codex-only.
 
 It also exposes a Pushover MCP server so Codex can proactively notify you or
 request a decision while it is working.
@@ -17,7 +19,7 @@ codex plugin add codex-pushover-notify@personal
 ```
 
 Repository maintainers should follow the plugin publication and reinstall
-workflow in [Settings Sync](../../docs/settings-sync.md#codex-plugins) after
+workflow in [Settings Sync](../../docs/settings-sync.md#desktop-plugins) after
 changing the plugin.
 
 ## Configuration
