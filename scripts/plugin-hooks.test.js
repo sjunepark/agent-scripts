@@ -18,7 +18,15 @@ function fixture(t, name) {
     fs.rmSync(cwd, { recursive: true, force: true });
   });
   const root = path.join(cwd, "user's 한글 & plugins", name);
-  fs.cpSync(path.join(repo, "plugins", name), root, { recursive: true });
+  // Windows runners keep the checkout and temporary home on different drives.
+  const source = path.join(repo, "plugins", name);
+  for (const file of fs.readdirSync(source, { recursive: true })) {
+    const from = path.join(source, file);
+    if (fs.statSync(from).isDirectory()) continue;
+    const to = path.join(root, file);
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.copyFileSync(from, to);
+  }
   const env = { ...process.env, HOME: cwd, USERPROFILE: cwd, PATH: cwd + path.delimiter + process.env.PATH };
   delete env.PLUGIN_ROOT;
   delete env.CLAUDE_PLUGIN_ROOT;
