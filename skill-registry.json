@@ -40,6 +40,7 @@
       "skills": [
         "dart-dsd",
         "darty",
+        "docdif",
         "edgartools",
         "kasb",
         "kisnet-ytm",
@@ -101,6 +102,10 @@
     "darty": {
       "kind": "external",
       "location": "https://github.com/cpaikr/darty/tree/main/skill/darty"
+    },
+    "docdif": {
+      "kind": "external",
+      "location": "https://github.com/cpaikr/docdif/tree/main/skills/docdif"
     },
     "edgartools-manual": {
       "kind": "external",
@@ -245,6 +250,12 @@
     {
       "name": "darty",
       "source": "darty",
+      "manager": "skills-cli",
+      "mode": "copy"
+    },
+    {
+      "name": "docdif",
+      "source": "docdif",
       "manager": "skills-cli",
       "mode": "copy"
     },
