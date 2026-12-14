@@ -14,6 +14,11 @@
       "name": "taskbar-flash",
       "source": "./plugins/taskbar-flash",
       "description": "Flash the Claude desktop app's Windows taskbar button when a session finishes a turn or waits for you."
+    },
+    {
+      "name": "xllock-audit",
+      "source": "./plugins/xllock-audit",
+      "description": "After every shell command on Windows, run xllock hook and tell the session when it saved a timestamp-versioned Excel workbook outside xllock."
     }
   ]
 }
