@@ -50,7 +50,8 @@
         "todoist-cli",
         "windows-cleanup",
         "xlclean",
-        "xldif"
+        "xldif",
+        "xllock"
       ]
     },
     "kicpa-private": {
@@ -164,6 +165,10 @@
     "xldif": {
       "kind": "external",
       "location": "https://github.com/cpaikr/xldif/tree/main/skills/xldif"
+    },
+    "xllock": {
+      "kind": "external",
+      "location": "https://github.com/cpaikr/xllock/tree/main/skills/xllock"
     }
   },
   "targetExceptions": {
@@ -434,6 +439,12 @@
     {
       "name": "xldif",
       "source": "xldif",
+      "manager": "skills-cli",
+      "mode": "copy"
+    },
+    {
+      "name": "xllock",
+      "source": "xllock",
       "manager": "skills-cli",
       "mode": "copy"
     }
