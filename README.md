@@ -250,6 +250,10 @@ For Claude Code, `sjskills-maintenance` also ships; see
 `taskbar-flash` is Claude-only: it blinks the Claude desktop app's Windows
 taskbar button when a session needs you. See
 [plugins/taskbar-flash/README.md](plugins/taskbar-flash/README.md).
+`xllock-audit` ships for both hosts on Windows: after every shell command it
+runs `xllock hook` and tells the session when it saved a timestamp-versioned
+Excel workbook outside xllock. It needs xllock 0.1.2 or later; see
+[plugins/xllock-audit/README.md](plugins/xllock-audit/README.md).
 
 The `chezmoi-sync` startup hook only checks and reports. Use the bundled
 review helper before mutating actions such as `chezmoi apply`, `chezmoi add`,

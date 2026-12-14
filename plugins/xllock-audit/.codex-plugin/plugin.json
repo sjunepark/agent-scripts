@@ -1,0 +1,19 @@
+{
+  "name": "xllock-audit",
+  "version": "0.1.0+codex.20261215000000",
+  "description": "After every shell command on Windows, run xllock hook and tell the agent when it saved a timestamp-versioned Excel workbook outside xllock.",
+  "author": {
+    "name": "Local developer"
+  },
+  "interface": {
+    "displayName": "xllock Audit",
+    "shortDescription": "Report Excel versions saved outside xllock.",
+    "longDescription": "A read-only PostToolUse hook runs xllock hook in the session directory after each shell command. It stays silent unless xllock 0.1.2 or later finds a new stamped workbook version saved without xllock; then the agent receives xllock's short report. Windows only.",
+    "developerName": "Local developer",
+    "category": "Productivity",
+    "capabilities": [
+      "Local shell"
+    ],
+    "defaultPrompt": "Explain what the xllock audit hook reported."
+  }
+}

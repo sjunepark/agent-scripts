@@ -1,0 +1,7 @@
+{
+  "name": "xllock-audit",
+  "description": "After every shell command on Windows, run xllock hook and tell the session when it saved a timestamp-versioned Excel workbook outside xllock.",
+  "author": {
+    "name": "Sejun Park"
+  }
+}

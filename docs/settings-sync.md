@@ -90,6 +90,10 @@ Repo-managed plugin source includes:
 - `taskbar-flash` is Claude-only and has no Codex manifest. It blinks the
   Claude desktop app's Windows taskbar button when a session needs you; see
   [`plugins/taskbar-flash/README.md`](../plugins/taskbar-flash/README.md).
+- `xllock-audit` ships for Codex and Claude Code on Windows. Its read-only
+  `PostToolUse` hook runs `xllock hook` after each shell command and reports a
+  workbook version saved outside xllock; see
+  [`plugins/xllock-audit/README.md`](../plugins/xllock-audit/README.md).
 
 For `chezmoi-sync`:
 
