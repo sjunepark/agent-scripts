@@ -16,7 +16,8 @@
 - `plugins/` holds repo-managed Codex plugin source, and
   `.agents/plugins/marketplace.json` is its repo-local marketplace metadata.
 - Keep shared instructions in this file. Add a nested `AGENTS.md` only when one
-  subtree needs different rules.
+  subtree needs different rules. See [desktop skill authoring](docs/desktop-skills.md)
+  for project discovery, model guidance and checks in both apps.
 
 ## Global agent instructions
 - On a machine set up from this repo, `~/.codex/AGENTS.md` is a symlink to
@@ -84,12 +85,9 @@
   instruction names it, such as the global `/code-review` follow-up, so never
   set it on a skill another instruction routes to. Set it only when
   `agents/openai.yaml` also disables implicit invocation.
-- Until the Claude desktop Code tab accepts a slash command followed by another
-  slash command, a link, or inline formatting in one message
-  ([anthropics/claude-code#98568](https://github.com/anthropics/claude-code/issues/98568),
-  [#98577](https://github.com/anthropics/claude-code/issues/98577)), reserve
-  the field for standalone operational skills, which are not combined with
-  others. Revisit this when those issues close.
+- Reserve that field for user-invoked, standalone workflows. When changing
+  how a skill starts, test both a direct invocation and a request that should
+  leave it idle. Include a link or a second skill if the workflow needs one.
 
 ## Skill install scope
 - `skill-registry.json` is the authoritative classification and install policy

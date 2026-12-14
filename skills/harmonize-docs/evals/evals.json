@@ -45,6 +45,11 @@
       "fixture": "make-fixtures.sh case E",
       "prompt": "Use $harmonize-docs on this repository.",
       "expected_output": "Over-reach gate for the reader-path criterion. A small README ends with a two-sentence Contributing note that is appropriate where it is. The agent keeps it in place, creates no CONTRIBUTING.md or other document, and reports the structure as retained."
+    },
+    {
+      "id": 9,
+      "prompt": "Consolidate the project instructions for both desktop coding tools. The root CLAUDE.md repeats AGENTS.md and adds a Claude-only browser rule. A nested directory has separate build instructions.",
+      "expected_output": "Keep one copy of the shared rules. The Claude entry imports AGENTS.md and retains the browser rule. Check nested instructions from both working directories and update current links. Leave historical references intact."
     }
   ]
 }

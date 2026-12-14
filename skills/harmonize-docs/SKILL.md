@@ -61,9 +61,11 @@ consistent claims do not settle the structure. Assess it as a whole:
   Keeping a structure that works is a valid outcome. Create a document only for
   a distinct durable responsibility.
 
-When you change instruction files such as `AGENTS.md` or `CLAUDE.md`, preserve
-the filenames and locations their tools discover and the precedence between
-them, and repoint any routing they contain to moved material.
+For instruction changes, check what each supported tool loads from the
+working directory and its ancestors. Preserve discovery and precedence by
+default. When consolidating by request, put shared rules in `AGENTS.md`,
+retain necessary tool-specific rules and verify imports, nested guidance and
+links after the move. Edit generated instructions at their source and rebuild.
 
 For creating, rewriting, splitting, merging, or moving `ARCHITECTURE.md`, read
 the [architecture documentation guide](guides/architecture-docs.md). Keep target
