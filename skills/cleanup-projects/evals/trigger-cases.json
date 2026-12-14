@@ -2,6 +2,10 @@
   "skill_name": "cleanup-projects",
   "positive": [
     {
+      "prompt": "/cleanup-projects Inventory C:\\code including agent worktrees for build outputs. Keep this read-only.",
+      "reason": "An explicit Claude Code invocation grants inspection only, with the same root limit as the Codex form."
+    },
+    {
       "prompt": "Use $cleanup-projects on ~/code: remove node_modules, Rust target folders, and other build output so I get storage back.",
       "reason": "Explicitly invokes the skill for regenerable output across a projects root."
     },

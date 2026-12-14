@@ -2,6 +2,8 @@
 
 const assert = require("node:assert/strict");
 const test = require("node:test");
+const fs = require("node:fs");
+const path = require("node:path");
 const {
   buildAll,
   checkGenerated,
@@ -25,6 +27,29 @@ test("every harness renders without errors", () => {
     assert.deepEqual(result.errors, [], result.harness);
     assert.ok(result.output.startsWith(`${generatedNotice}\n`), result.harness);
     assert.doesNotMatch(result.output, /\{\{[a-z0-9_]+\}\}/, result.harness);
+  }
+});
+
+test("both desktops can reach the same follow-up skills and file locations", () => {
+  const outputs = Object.fromEntries(buildAll().map(({ harness, output }) => [harness, output]));
+  const registry = require("../../skill-registry.json");
+  const { claude, codex } = outputs;
+  assert.match(claude, /`\.claude\/skills\/`/);
+  assert.match(codex, /`\.agents\/skills\/`/);
+  assert.match(claude, /`CLAUDE\.md`/);
+  assert.match(claude, /`CLAUDE\.local\.md`/);
+  assert.match(codex, /`AGENTS\.override\.md`/);
+  assert.doesNotMatch(codex, /\bFable\b|Claude in Chrome|CLAUDE\.local\.md/);
+  assert.ok(codex.includes("## KICPA files"));
+  assert.equal(claude.split("## KICPA files")[1], codex.split("## KICPA files")[1]);
+
+  for (const name of ["code-review", "harmonize-docs"]) {
+    assert.ok(codex.includes("`$" + name));
+    assert.ok(claude.includes("`/" + name));
+    assert.ok(registry.profiles.dev.skills.includes(name), name);
+    const skill = path.resolve(__dirname, "../../skills", name, "SKILL.md");
+    const header = fs.readFileSync(skill, "utf8").split(/^---\r?$/m)[1];
+    assert.doesNotMatch(header, /^disable-model-invocation: +true/m, name);
   }
 });
 

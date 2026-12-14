@@ -38,14 +38,15 @@ non-`review:` `ARTIFACT` rows without asking per item.
 - Do not delete `dist`, `build`, `out`, `bin`, or `vendor` by name alone; in
   some projects they are source or vendored code. Include one only when
   `git check-ignore` confirms it is ignored and the project's build produces it.
-- Clean artifacts inside agent worktrees and scratch folders too, such as
-  `.claude/worktrees/*/target`; they were most of the reclaimable space in
-  practice. Removing a worktree itself is a project decision.
-- Delete each path in a loop that reports failures, using a tool that removes
-  symlinks and junctions without following them, such as `rm -rf` in Git Bash
-  or `cmd /c rmdir /s /q`: pnpm and workspace `node_modules` link into source
-  folders. If a path is locked by a running build or server, report it; do not
-  take ownership, change ACLs, or kill processes to force it.
+- Apply the same checks to artifacts in agent worktrees under the requested
+  root. Keep worktrees outside that root out of scope. Removing a worktree
+  itself is a project decision.
+- Recheck each absolute path against the inventory and intended root just
+  before removal. Skip paths that escape the root, including through linked
+  ancestors. Use one shell for path checks and deletion. On Windows, use
+  native literal paths in PowerShell or stay in Git Bash throughout. Never
+  follow links or junctions into source folders. Report failures and locked
+  paths without taking ownership, changing ACLs or killing processes.
 
 ## Decide on projects
 

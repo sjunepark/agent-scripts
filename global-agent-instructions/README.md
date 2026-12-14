@@ -10,8 +10,11 @@ this directory:
 
 Edit [the shared template](src/template.md) for rules every agent follows, and
 an overlay only for harness-specific material such as tool names, skill
-invocation syntax, or machine paths. Then run `scripts/build-global-instructions`
-and commit the sources with the regenerated files. `scripts/validate-skills`
+invocation syntax, or skill locations. Keep shared platform-specific paths
+in the template when both tools need them.
+
+Run `scripts/build-global-instructions` and commit the sources with the
+regenerated files. `scripts/validate-skills`
 fails when a generated file is stale or an overlay does not define exactly the
 template's slots.
 

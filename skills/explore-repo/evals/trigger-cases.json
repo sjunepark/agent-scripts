@@ -3,6 +3,8 @@
   "cases": [
     {"id": "dependency-impl", "prompt": "How does Kong resolve a default subcommand? Check its source.", "activate": true},
     {"id": "version-diff", "prompt": "What changed in release-please's manifest handling between v16 and v17?", "activate": true},
+    {"id": "stale-branch", "prompt": "Find the exact current upstream main behavior. The cache's local main is three commits behind origin/main. Test the inspected revision without switching the cached checkout.", "activate": true},
+    {"id": "cached-tag", "prompt": "Inspect the dependency at v3.2. Our cached clone is on main. Give me enough evidence to resume this investigation in another app.", "activate": true},
     {"id": "upstream-compare", "prompt": "Compare our fork's retry logic with upstream at the tag we forked from.", "activate": true},
     {"id": "local-code", "prompt": "How does our own registry loader handle missing profiles?", "activate": false},
     {"id": "api-syntax", "prompt": "What's the current syntax for a Vite proxy config?", "activate": false},

@@ -30,21 +30,28 @@ needed. For a new clone, prefer `git clone --filter=blob:none <url> <cache-path>
 Use `--depth=1` only when history and older refs are unnecessary.
 
 Fetch and inspect the named branch, tag, commit, release, or dependency version.
-Resolve a more exact ref from local evidence when needed, and record the actual
-commit with `git -C <cache-path> rev-parse HEAD`.
+For a remote branch use the freshly fetched `refs/remotes/<remote>/<branch>`
+or the exact fetched commit. The cache's local branch and `HEAD` may lag.
+Resolve tags and other requested refs to commits too:
+
+```bash
+git -C <cache-path> rev-parse --verify --end-of-options "<ref>^{commit}"
+```
+
+Use each resolved commit for file reads, history and any experiment.
 
 ## Inspection and experiments
 
-Use focused search and file/history reads. Delegate independent exploration when
-useful, choosing a fast, low-reasoning configuration for routine scans and a more
-capable configuration for complex logic or architecture. Request concise
-findings with paths, refs, and supporting evidence.
+Use focused search and file/history reads. When delegating independent
+exploration, pass the resolved commits, scope and user constraints. Ask for
+paths, refs and evidence that another session can verify.
 
 Keep cached clones read-only by default. For builds, edits, generated files, or
-risky checkouts, create an isolated worktree under `~/.repos/.worktrees/`:
+risky checkouts, create an isolated worktree in the host's designated location
+or, when none is specified, under `~/.repos/.worktrees/`:
 
 ```bash
-git -C <cache-path> worktree add --detach <worktree-path> <ref>
+git -C <cache-path> worktree add --detach <worktree-path> <resolved-commit>
 ```
 
 Remove only worktrees created for this task and no longer needed. Cached clones
