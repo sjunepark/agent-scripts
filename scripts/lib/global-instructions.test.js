@@ -36,7 +36,10 @@ test("both desktops can reach the same follow-up skills and file locations", () 
   const { claude, codex } = outputs;
   assert.match(claude, /`\.claude\/skills\/`/);
   assert.match(codex, /`\.agents\/skills\/`/);
-  assert.doesNotMatch(codex, /\bFable\b|Claude in Chrome/);
+  assert.match(claude, /`CLAUDE\.md`/);
+  assert.match(claude, /`CLAUDE\.local\.md`/);
+  assert.match(codex, /`AGENTS\.override\.md`/);
+  assert.doesNotMatch(codex, /\bFable\b|Claude in Chrome|CLAUDE\.local\.md/);
   assert.ok(codex.includes("## KICPA files"));
   assert.equal(claude.split("## KICPA files")[1], codex.split("## KICPA files")[1]);
 

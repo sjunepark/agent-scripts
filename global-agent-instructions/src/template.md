@@ -22,10 +22,12 @@ within their scope.
 
 ## Project context
 
-- When switching folders or resuming work, check the target's applicable
-  `AGENTS.md` and current state. A secondary folder's guidance and skills
-  may be absent from the session. Resolve conflicts against the user's latest
-  decisions and the project's current files.
+- When switching folders or resuming work, check the target's current state
+  and applicable instructions. A secondary folder's guidance and skills may
+  be absent from the session.
+{{project_guidance}}
+  Resolve conflicts against the user's latest decisions and the project's
+  current files.
 - Keep shared project rules in `AGENTS.md`. Put reusable workflows in skills
   and record decisions needed by the next session in the project's own files.
   Keep confidential details in the engagement that owns them.

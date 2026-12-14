@@ -4,6 +4,9 @@ AGENTS.md
 Codex
 <!-- slot: invoke -->
 $
+<!-- slot: project_guidance -->
+  Check `AGENTS.md` from the project root down to the target. At each level
+  a nonempty `AGENTS.override.md` takes precedence.
 <!-- slot: delegation_note -->
 Use ordinary subagents for non-implementation work.
 <!-- slot: browser_use -->

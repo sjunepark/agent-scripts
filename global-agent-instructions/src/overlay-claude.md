@@ -4,6 +4,10 @@ CLAUDE.md
 Claude Code
 <!-- slot: invoke -->
 /
+<!-- slot: project_guidance -->
+  Check shared `AGENTS.md` and applicable Claude instructions along the path,
+  including `CLAUDE.md`, `.claude/CLAUDE.md` and `CLAUDE.local.md`. Follow
+  project imports and respect the session's instruction settings.
 <!-- slot: delegation_note -->
 When running as Fable, keep analysis and decisions here. Unless the user
 specifies otherwise, delegate substantial implementation or document work
