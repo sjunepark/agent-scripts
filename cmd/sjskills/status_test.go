@@ -41,7 +41,7 @@ func newStatusCLIFixture(t *testing.T, manifest string) statusCLIFixture {
 func (f statusCLIFixture) command(t *testing.T, overrides map[string]string, args ...string) (*exec.Cmd, *bytes.Buffer, *bytes.Buffer) {
 	t.Helper()
 	env := append([]string(nil), os.Environ()...)
-	values := map[string]string{"TMPDIR": f.stage, "TMP": f.stage, "TEMP": f.stage, "HOME": f.home, "USERPROFILE": f.home, "LOCALAPPDATA": f.cache, "XDG_CACHE_HOME": f.cache, "SJSKILLS_FAKE_LOG": f.log, "HTTPS_PROXY": "http://127.0.0.1:1", "NO_PROXY": "", "PATH": filepath.Dir(testBinary) + string(os.PathListSeparator) + os.Getenv("PATH")}
+	values := map[string]string{"SJSKILLS_CACHE_DIR": "", "TMPDIR": f.stage, "TMP": f.stage, "TEMP": f.stage, "HOME": f.home, "USERPROFILE": f.home, "LOCALAPPDATA": f.cache, "XDG_CACHE_HOME": f.cache, "SJSKILLS_FAKE_LOG": f.log, "HTTPS_PROXY": "http://127.0.0.1:1", "NO_PROXY": "", "PATH": filepath.Dir(testBinary) + string(os.PathListSeparator) + os.Getenv("PATH")}
 	for k, v := range overrides {
 		values[k] = v
 	}
@@ -197,14 +197,21 @@ func TestStatusCLIEligibility(t *testing.T) {
 				if runtime.GOOS == "darwin" {
 					cache = filepath.Join(f.home, "Library", "Caches")
 				}
-				// Commands that load the registry may cache it; no status
-				// namespace may be written.
+				// Cancelled apply can stage verified sources but never publishes
+				// advisory evidence for the uncompleted operation.
 				entries, _ := os.ReadDir(cache)
 				if len(entries) == 1 && entries[0].Name() == "sjskills" {
 					entries, _ = os.ReadDir(filepath.Join(cache, "sjskills"))
-					if len(entries) == 1 && entries[0].Name() == "registry" {
-						entries = nil
+					for _, entry := range entries {
+						if entry.Name() == "registry" {
+							continue
+						}
+						if test.name == "cancelled" && (entry.Name() == "sources" || entry.Name() == "objects") {
+							continue
+						}
+						t.Fatalf("ineligible cache writes: %s", entry.Name())
 					}
+					entries = nil
 				}
 				if len(entries) != 0 {
 					t.Fatalf("ineligible cache writes: %v", entries)
@@ -276,7 +283,7 @@ func TestStatusCLIPlanApplyReuseAndPostMutation(t *testing.T) {
 		t.Fatalf("apply %d %q %q", code, out, errout)
 	}
 	project := advisoryFor(t, decodeStatusEnvelope(t, out), sjskills.ScopeProject)
-	if project.Freshness != sjskills.AdvisoryFresh || len(project.Findings) != 0 || countName("modern-go") != 2 {
+	if project.Freshness != sjskills.AdvisoryFresh || len(project.Findings) != 0 || countName("modern-go") != 1 {
 		t.Fatalf("post apply %+v calls=%v", project, f.calls(t))
 	}
 	if countName("clarify") != 1 {

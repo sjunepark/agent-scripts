@@ -181,6 +181,11 @@ invocations, and unsuccessful commands skip these checks. See the
 [status evidence contract](docs/skill-registry.md#automatic-status-evidence)
 for JSON, cache, and approval boundaries.
 
+Plans and applies can reuse [verified GitHub skill files](docs/skill-registry.md#verified-source-cache)
+across projects after checking upstream revisions. The cache is local to each
+OS user. Set `SJSKILLS_CACHE_DIR` to an absolute private directory to relocate
+the caches. `--no-status-check` also bypasses source reuse.
+
 When apply prints a quarantine identifier, retain it until the replacement or
 removal has completed a normal work cycle. Restore refuses to overwrite an
 active destination:

@@ -278,7 +278,7 @@ func (s StatusService) now() time.Time {
 	return time.Now().UTC()
 }
 func RefreshStatusSnapshot(ctx context.Context, skills []DesiredSkill) (StatusSnapshot, error) {
-	materialized, err := NewMaterializer(MaterializerConfig{}).Materialize(ctx, skills)
+	materialized, err := NewMaterializer(MaterializerConfig{UseCache: true}).Materialize(ctx, skills)
 	if err != nil {
 		if materialized != nil {
 			_ = materialized.Cleanup()
