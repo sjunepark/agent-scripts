@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -104,9 +105,6 @@ func TestSourceTreeFingerprint(t *testing.T) {
 	}
 	skill := desiredMaterializeSkill("demo", "https://github.com/owner/repo/tree/main/skills/demo")
 	initial := commit("skills/demo/SKILL.md", "body\n")
-	// Keep the earlier commit advertised even on Git servers that only
-	// allow a shallow fetch by object ID for a ref tip.
-	run("branch", "snapshot", initial)
 	fingerprint := func(sha string) string {
 		t.Helper()
 		result, err := m.checkoutTree(ctx, root, skill, sub, sha)
@@ -139,7 +137,10 @@ func TestSourceTreeFingerprint(t *testing.T) {
 			if !slices.Contains(args, "--filter=blob:none") || args[len(args)-1] != initial || args[len(args)-2] != "https://github.com/owner/repo.git" {
 				t.Fatal("non-pinned tree fetch")
 			}
-			args[len(args)-2] = repo
+			// Git rejects promisor remote names beginning with a slash.
+			// Use URL transport just like the real filtered fetch.
+			local := "/" + strings.TrimPrefix(filepath.ToSlash(repo), "/")
+			args[len(args)-2] = (&url.URL{Scheme: "file", Path: local}).String()
 			for i, entry := range env {
 				if strings.HasPrefix(entry, "GIT_ALLOW_PROTOCOL=") {
 					env[i] = "GIT_ALLOW_PROTOCOL=file"
