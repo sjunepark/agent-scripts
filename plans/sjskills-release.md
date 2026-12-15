@@ -1,10 +1,24 @@
 # sjskills standalone release delivery
 
-`sjskills-v1.8.0` was published as an immutable release on 2026-12-15 (KST).
+`sjskills-v1.9.0` was published as an immutable release on 2026-12-16 (KST).
 Hosted verification is working; unattended hosted publication still needs a
 suitable GitHub identity.
 
 ## Published releases
+
+- [sjskills-v1.9.0](https://github.com/sjunepark/agent-scripts/releases/tag/sjskills-v1.9.0)
+  points to `2eca2c4f01cad072477200c839df405bbb58da24` and is immutable.
+  [PR #80](https://github.com/sjunepark/agent-scripts/pull/80) added
+  [native batch sync](../docs/skill-registry.md#batch-sync).
+- The [v1.9.0 release run](https://github.com/sjunepark/agent-scripts/actions/runs/49619306739)
+  passed native reconciliation, plugin and installer checks on all three
+  targets with `publish=false`. The Apple silicon job needed one retry
+  because the original job never acquired a runner.
+- The administrator session verified the tagged archives and published release
+  ID `483757652`. All six server-side SHA-256 digests matched before and after
+  publication. The Windows installation reported `sjskills 1.9.0` and matched
+  the tested executable. The draft lookup by tag returned HTTP 404 during
+  publication. Use the draft ID for this check until the publisher is updated.
 
 - [sjskills-v1.8.0](https://github.com/sjunepark/agent-scripts/releases/tag/sjskills-v1.8.0)
   points to `b80529cb432a3e77b7d0f146b606026f60f5cac1` and is immutable.
