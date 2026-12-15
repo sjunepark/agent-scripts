@@ -1,10 +1,23 @@
 # sjskills standalone release delivery
 
-Status: `sjskills-v1.7.1` published as an immutable release on 2026-11-26 (KST).
+`sjskills-v1.8.0` was published as an immutable release on 2026-12-15 (KST).
 Hosted verification is working; unattended hosted publication still needs a
 suitable GitHub identity.
 
 ## Published releases
+
+- [sjskills-v1.8.0](https://github.com/sjunepark/agent-scripts/releases/tag/sjskills-v1.8.0)
+  points to `b80529cb432a3e77b7d0f146b606026f60f5cac1` and is immutable.
+  [PR #79](https://github.com/sjunepark/agent-scripts/pull/79) added
+  [revision-aware caching](../docs/skill-registry.md#verified-source-cache)
+  and parallel staging without a registry or ownership migration.
+- The [v1.8.0 release run](https://github.com/sjunepark/agent-scripts/actions/runs/49549147516)
+  passed native reconciliation, plugin and installer checks on both macOS
+  architectures and Windows x64 with `publish=false`.
+- The administrator session verified the tagged CI archives locally and
+  published release ID `483264731`. All six server-side SHA-256 digests
+  matched before and after publication. A temporary Windows installation
+  from the public release reported `sjskills 1.8.0`.
 
 - [sjskills-v1.7.1](https://github.com/sjunepark/agent-scripts/releases/tag/sjskills-v1.7.1)
   points to `b270f3f8591294ddc0f4834a8a1e236fdfdb0895` and is immutable.

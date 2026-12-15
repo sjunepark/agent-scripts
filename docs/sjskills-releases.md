@@ -1,6 +1,6 @@
 # sjskills releases
 
-[sjskills v1.7.1](https://github.com/sjunepark/agent-scripts/releases/tag/sjskills-v1.7.1)
+[sjskills v1.8.0](https://github.com/sjunepark/agent-scripts/releases/tag/sjskills-v1.8.0)
 is published as an immutable release. Its archives passed native tests and
 installer checks on macOS Intel, macOS Apple silicon, and Windows x64. The
 [delivery record](../plans/sjskills-release.md) records publication evidence and
@@ -27,9 +27,10 @@ GitHub HTTPS channel and immutable release identity.
 The installers require no checkout, Go, or GitHub CLI. macOS uses system shell,
 `curl`, `tar`, and `shasum`; Windows uses Windows PowerShell 5.1 or newer and
 .NET. `plan` and `apply` require network access to the published registry,
-Bun (`bunx`) for the pinned Skills CLI, and Git, which fetches agent-scripts
-skills at the registry's commit; a selection made only of local direct sources
-needs neither. Help and version perform no status checks. Profiles and manifest
+Git for remote skills and Bun (`bunx`) for the pinned Skills CLI on cache
+misses. See the [verified source cache](skill-registry.md#verified-source-cache)
+for reuse across projects. Local-only selections need neither Git nor Bun.
+Help and version perform no status checks. Profiles and manifest
 initialization retain their primary behavior without Bun; their incidental
 notices may report unavailable upstream evidence. Bare/named `status` also
 succeeds with explicit unavailable skill evidence when no cached evidence or Bun
