@@ -143,8 +143,8 @@ type globalRestoreFunc func(context.Context, sjskills.GlobalLayout, string, sjsk
 
 // productionMaterialize keeps primary plan/apply preparation lazy. Ancillary
 // checks use the same materializer through StatusService.
-func productionMaterialize(ctx context.Context, skills []sjskills.DesiredSkill) (*sjskills.MaterializationPlan, error) {
-	return sjskills.NewMaterializer(sjskills.MaterializerConfig{}).Materialize(ctx, skills)
+func (a *application) productionMaterialize(ctx context.Context, skills []sjskills.DesiredSkill) (*sjskills.MaterializationPlan, error) {
+	return sjskills.NewMaterializer(sjskills.MaterializerConfig{UseCache: !a.noStatusCheck}).Materialize(ctx, skills)
 }
 
 // registryLoader is implemented by sjskills.RegistrySource. Each command
@@ -380,7 +380,7 @@ func (a *application) prepare(ctx context.Context, global bool, operation sjskil
 
 	materialize := a.materialize
 	if materialize == nil {
-		materialize = productionMaterialize
+		materialize = a.productionMaterialize
 	}
 	if ctx == nil {
 		ctx = context.Background()
@@ -1357,7 +1357,6 @@ func executeWithInput(ctx context.Context, args []string, stdin io.Reader, stdou
 		jsonMode:      commands.JSON,
 		input:         stdin,
 		promptOutput:  stderr,
-		materialize:   productionMaterialize,
 		registries:    sjskills.RegistrySource{NoCache: commands.NoStatusCheck},
 	}
 	if err := parsed.Run(&commandContext{application: app, context: ctx}); err != nil {

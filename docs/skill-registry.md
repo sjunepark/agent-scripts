@@ -33,7 +33,7 @@ participates in the reviewed-plan comparison. A reviewed commit that no longer
 exists is a conflict requiring a new plan. Plans from releases that embedded the
 registry lack this evidence and must be reviewed again.
 
-`plan` and `apply` always resolve and fetch afresh. `status` reuses a
+`plan` and `apply` always fetch the registry afresh. `status` reuses a
 resolution for 24 hours and otherwise follows the status retry cooldown;
 `profiles` and `init` always try to refresh. When refreshing fails, those three
 commands use the last verified registry, cached by commit under the platform
@@ -121,12 +121,11 @@ changes its provenance identity and blocks as `provenance-source-mismatch`:
 remove the entry and apply, then re-add it and apply. Provenance containing
 `local:` identities requires an `sjskills` build that supports local sources.
 
-Public selections use the pinned Skills CLI's remote-fetch path and do not
-invoke gh. Skills CLI cannot clone a commit, so public GitHub sources pinned to
-a full commit, including every agent-scripts skill, are fetched anonymously
-with Git and installed through local-source discovery; these selections require
-Git. That fetch disables credential helpers, redirects, and submodules and drops
-inherited `GIT_*`, `GH_*`, askpass, and token variables.
+Public selections do not invoke gh. For a resolved GitHub commit,
+`sjskills` fetches anonymously with Git and uses the pinned Skills CLI's
+local-source discovery. That fetch disables credential helpers, redirects
+and submodules and drops inherited `GIT_*`, `GH_*`, askpass and token variables.
+Other public selections use the Skills CLI's remote-fetch path.
 
 File contents do not depend on the host's Git setup. No Git process that
 sjskills or its Skills CLI subprocess runs (public, commit-pinned, and
@@ -196,9 +195,9 @@ ports, escaped paths, and embedded credentials are rejected before fetching.
 Manual and workflow-managed entries do not fetch or validate a GitHub source.
 
 Authenticated fetching uses bounded HTTPS Git operations in private staging,
-then the pinned Skills CLI's local-source discovery. Named refs use shallow
-clone; full commit pins use shallow fetch and detached checkout, failing if the
-server cannot supply that commit. Redirects, alternative
+then the pinned Skills CLI's local-source discovery. Resolved branches and
+full commit pins use shallow fetch and detached checkout, failing if the
+server cannot supply that commit. Other named refs use a shallow clone. Redirects, alternative
 protocols, submodules, inherited Git credential helpers/configuration, and
 tracing are disabled. The internal credential helper permits only the selected
 GitHub repository and forwards a bounded credential response directly to Git's
@@ -320,6 +319,42 @@ former identity, so its restore fails closed once the migration commits; its
 bytes stay in the quarantine run for manual recovery. Removed placements and
 direct declarations never migrate.
 
+## Verified source cache
+
+Each OS user shares one disposable cache across projects on that computer.
+The default root is `os.UserCacheDir()/sjskills`, typically
+`%LOCALAPPDATA%\sjskills` on Windows, `~/Library/Caches/sjskills` on macOS
+and `~/.cache/sjskills` on Linux. Set `SJSKILLS_CACHE_DIR` to an absolute,
+private local directory to override the root for all caches. Relative values
+disable caching. Do not share this directory between users or sync it across
+machines. Anyone able to replace the cache and its key can supply content.
+
+For GitHub branches and default HEAD, each plan and apply checks the upstream
+revision. Public checks use Git's ref advertisement. Private checks use
+authenticated `git ls-remote` even on a hit. Public commit pins already
+identify a revision. On a miss, checkout uses the exact resolved commit.
+Tags, authenticated commit pins and unsupported sources follow ordinary
+materialization. If a probe fails, `sjskills` needs a successful fresh fetch
+to proceed. It never uses stale status evidence to authorize a change.
+
+Up to four workers stage source groups in separate temporary homes.
+Each cache entry binds a skill to its source and discovery options, access
+policy, Skills CLI version and hash format. Projects can reuse individual
+skills across different profile combinations. After a commit changes,
+a metadata-only Git fetch can prove that the declared source directory and
+its ancestor `.gitattributes` files are unchanged. A change within a shared
+catalog like `skills/` invalidates the whole discovery directory, since a
+sibling can affect which skill the CLI discovers.
+
+`objects/` holds authenticated, encrypted bundles of revision metadata,
+files, modes and tree hashes. `sources/` holds the disposable local key.
+Damaged entries, linked trees and bundles larger than 16 MiB use ordinary
+fetching. Each hit reconstructs a temporary tree and verifies its hash.
+Local sources, installed files and ownership records are checked live.
+No source project needs to publish cache metadata. To reset skill downloads,
+remove only `objects/` and `sources/` while no sync is running. Preserve
+`bin/` on Windows and the project's `.sjskills/` state.
+
 ## Automatic status evidence
 
 `sjskills` and `sjskills status` share one explicit report of the running CLI
@@ -434,7 +469,7 @@ apply rejects status envelopes and any `status` field on a plan, including null;
 only `advisories` and `cliAdvisory` retain the limited semantic-comparison exclusion.
 
 `--no-status-check` disables all status discovery, inventory, refresh, and cache
-work, including the registry cache. Explicit status then prints “Status checks disabled (--no-status-check).”
+work, including the registry and verified source caches. Explicit status then prints “Status checks disabled (--no-status-check).”
 or emits `projectConfiguration: "skipped"` with no root, skill advisories, or CLI
 advisory in JSON.
 For other commands the flag does not disable primary live verification. Root

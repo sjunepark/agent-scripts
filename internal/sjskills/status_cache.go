@@ -40,11 +40,18 @@ func disposableCacheDirectory(root, namespace string) (string, error) {
 	var base string
 	if root == "" {
 		var err error
-		base, err = os.UserCacheDir()
-		if err != nil {
-			return "", err
+		relative := namespace
+		base = os.Getenv("SJSKILLS_CACHE_DIR")
+		if base == "" {
+			base, err = os.UserCacheDir()
+			if err != nil {
+				return "", err
+			}
+			relative = filepath.Join("sjskills", namespace)
+		} else if !filepath.IsAbs(base) {
+			return "", errors.New("SJSKILLS_CACHE_DIR must be absolute")
 		}
-		// The OS-selected cache directory may intentionally be redirected. Only
+		// The user cache directory may intentionally be redirected. Only
 		// this platform anchor is canonicalized; our own descendants reject links.
 		if err := os.MkdirAll(base, 0700); err != nil {
 			return "", err
@@ -53,7 +60,7 @@ func disposableCacheDirectory(root, namespace string) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		root = filepath.Join(base, "sjskills", namespace)
+		root = filepath.Join(base, relative)
 	} else {
 		var err error
 		root, err = filepath.Abs(root)
@@ -89,12 +96,16 @@ func disposableCacheDirectory(root, namespace string) (string, error) {
 }
 
 func readStatusFile(path string) ([]byte, error) {
+	return readDisposableFile(path, maxStatusCacheBytes)
+}
+
+func readDisposableFile(path string, limit int64) ([]byte, error) {
 	before, err := lstatIdentity(path)
 	if err != nil {
 		return nil, err
 	}
-	if !before.Mode().IsRegular() || before.Size() > maxStatusCacheBytes {
-		return nil, errors.New("unsafe status cache file")
+	if !before.Mode().IsRegular() || before.Size() > limit {
+		return nil, errors.New("unsafe cache file")
 	}
 	file, err := openStatusFile(path, false)
 	if err != nil {
@@ -103,14 +114,14 @@ func readStatusFile(path string) ([]byte, error) {
 	defer file.Close()
 	after, err := file.Stat()
 	if err != nil || !os.SameFile(before, after) {
-		return nil, errors.New("status cache changed")
+		return nil, errors.New("cache file changed")
 	}
-	data, err := io.ReadAll(io.LimitReader(file, maxStatusCacheBytes+1))
+	data, err := io.ReadAll(io.LimitReader(file, limit+1))
 	if err != nil {
 		return nil, err
 	}
-	if len(data) > maxStatusCacheBytes {
-		return nil, errors.New("oversized status cache")
+	if int64(len(data)) > limit {
+		return nil, errors.New("oversized cache file")
 	}
 	return data, nil
 }

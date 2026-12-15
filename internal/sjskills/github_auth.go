@@ -120,6 +120,22 @@ func pinnedPublicGitHubSource(skill DesiredSkill) bool {
 	return fullGitCommit.MatchString(ref)
 }
 
+type githubGit struct {
+	executable, remote string
+	options, env       []string
+}
+
+func (m *Materializer) githubGit(root string, skill DesiredSkill) (githubGit, error) {
+	repo, err := githubRepository(skill.Source)
+	if err != nil {
+		return githubGit{}, err
+	}
+	if skill.Access == AccessGitHubAuthenticated {
+		return m.authenticatedGit(root, repo)
+	}
+	return m.publicGit(root, repo)
+}
+
 // publicSource fetches a commit-pinned public GitHub source anonymously. Every
 // credential helper is disabled; only the pinned commit is fetched. Git runs in
 // the environment Skills CLI uses for its own remote clones, which reads no
@@ -127,13 +143,17 @@ func pinnedPublicGitHubSource(skill DesiredSkill) bool {
 // installed bytes and expected-content hashes match a branch install and every
 // other host.
 func (m *Materializer) publicSource(ctx context.Context, root, source string) (string, error) {
-	repo, err := githubRepository(source)
+	g, err := m.githubGit(root, DesiredSkill{Source: source})
 	if err != nil {
 		return "", err
 	}
+	return m.gitCheckout(ctx, root, source, g, "public Git fetch failed; verify the network and that the pinned commit exists")
+}
+
+func (m *Materializer) publicGit(root, repo string) (githubGit, error) {
 	git, err := m.lookPath("git")
 	if err != nil {
-		return "", errors.New("git is unavailable; commit-pinned GitHub skills are fetched with Git")
+		return githubGit{}, errors.New("git is unavailable; commit-pinned GitHub skills are fetched with Git")
 	}
 	options := []string{"-c", "credential.helper=", "-c", "http.followRedirects=false", "-c", "submodule.recurse=false", "-c", "core.hooksPath=" + filepath.Join(root, ".empty-hooks")}
 	// Inherited GIT_* variables such as GIT_DIR or GIT_WORK_TREE (set inside Git
@@ -148,22 +168,25 @@ func (m *Materializer) publicSource(ctx context.Context, root, source string) (s
 		}
 	}
 	env := append(isolatedEnvironment(base, root, m.platform), "GIT_TERMINAL_PROMPT=0", "GIT_ALLOW_PROTOCOL=https")
-	return m.gitCheckout(ctx, root, git, repo, source, options, env,
-		"public Git fetch failed; verify the network and that the pinned commit exists")
+	return githubGit{git, "https://github.com/" + repo + ".git", options, env}, nil
 }
 
 func (m *Materializer) authenticatedSource(ctx context.Context, root, source string) (string, error) {
-	repo, err := githubRepository(source)
+	g, err := m.githubGit(root, DesiredSkill{Source: source, Access: AccessGitHubAuthenticated})
 	if err != nil {
 		return "", err
 	}
+	return m.gitCheckout(ctx, root, source, g, "authenticated Git fetch failed; verify gh login, repository access, ref, and network")
+}
+
+func (m *Materializer) authenticatedGit(root, repo string) (githubGit, error) {
 	gh, err := m.lookPath("gh")
 	if err != nil {
-		return "", errors.New("gh is unavailable; install GitHub CLI and sign in before fetching authenticated skills")
+		return githubGit{}, errors.New("gh is unavailable; install GitHub CLI and sign in before fetching authenticated skills")
 	}
 	git, err := m.lookPath("git")
 	if err != nil {
-		return "", errors.New("git is unavailable for authenticated fetching")
+		return githubGit{}, errors.New("git is unavailable for authenticated fetching")
 	}
 	config, err := ghConfigDirectory(m.baseEnv, m.platform)
 	token := environmentValue(m.baseEnv, "GH_TOKEN", m.platform)
@@ -179,17 +202,17 @@ func (m *Materializer) authenticatedSource(ctx context.Context, root, source str
 		}
 	}
 	if err != nil {
-		return "", errors.New("cannot prepare gh configuration; set GH_CONFIG_DIR or sign in with gh")
+		return githubGit{}, errors.New("cannot prepare gh configuration; set GH_CONFIG_DIR or sign in with gh")
 	}
 	if err = checkGHConfig(config); err != nil {
-		return "", err
+		return githubGit{}, err
 	}
 	helper := m.helperExecutable
 	if helper == "" {
 		helper, err = os.Executable()
 	}
 	if err != nil || !filepath.IsAbs(helper) {
-		return "", errors.New("cannot locate sjskills credential helper")
+		return githubGit{}, errors.New("cannot locate sjskills credential helper")
 	}
 	env := credentialEnvironment(m.baseEnv, root, m.platform)
 	if token != "" {
@@ -198,13 +221,23 @@ func (m *Materializer) authenticatedSource(ctx context.Context, root, source str
 	env = append(env, "SJSKILLS_GH_EXECUTABLE="+gh, "SJSKILLS_GH_CONFIG_DIR="+config, "SJSKILLS_GH_REPOSITORY="+repo)
 	helperCommand := "!" + gitShellQuote(helper) + " " + GitHubCredentialCommand
 	options := []string{"-c", "credential.helper=", "-c", "credential.helper=" + helperCommand, "-c", "credential.useHttpPath=true", "-c", "http.followRedirects=false", "-c", "submodule.recurse=false", "-c", "core.hooksPath=" + filepath.Join(root, ".empty-hooks")}
-	return m.gitCheckout(ctx, root, git, repo, source, options, env,
-		"authenticated Git fetch failed; verify gh login, repository access, ref, and network")
+	return githubGit{git, "https://github.com/" + repo + ".git", options, env}, nil
+}
+
+// Use the same authentication restrictions for revision probes and checkouts.
+// Never forward Git's output to a diagnostic, even on partial failures.
+func (m *Materializer) runGit(ctx context.Context, g githubGit, failure string, command ...string) ([]byte, error) {
+	args := append(append([]string{}, g.options...), command...)
+	result, err := m.runCommand(ctx, g.executable, args, g.env)
+	if err != nil || result.ExitCode != 0 {
+		return nil, privateProcessError(failure, err)
+	}
+	return result.Stdout, nil
 }
 
 // gitCheckout fetches source's ref into a fresh staging directory and returns
 // the verified local subpath. Process output is never used as diagnostics.
-func (m *Materializer) gitCheckout(ctx context.Context, root, git, repo, source string, options, env []string, failure string) (string, error) {
+func (m *Materializer) gitCheckout(ctx context.Context, root, source string, g githubGit, failure string) (string, error) {
 	clone, err := os.MkdirTemp(root, "github-")
 	if err != nil {
 		return "", errors.New("cannot prepare Git staging")
@@ -212,7 +245,7 @@ func (m *Materializer) gitCheckout(ctx context.Context, root, git, repo, source 
 	// Git clone expects an absent or empty destination. Each fetch has a distinct
 	// directory; its lifetime and cleanup belong to the materialization plan.
 	ref, subpath := githubSourcePath(source)
-	remote := "https://github.com/" + repo + ".git"
+	remote := g.remote
 	commands := [][]string{}
 	if fullGitCommit.MatchString(ref) {
 		// clone --branch accepts names only. Fetch a full commit explicitly;
@@ -229,10 +262,8 @@ func (m *Materializer) gitCheckout(ctx context.Context, root, git, repo, source 
 		commands = append(commands, append(args, "--", remote, clone))
 	}
 	for _, command := range commands {
-		args := append(append([]string{}, options...), command...)
-		result, err := m.runCommand(ctx, git, args, env)
-		if err != nil || result.ExitCode != 0 {
-			return "", privateProcessError(failure, err)
+		if _, err := m.runGit(ctx, g, failure, command...); err != nil {
+			return "", err
 		}
 	}
 

@@ -85,6 +85,10 @@ type MaterializerLimits struct {
 // MaterializerConfig contains only process, environment, staging, and bound
 // dependencies.  It intentionally has no inventory/apply/rollout knobs.
 type MaterializerConfig struct {
+	// UseCache enables verified revision reuse and concurrent source batches.
+	// A custom Runner must then be safe to call from multiple goroutines.
+	UseCache bool
+
 	// HelperExecutable overrides the current sjskills executable only for
 	// controlled process tests embedding this adapter in another executable.
 	HelperExecutable string
@@ -113,9 +117,9 @@ type MaterializerConfig struct {
 
 // Materializer invokes the pinned Skills CLI and returns verified staged
 // snapshots.  A Materializer may be reused for multiple independent plans;
-// snapshots are never reused across plans because moving remote sources must
-// be revalidated for each plan.
+// each has its own verified snapshots, even on a cache hit.
 type Materializer struct {
+	useCache         bool
 	helperExecutable string
 	runner           Runner
 	tempRoot         TempRootFactory
@@ -188,6 +192,7 @@ func NewMaterializer(config MaterializerConfig) *Materializer {
 	}
 
 	return &Materializer{
+		useCache:         config.UseCache,
 		helperExecutable: config.HelperExecutable,
 		runner:           runner,
 		tempRoot:         tempRoot,
@@ -217,6 +222,13 @@ func (m *Materializer) Preflight(ctx context.Context) error {
 }
 
 func (m *Materializer) preflightIn(ctx context.Context, root string) error {
+	if err := m.checkSkillsCLI(ctx, root); err != nil {
+		return err
+	}
+	return m.checkGit(ctx, root)
+}
+
+func (m *Materializer) checkSkillsCLI(ctx context.Context, root string) error {
 	if _, err := m.lookPath(SkillsCLICommand); err != nil {
 		return m.errorAt(root, "preflight", "bunx is unavailable", err)
 	}
@@ -247,6 +259,10 @@ func (m *Materializer) preflightIn(ctx context.Context, root string) error {
 		}
 	}
 
+	return nil
+}
+
+func (m *Materializer) checkGit(ctx context.Context, root string) error {
 	// Every remote source is checked out by Git, through sjskills or Skills
 	// CLI. Older Git ignores GIT_CONFIG_COUNT, and a fetch would then succeed
 	// with host-dependent bytes, so refuse it before any fetch.
@@ -364,92 +380,11 @@ func (m *Materializer) Materialize(ctx context.Context, skills []DesiredSkill) (
 			return nil, err
 		}
 	}
-	if len(remote) > 0 {
-		if err := m.preflightIn(ctx, root); err != nil {
-			if !errors.Is(err, errProcessTreeActive) {
-				_ = plan.Cleanup()
-			}
-			return nil, err
-		}
-	}
-
-	for _, batch := range materializationBatches(remote) {
-		skill := batch[0]
-		args, err := skillsCLIAddArgs(skill)
-		if err == nil && len(batch) > 1 {
-			names := make([]string, 0, len(batch)-1)
-			for _, member := range batch[1:] {
-				names = append(names, member.Name)
-			}
-			args = append(args[:5:5], append(names, args[5:]...)...)
-		}
-		if err != nil {
+	if err := m.stageRemote(ctx, plan, remote); err != nil {
+		if !errors.Is(err, errProcessTreeActive) {
 			_ = plan.Cleanup()
-			return nil, m.errorAt(root, safeSkillName(skill.Name), "build Skills CLI command", err)
 		}
-		if skill.Access == AccessGitHubAuthenticated || pinnedPublicGitHubSource(skill) {
-			fetch, operation := m.publicSource, "fetch pinned source"
-			if skill.Access == AccessGitHubAuthenticated {
-				fetch, operation = m.authenticatedSource, "fetch authenticated source"
-			}
-			local, fetchErr := fetch(ctx, root, skill.Source)
-			if fetchErr != nil {
-				if errors.Is(fetchErr, errProcessTreeActive) {
-					return nil, errProcessTreeActive
-				}
-				_ = plan.Cleanup()
-				return nil, m.errorAt(root, safeSkillName(skill.Name), operation, fetchErr)
-			}
-			// Only this internally verified staging path may bypass remote input
-			// validation; DesiredSkill and provenance retain the original URL.
-			args[2] = local
-		}
-		var result ProcessResult
-		var runErr error
-		if skill.Access == AccessGitHubAuthenticated {
-			result, runErr = m.runCommand(ctx, SkillsCLICommand, args, credentialEnvironment(m.baseEnv, root, m.platform))
-		} else {
-			result, runErr = m.run(ctx, root, args)
-		}
-		if skill.Access == AccessGitHubAuthenticated && (runErr != nil || result.ExitCode != 0) {
-			if !errors.Is(runErr, errProcessTreeActive) {
-				_ = plan.Cleanup()
-			}
-			return nil, privateProcessError("private skill discovery failed; verify the selected skill exists in the source", runErr)
-		}
-		if runErr != nil {
-			if !errors.Is(runErr, errProcessTreeActive) {
-				_ = plan.Cleanup()
-			}
-			return nil, m.diagnosticErrorAt(root, safeSkillName(skill.Name), "Skills CLI command failed", runErr, result)
-		}
-		if result.ExitCode != 0 {
-			_ = plan.Cleanup()
-			return nil, m.diagnosticErrorAt(root, safeSkillName(skill.Name), fmt.Sprintf("Skills CLI command exited with status %d", result.ExitCode), nil, result)
-		}
-		// The pinned CLI may exit successfully after installing only a subset.
-		// Never accept or publish partial expected-content evidence.
-		for _, skill := range batch {
-			path, err := locateStagedSkill(root, skill.Name)
-			if err != nil {
-				_ = plan.Cleanup()
-				return nil, m.errorAt(root, safeSkillName(skill.Name), "locate staged skill", err)
-			}
-			digest, err := hashSkillTree(path, m.limits)
-			if err != nil {
-				_ = plan.Cleanup()
-				return nil, m.errorAt(root, safeSkillName(skill.Name), "verify staged tree", err)
-			}
-			snapshot := &SkillSnapshot{
-				Skill:     skill,
-				Path:      path,
-				Hash:      digest,
-				plan:      plan,
-				stageRoot: root,
-				limits:    m.limits,
-			}
-			plan.snapshots[skill.Name] = snapshot
-		}
+		return nil, err
 	}
 	for _, skill := range local {
 		if err := ensureContext(ctx); err != nil {
@@ -468,6 +403,63 @@ func (m *Materializer) Materialize(ctx context.Context, skills []DesiredSkill) (
 		plan.snapshots[skill.Name] = &SkillSnapshot{Skill: skill, Path: path, Hash: digest, plan: plan, stageRoot: root, limits: m.limits}
 	}
 	return plan, nil
+}
+
+// installBatch sends only an internally checked-out path or the original
+// validated source to the CLI. The declared source remains the plan identity.
+func (m *Materializer) installBatch(ctx context.Context, root string, batch []DesiredSkill, commit string) (string, error) {
+	var checkout string
+	skill := batch[0]
+	args, err := skillsCLIAddArgs(skill)
+	if err == nil && len(batch) > 1 {
+		names := make([]string, 0, len(batch)-1)
+		for _, member := range batch[1:] {
+			names = append(names, member.Name)
+		}
+		args = append(args[:5:5], append(names, args[5:]...)...)
+	}
+	if err != nil {
+		return "", m.errorAt(root, safeSkillName(skill.Name), "build Skills CLI command", err)
+	}
+	if skill.Access == AccessGitHubAuthenticated || pinnedPublicGitHubSource(skill) || commit != "" {
+		fetch, operation := m.publicSource, "fetch pinned source"
+		if skill.Access == AccessGitHubAuthenticated {
+			fetch, operation = m.authenticatedSource, "fetch authenticated source"
+		}
+		source := skill.Source
+		if commit != "" {
+			source = pinnedSource(skill.Source, commit)
+		}
+		local, fetchErr := fetch(ctx, root, source)
+		if fetchErr != nil {
+			if errors.Is(fetchErr, errProcessTreeActive) {
+				return "", errProcessTreeActive
+			}
+			return "", m.errorAt(root, safeSkillName(skill.Name), operation, fetchErr)
+		}
+		// Only this internally verified staging path may bypass remote input
+		// validation; DesiredSkill and provenance retain the original URL.
+		args[2] = local
+		checkout = local
+	}
+	var result ProcessResult
+	var runErr error
+	if skill.Access == AccessGitHubAuthenticated {
+		result, runErr = m.runCommand(ctx, SkillsCLICommand, args, credentialEnvironment(m.baseEnv, root, m.platform))
+	} else {
+		result, runErr = m.run(ctx, root, args)
+	}
+	if skill.Access == AccessGitHubAuthenticated && (runErr != nil || result.ExitCode != 0) {
+		return "", privateProcessError("private skill discovery failed; verify the selected skill exists in the source", runErr)
+	}
+	if runErr != nil {
+		return "", m.diagnosticErrorAt(root, safeSkillName(skill.Name), "Skills CLI command failed", runErr, result)
+	}
+	if result.ExitCode != 0 {
+		return "", m.diagnosticErrorAt(root, safeSkillName(skill.Name), fmt.Sprintf("Skills CLI command exited with status %d", result.ExitCode), nil, result)
+	}
+
+	return checkout, nil
 }
 
 // Keep source text and full-depth discovery options exact. Canonical source
@@ -722,7 +714,7 @@ func isolatedEnvironment(base []string, root, platform string) []string {
 	order := make([]string, 0, len(base)+8)
 	for _, item := range base {
 		key, value, ok := strings.Cut(item, "=")
-		if !ok || key == "" || inheritedGitConfiguration(key) {
+		if !ok || key == "" || inheritedGitConfiguration(key) || strings.EqualFold(key, "SJSKILLS_CACHE_DIR") {
 			continue
 		}
 		if _, exists := values[key]; !exists {
