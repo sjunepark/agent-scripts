@@ -64,6 +64,7 @@
         "excel",
         "mus-sampling",
         "organize-engagement-files",
+        "ppt-hanul",
         "render-markdown-pdf",
         "report-prose-review",
         "rfi",
@@ -356,6 +357,12 @@
     {
       "name": "pdf-to-markdown",
       "source": "agent-scripts",
+      "manager": "skills-cli",
+      "mode": "copy"
+    },
+    {
+      "name": "ppt-hanul",
+      "source": "kicpa",
       "manager": "skills-cli",
       "mode": "copy"
     },
