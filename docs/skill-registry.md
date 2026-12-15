@@ -523,3 +523,47 @@ defines request scope: a configured sync authorizes reconciliation, while the
 agent prepares and reviews the required evidence. No separate human approval of
 hashes or counts is required. Restore still needs its named-quarantine request;
 sync never bypasses provenance, conflict, or filesystem checks.
+
+## Batch sync
+
+With sjskills 1.9.0 or later, list trusted project folders in
+`~/.config/sjskills/roots.txt`, one absolute path per line in UTF-8. A folder
+can be a project or a parent with nested projects. Alternatively, repeat
+`--root` to replace the saved list for one run. The fixed global baseline
+is always included. For example, in PowerShell:
+
+```powershell
+sjskills sync --all --root "$HOME/Documents/IT" --dry-run
+sjskills sync --all --dry-run --json
+sjskills sync --all --jobs 3
+```
+
+Only include trusted trees. Every discovered regular `sjskills.toml` selects
+skills using its current local contents, including uncommitted manifests and
+folders without Git. Discovery deduplicates overlapping projects and skips
+links, dot directories, node_modules, vendor, target, dist, build, __pycache__,
+venv, fixtures, testdata and rollback subdirectories. It includes archive
+folders unless excluded by those rules. A traversal error or an empty project
+list stops the run before apply.
+
+A run resolves the published registry once. With caching enabled it shares
+successful revision probes within that run and verifies staged content
+separately for each scope. `--jobs` limits concurrent scopes (default 2,
+range 1–8). Batch sync omits incidental status checks. `--no-status-check`
+also disables source cache reuse.
+
+Review the preview before confirming. `--dry-run` leaves managed roots alone.
+`--yes` skips the prompt. JSON output requires either flag and includes
+before plans, apply attempts, quarantine IDs and final checks in
+`sync.scopes`. Keep the report private because it contains project paths.
+Global changes still require both `--approved-plan` and
+`--approved-plan-sha256` from a separately reviewed
+`sjskills plan --global --json` using the same registry revision.
+An unchanged global baseline needs no artifact.
+
+Each eligible scope rechecks its preview before writing and verifies the result
+afterwards. A failed project apply can retry once after confirmed rollback.
+Other projects continue independently if one scope is blocked, including a
+missing global approval. Any failure yields a nonzero exit. Inspect the
+individual results before retrying. Restore a committed quarantine from
+its owning project, or use `--global` for a global ID.

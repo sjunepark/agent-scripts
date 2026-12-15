@@ -198,8 +198,8 @@ Global reconciliation uses the same transaction engine and one
 machine-independent baseline. A request to `$sjskills` to sync configured state
 covers that baseline and the current project's committed manifest when present;
 explicit scope or inspection limits take precedence. The agent reviews each
-plan and can apply with `--yes` without another approval turn. This is skill
-routing, not a new CLI `sync` subcommand.
+plan and can apply with `--yes` without another approval turn. For multiple projects, use
+[batch sync](docs/skill-registry.md#batch-sync) with sjskills 1.9.0 or later.
 
 Use the same verified executable through global plan and apply:
 

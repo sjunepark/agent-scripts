@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"reflect"
 	"sort"
 	"strconv"
 	"strings"
@@ -25,6 +26,7 @@ type cli struct {
 	JSON          bool `name:"json" help:"Emit one JSON result document."`
 	Version       bool `name:"version" help:"Print the sjskills version."`
 
+	Sync     syncCommand     `cmd:"" help:"Reconcile all configured projects and the fixed global baseline."`
 	Status   statusCommand   `cmd:"" default:"1" help:"Report CLI version, project, and global skill status (default)."`
 	Init     initCommand     `cmd:"" help:"Create a project manifest without overwriting one."`
 	Profiles profilesCommand `cmd:"" help:"List selectable project profiles."`
@@ -102,6 +104,7 @@ type application struct {
 	cliStatusService    *sjskills.CLIStatusService
 	statusService       *sjskills.StatusService
 	directory           string
+	syncRoot            string // Exact project requested by discovery, never an ancestor.
 	homeDirectory       func() (string, error)
 	envelope            sjskills.Envelope
 	jsonMode            bool
@@ -359,6 +362,9 @@ func (a *application) prepare(ctx context.Context, global bool, operation sjskil
 		if discoverErr != nil {
 			return nil, a.invalid(operation, discoverErr)
 		}
+		if a.syncRoot != "" && discovered.Root != a.syncRoot {
+			return nil, a.invalid(operation, errors.New("discovered project root changed during sync"))
+		}
 		manifest, readErr := sjskills.ReadManifest(discovered.ManifestPath)
 		if readErr != nil {
 			if errors.Is(readErr, os.ErrNotExist) {
@@ -528,6 +534,9 @@ func (a *application) apply(ctx context.Context, global, yes bool) sjskills.Enve
 }
 
 func (a *application) applyApproved(ctx context.Context, global, yes bool, approvedPlanPath, approvedPlanSHA256 string) sjskills.Envelope {
+	return a.applyChecked(ctx, global, yes, approvedPlanPath, approvedPlanSHA256, nil)
+}
+func (a *application) applyChecked(ctx context.Context, global, yes bool, approvedPlanPath, approvedPlanSHA256 string, preview *sjskills.Plan) sjskills.Envelope {
 	if a.jsonMode && !yes {
 		return a.invalid(sjskills.CommandOperationApply, &sjskills.Issue{Code: sjskills.IssueMalformedInput, Path: "apply.yes", Message: "JSON apply requires --yes"})
 	}
@@ -583,6 +592,11 @@ func (a *application) applyApproved(ctx context.Context, global, yes bool, appro
 		}
 		appendApprovedPlanEvidence(&prepared.envelope, reviewed.SHA256())
 		envelope = prepared.envelope
+	}
+	if preview != nil && !reflect.DeepEqual(*preview, prepared.plan) {
+		envelope.Result = sjskills.ResultConflict
+		envelope.Error = &sjskills.Issue{Code: sjskills.IssueReconciliationConflict, Path: "sync", Message: "plan changed since sync preview"}
+		return prepared.finish(envelope, "preview")
 	}
 	if reason := unsupportedApplyActionForScope(prepared.plan, global); reason != "" {
 		envelope.Result = sjskills.ResultConflict
@@ -909,6 +923,10 @@ func confirmApply(input io.Reader, output io.Writer, global bool, installs, upda
 		}
 		prompt = fmt.Sprintf("Apply %d %s skill changes (%s)? [y/N] ", count, scope, strings.Join(categories, ", "))
 	}
+	return confirmPrompt(input, output, prompt)
+}
+
+func confirmPrompt(input io.Reader, output io.Writer, prompt string) (bool, error) {
 	if _, err := io.WriteString(output, prompt); err != nil {
 		return false, err
 	}
@@ -1234,6 +1252,8 @@ func renderHuman(stdout, stderr io.Writer, envelope sjskills.Envelope) {
 		fmt.Fprintf(stderr, "sjskills: %s\n", envelope.Error.Error())
 	}
 	switch envelope.Operation {
+	case sjskills.CommandOperationSync:
+		renderSync(stdout, envelope)
 	case sjskills.CommandOperationStatus:
 		if envelope.Status != nil {
 			renderCLIStatus(stdout, envelope.CLIAdvisory, true, time.Now())
@@ -1368,7 +1388,7 @@ func executeWithInput(ctx context.Context, args []string, stdin io.Reader, stdou
 		}
 		return int(sjskills.ExitExecutionFailure)
 	}
-	if app.envelope.Operation == sjskills.CommandOperationStatus {
+	if app.envelope.Operation == sjskills.CommandOperationStatus || app.envelope.Operation == sjskills.CommandOperationSync {
 		return emitEnvelope(stdout, stderr, commands.JSON, app.envelope)
 	}
 	if commands.NoStatusCheck || app.envelope.Result != sjskills.ResultSuccess || ctx.Err() != nil {
