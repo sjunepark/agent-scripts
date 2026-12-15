@@ -104,6 +104,9 @@ func TestSourceTreeFingerprint(t *testing.T) {
 	}
 	skill := desiredMaterializeSkill("demo", "https://github.com/owner/repo/tree/main/skills/demo")
 	initial := commit("skills/demo/SKILL.md", "body\n")
+	// Keep the earlier commit advertised even on Git servers that only
+	// allow a shallow fetch by object ID for a ref tip.
+	run("branch", "snapshot", initial)
 	fingerprint := func(sha string) string {
 		t.Helper()
 		result, err := m.checkoutTree(ctx, root, skill, sub, sha)
@@ -137,11 +140,19 @@ func TestSourceTreeFingerprint(t *testing.T) {
 				t.Fatal("non-pinned tree fetch")
 			}
 			args[len(args)-2] = repo
-			env = append(slices.Clone(env), "GIT_ALLOW_PROTOCOL=file")
+			for i, entry := range env {
+				if strings.HasPrefix(entry, "GIT_ALLOW_PROTOCOL=") {
+					env[i] = "GIT_ALLOW_PROTOCOL=file"
+				}
+			}
 		} else if !slices.Contains(args, "init") && !slices.Contains(args, "ls-tree") {
 			t.Fatal("unexpected checkout or blob read")
 		}
-		return native.Run(ctx, command, args, env)
+		result, err := native.Run(ctx, command, args, env)
+		if err != nil || result.ExitCode != 0 {
+			t.Fatalf("local Git fixture %q: %v (%d) %s", args, err, result.ExitCode, result.Stderr)
+		}
+		return result, err
 	})
 	if got, err := m.sourceTree(ctx, root, skill, initial); err != nil || got != first {
 		t.Fatalf("tree probe %q %v, expected %q", got, err, first)
