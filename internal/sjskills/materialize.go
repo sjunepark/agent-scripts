@@ -120,6 +120,7 @@ type MaterializerConfig struct {
 // each has its own verified snapshots, even on a cache hit.
 type Materializer struct {
 	useCache         bool
+	syncRevisions    *sync.Map // revisionKey -> *revisionProbe, one sync invocation
 	helperExecutable string
 	runner           Runner
 	tempRoot         TempRootFactory
@@ -127,6 +128,15 @@ type Materializer struct {
 	lookPath         LookPathFunc
 	platform         string
 	limits           MaterializerLimits
+}
+
+// NewSyncMaterializer shares successful source revisions across concurrent
+// plans in one sync invocation. Each plan owns its staging and cleanup. Create
+// a fresh instance per invocation so authenticated access is rechecked.
+func NewSyncMaterializer(config MaterializerConfig) *Materializer {
+	m := NewMaterializer(config)
+	m.syncRevisions = new(sync.Map)
+	return m
 }
 
 // NewMaterializer constructs an isolated Skills CLI adapter.  No process,

@@ -225,6 +225,7 @@ type Plan struct {
 type CommandOperation string
 
 const (
+	CommandOperationSync     CommandOperation = "sync"
 	CommandOperationStatus   CommandOperation = "status"
 	CommandOperationInit     CommandOperation = "init"
 	CommandOperationProfiles CommandOperation = "profiles"
@@ -344,6 +345,7 @@ type Evidence struct {
 // evidence are always emitted (including null/empty values) for stable
 // automation consumption.
 type Envelope struct {
+	Sync        *SyncReport      `json:"sync,omitempty"`
 	Status      *StatusResult    `json:"status,omitempty"`
 	CLIAdvisory *CLIAdvisory     `json:"cliAdvisory,omitempty"`
 	Advisories  []Advisory       `json:"advisories,omitempty"`
@@ -405,4 +407,18 @@ func sortStrings(values []string) []string {
 	copyValues := append([]string(nil), values...)
 	sort.Strings(copyValues)
 	return copyValues
+}
+
+// SyncReport retains the plans and transaction evidence in discovery order.
+type SyncReport struct {
+	DryRun bool        `json:"dryRun"`
+	Scopes []SyncScope `json:"scopes"`
+}
+
+type SyncScope struct {
+	Root     string     `json:"root"`
+	Before   Envelope   `json:"before"`
+	Attempts []Envelope `json:"attempts,omitempty"`
+	After    *Envelope  `json:"after,omitempty"`
+	Error    *Issue     `json:"error,omitempty"`
 }

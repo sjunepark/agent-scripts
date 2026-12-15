@@ -134,11 +134,54 @@ func (w *batchWorker) revision(ctx context.Context, skill DesiredSkill) (string,
 		// A literal commit alone cannot prove continued private repository access.
 		return "", nil
 	}
-	commit, err := w.sourceRevision(ctx, w.root, skill)
+	commit, err := w.resolveRevision(ctx, skill)
 	if err != nil {
 		return "", probeFailure(ctx, err)
 	}
 	return commit, nil
+}
+
+type revisionKey struct {
+	source string
+	access Access
+}
+
+type revisionProbe struct {
+	done   chan struct{}
+	commit string
+}
+
+func (w *batchWorker) resolveRevision(ctx context.Context, skill DesiredSkill) (string, error) {
+	if w.syncRevisions == nil {
+		return w.sourceRevision(ctx, w.root, skill)
+	}
+	key := revisionKey{skill.Source, skill.Access.Effective()}
+	for ctx.Err() == nil {
+		probe := &revisionProbe{done: make(chan struct{})}
+		entry, loaded := w.syncRevisions.LoadOrStore(key, probe)
+		if !loaded {
+			commit, err := w.sourceRevision(ctx, w.root, skill)
+			if err == nil {
+				probe.commit = commit
+			} else {
+				// Failures (including cancellation and live subprocesses)
+				// belong to the caller's staging root. Let others try again.
+				w.syncRevisions.Delete(key)
+			}
+			close(probe.done)
+			return commit, err
+		}
+		existing := entry.(*revisionProbe)
+		select {
+		case <-ctx.Done():
+			return "", ctx.Err()
+		case <-existing.done:
+			if existing.commit != "" {
+				return existing.commit, nil
+			}
+		}
+	}
+	return "", ctx.Err()
 }
 
 func probeFailure(ctx context.Context, err error) error {

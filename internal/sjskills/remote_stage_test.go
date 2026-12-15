@@ -8,9 +8,82 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
+
+type syncProbeRunner struct {
+	probes atomic.Int32
+}
+
+func (r *syncProbeRunner) Run(ctx context.Context, cmd string, args, env []string) (ProcessResult, error) {
+	if slices.Contains(args, "ls-remote") {
+		if r.probes.Add(1) == 1 {
+			return ProcessResult{ExitCode: 1}, nil
+		}
+		return ProcessResult{Stdout: []byte(testCommitA + "\trefs/heads/main\n")}, nil
+	}
+	return defaultMaterializeRunner().Run(ctx, cmd, args, env)
+}
+
+func TestSyncMaterializerSharesOnlySuccessfulRevisions(t *testing.T) {
+	t.Setenv("SJSKILLS_CACHE_DIR", t.TempDir())
+	runner := new(syncProbeRunner)
+	config := MaterializerConfig{Runner: runner, UseCache: true, BaseEnvironment: []string{"GH_TOKEN=fixture"}}
+	m := NewSyncMaterializer(config)
+	skill := desiredMaterializeSkill("example", "https://github.com/owner/private/tree/main/skills")
+	skill.Access = AccessGitHubAuthenticated
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "SKILL.md"), []byte("# example\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	hash, err := hashSkillTree(root, m.limits)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cache := openContentCache()
+	cache.save(sourceCacheKey(skill), testCommitA, "", root, hash, m.limits)
+	worker := batchWorker{Materializer: m, root: t.TempDir(), cache: cache}
+	ctx := context.Background()
+	if got, err := worker.resolveRevision(ctx, skill); err == nil || got != "" {
+		t.Fatalf("failed probe: %q, %v", got, err)
+	}
+	plans := make([]*MaterializationPlan, 4)
+	var wg sync.WaitGroup
+	for i := range plans {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			p, err := m.Materialize(ctx, []DesiredSkill{skill})
+			if err != nil {
+				t.Error(err)
+				return
+			}
+			t.Cleanup(func() { _ = p.Cleanup() })
+			plans[i] = p
+		}()
+	}
+	wg.Wait()
+	if t.Failed() {
+		return
+	}
+	if runner.probes.Load() != 2 {
+		t.Fatal("concurrent plans did not share the successful probe")
+	}
+	for _, p := range plans {
+		if err := p.Verify(); err != nil {
+			t.Fatal(err)
+		}
+		if err := p.Cleanup(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	worker.Materializer = NewSyncMaterializer(config)
+	if got, err := worker.resolveRevision(ctx, skill); err != nil || got != testCommitA || runner.probes.Load() != 3 {
+		t.Fatalf("fresh invocation must recheck private access: %q, %v", got, err)
+	}
+}
 
 // Model a moving authenticated branch. Even a fully cached plan must go
 // through ls-remote on every invocation, using a fresh staged copy.

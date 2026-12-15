@@ -104,6 +104,18 @@ the concrete resolution needed. Do not force-adopt, manually replace roots,
 change profiles, or include another machine to make a plan pass. Complete an
 independent unblocked scope unless the user required an all-or-nothing result.
 
+## Sync all projects
+
+For an explicit all-project sync with sjskills 1.9.0 or newer, review
+`sjskills sync --all --dry-run --json` using the trusted roots in
+`~/.config/sjskills/roots.txt` or repeated absolute `--root` overrides.
+This includes nested manifests even outside Git. Check the discovered scope
+and any local manifest edits against the request before proceeding.
+Use the global rollout procedure for global changes, passing its two
+approval flags to `sjskills sync --all --yes --json` with the same roots.
+Review each scope in `sync.scopes`, including failures, quarantine IDs and
+verification. An ordinary single-project request keeps the project workflow.
+
 ## Project workflow
 
 1. Resolve the command and project root. If no `sjskills.toml` exists, stop
