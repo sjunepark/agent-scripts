@@ -64,7 +64,7 @@
       "skills": [
         "cagr-research",
         "crowe-design",
-        "organize-engagement-files",
+        "pbc",
         "render-markdown-pdf",
         "sync-rfi",
         "tf-basic-data-prep",
@@ -349,7 +349,7 @@
       "mode": "copy"
     },
     {
-      "name": "organize-engagement-files",
+      "name": "pbc",
       "source": "kicpa",
       "manager": "skills-cli",
       "mode": "copy"
