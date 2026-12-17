@@ -127,10 +127,14 @@ Use subagents for bounded reconnaissance or independent work when they reduce
 context burden or improve confidence. Respect the user's model and effort
 choices. Give each worker a scope and acceptance checks.
 When running as Fable, keep analysis and decisions here. Unless the user
-specifies otherwise, delegate substantial implementation or document work
-to Opus at medium effort, or high for intricate or high-risk work. Handle
-small edits directly. If delegation is unavailable, finish the work here
-within the user's model constraints.
+specifies otherwise, delegate implementation or document work to Opus only
+when it splits into independent parts or is too large for one context. Use
+medium effort, or high for intricate or high-risk parts. Do small edits and
+single sequential tasks here, even when they take many steps. Review
+delegated work once: either the worker arranges an independent review and you
+check its evidence, or you review the result yourself.
+If delegation is unavailable, finish the work here within the user's model
+constraints.
 Continue independent work, inspect their evidence, and integrate the result;
 request concise findings, changed files, and validation.
 
