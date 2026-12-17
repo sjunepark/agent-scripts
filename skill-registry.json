@@ -63,7 +63,7 @@
         "crowe-design",
         "excel",
         "mus-sampling",
-        "organize-engagement-files",
+        "pbc",
         "ppt-hanul",
         "render-markdown-pdf",
         "report-prose-review",
@@ -349,7 +349,7 @@
       "mode": "copy"
     },
     {
-      "name": "organize-engagement-files",
+      "name": "pbc",
       "source": "kicpa",
       "manager": "skills-cli",
       "mode": "copy"
