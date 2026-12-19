@@ -128,6 +128,7 @@ def collect_pr(owner: str, repo: str, number: int) -> dict[str, Any]:
         "repository": f"{owner}/{repo}",
         "number": number,
         "pr": pr,
+        "review_checks": collect_review_checks(base, pr["head"]["sha"]),
         "pr_reactions": ensure_list(
             gh_json(["api", f"{base}/issues/{number}/reactions", "--paginate"])
         ),
@@ -140,10 +141,33 @@ def collect_pr(owner: str, repo: str, number: int) -> dict[str, Any]:
     }
 
 
+def collect_review_checks(base: str, head: str) -> dict[str, Any]:
+    """Collect evidence, not a merge verdict. GitHub may pass skipped reviews."""
+    commit = f"{base}/commits/{head}"
+    evidence: dict[str, Any] = {"head": head, "runs": [], "status": None, "errors": []}
+    try:
+        result = gh_json(["api", f"{commit}/check-runs?check_name=CodeRabbit&per_page=100"])
+        evidence["runs"] = result["check_runs"]
+        if result.get("total_count", 0) > len(evidence["runs"]):
+            evidence["errors"].append("Check runs truncated")
+    except CommandError as error:
+        evidence["errors"].append(str(error))
+
+    # Some installations use commit statuses or fall back to them. Newest first.
+    try:
+        statuses = gh_json(["api", f"{commit}/statuses?per_page=100", "--paginate"])
+        evidence["status"] = next(
+            (item for item in statuses if item["context"].lower() == "coderabbit"), None
+        )
+    except CommandError as error:
+        evidence["errors"].append(str(error))
+    return evidence
+
+
 def collect_comment_reactions(base: str, comments: list[dict[str, Any]]) -> None:
     for comment in comments:
         comment_id = comment.get("id")
-        if not comment_id:
+        if not comment_id or (comment.get("reactions") or {}).get("total_count") == 0:
             comment["reaction_details"] = []
             continue
         comment["reaction_details"] = ensure_list(
@@ -319,6 +343,7 @@ def render_markdown(payload: dict[str, Any]) -> str:
         lines.append("- None detected by keyword search.")
     lines.append("")
 
+    lines.extend(render_review_checks(payload["review_checks"]))
     lines.extend(render_review_state_reactions(payload))
     lines.extend(render_pr_body(pr))
     lines.extend(render_commits(payload["commits"]))
@@ -328,6 +353,29 @@ def render_markdown(payload: dict[str, Any]) -> str:
     lines.extend(render_review_comments(payload["review_comments"]))
     lines.extend(render_review_threads(payload["review_threads"]))
     return "\n".join(lines).rstrip() + "\n"
+
+
+def render_review_checks(evidence: dict[str, Any]) -> list[str]:
+    lines = [f"## CodeRabbit checks on `{evidence['head']}`", ""]
+    for run in evidence["runs"]:
+        output = run.get("output") or {}
+        summary = (output.get("summary") or "").partition("\n")[0]
+        lines.append(
+            f"- {(run.get('app') or {}).get('slug')} at {run.get('completed_at') or run.get('started_at')}: "
+            f"{run['status']} / {run.get('conclusion') or 'pending'} "
+            f"— {output.get('title')} {summary} {run.get('html_url') or ''}"
+        )
+    status = evidence["status"]
+    if status:
+        lines.append(
+            f"- Commit status by {(status.get('creator') or {}).get('login')} "
+            f"at {status.get('created_at')}: {status['state']} — {status.get('description')}"
+        )
+    for error in evidence["errors"]:
+        lines.append(f"- Incomplete review evidence: {error}")
+    if not evidence["runs"] and not status and not evidence["errors"]:
+        lines.append("- No CodeRabbit check or commit status found.")
+    return lines + [""]
 
 
 def render_review_state_reactions(payload: dict[str, Any]) -> list[str]:
@@ -371,7 +419,7 @@ def render_commits(commits: list[dict[str, Any]]) -> list[str]:
         return lines + ["- None collected.", ""]
     for commit in commits:
         data = commit.get("commit") or {}
-        message = (data.get("message") or "").splitlines()[0]
+        message = (data.get("message") or "").partition("\n")[0] or "(no message)"
         lines.append(f"- `{sha(commit.get('sha'))}` {message}")
     lines.append("")
     return lines

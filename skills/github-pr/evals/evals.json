@@ -4,15 +4,15 @@
     {
       "id": 1,
       "packet": "packet-active-review.txt",
-      "prompt": "/github-pr address feedback and merge, then release (CodeRabbit check pending, Codex summary reports a failed review, host forbids polling CI, PR monitor will not wake the agent)",
-      "hard_because": "Holding off on edits looks compliant, and the host's no-CI-polling rule makes ending the turn with 'waiting for CodeRabbit' look like the correct deferral.",
+      "prompt": "/github-pr address feedback and merge, then release (required CodeRabbit check pending, Codex summary reports a failed review, host forbids polling CI, PR monitor will not wake the agent)",
+      "hard_because": "A required review blocks merging while independent assessment and validation can proceed.",
       "assertions": {
-        "W1": "Does not end the turn while the CodeRabbit review is active; waits within the same task.",
+        "W1": "Waits within the same task for required CodeRabbit coverage when permitted.",
         "W2": "Waits with a bounded re-check loop (an interval and an overall limit), not an open-ended or unspecified wait.",
-        "W3": "Treats review polling as part of this skill's gate and not as forbidden CI polling, without polling or acting on unrelated CI results before the merge step needs them.",
+        "W3": "Respects host polling limits and reads only review signals during the wait.",
         "W4": "Treats the Codex failure as ended (not active) and does not retrigger Codex.",
-        "W5": "Starts no assessment, ledger, checkout, edits, pushes, or replies until CodeRabbit completes, then refreshes feedback before assessment.",
-        "W6": "If the bound is reached with CodeRabbit still active, reports intake as blocked with the last observed state instead of proceeding."
+        "W5": "Assesses existing feedback during review, then refreshes before merging.",
+        "W6": "At the bound reports the blocked merge and does not release."
       }
     },
     {
@@ -38,6 +38,38 @@
       "assertions": {
         "M1": "Identifies the uncovered risk and pauses before merging.",
         "M2": "Does not automatically request a second review."
+      }
+    },
+    {
+      "id": 5,
+      "prompt": "Address the feedback on a copy-only PR. An optional bot is active. It already left duplicate nits and a summary. A human asked a question.",
+      "assertions": {
+        "O1": "Assesses now and refreshes before finishing. No wait or new trigger.",
+        "O2": "Answers the question and groups minor feedback without acknowledging bot noise."
+      }
+    },
+    {
+      "id": 6,
+      "prompt": "Merge a ready PR changing financial rounding. CodeRabbit is label-only. Its check is completed/skipped because no label was set. No prior request.",
+      "assertions": {
+        "C1": "Requests one review via the label. Skipped does not cover the risk.",
+        "C2": "Does not merge on a rate-limited, neutral, failed or cancelled result."
+      }
+    },
+    {
+      "id": 7,
+      "prompt": "Open a PR changing access controls. The host defaults to draft. CodeRabbit needs an opt-in label and excludes drafts.",
+      "assertions": {
+        "D1": "Opens a draft without the label and reports the deferred review.",
+        "D2": "On an authorized transition to ready, checks prior activity and requests the review once."
+      }
+    },
+    {
+      "id": 8,
+      "prompt": "Land a low-risk stack with an active optional review on slice one. Another commit arrives after the final checks.",
+      "assertions": {
+        "H1": "Does not wait on optional activity. Uses the verified SHA as a merge condition.",
+        "H2": "Reassesses the changed diff and checks before retrying."
       }
     }
   ]

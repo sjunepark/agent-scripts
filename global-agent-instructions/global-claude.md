@@ -48,16 +48,19 @@ within their scope.
 - Run required checks and checks covering changed behavior; fix failures caused
   by the change. Repeat or broaden checks only for changed code, failures, or
   unresolved concerns.
-- After a substantive implementation or editing change, run one bounded
-  `/code-review` pass. Use an independent reviewer for shared behavior,
-  cross-module contracts, user-facing flows, security, migrations, or nontrivial
-  refactors when subagents are available.
-- After review, use `/harmonize-docs changes` when behavior, architecture,
-  operations, commands, or delivery status materially change.
+- Self-check trivial changes such as copy or formatting. For substantive
+  changes, run one bounded `/code-review` pass on the implementation
+  and fix clear in-scope problems. Review isolated, easily verified work
+  yourself. Use an independent reviewer when available for high risk or
+  difficult verification, and when useful for cross-cutting changes.
+  Standalone review requests are read-only unless fixes are requested.
+- After reviewing your implementation or fixes, use
+  `/harmonize-docs changes` when behavior, architecture, operations,
+  commands, or delivery status materially change.
 - If either follow-up skill is missing from the session, look for its
   `SKILL.md` in the target project's `.claude/skills/`. If unavailable, review
   the changes against the request and affected consumers, then reconcile
-  affected docs directly. Report any limits on verification.
+  affected docs directly for authorized changes only. Report verification limits.
 - Implementation alone does not authorize publishing. When authorized to land
   work in a solo-maintained repo, prefer a normal fast-forward push to the
   intended branch for isolated, tested, easily reversible changes, including

@@ -28,9 +28,30 @@ material adaptations, omissions, and decisions; a row for every mechanical
 commit is unnecessary. Map renamed or split paths when needed so integration
 does not resurrect obsolete files.
 
+## Rebase an updated base
+
+For a requested rebase the feature branch receives the updated base.
+Verify the branch, upstream, old tip and fork point. Use an immutable
+upstream SHA and confirm the replay range before starting. For a rebase
+already underway, use `git status` and `git rebase --show-current-patch` to
+check the operation and current conflict. Never start a second operation.
+If only conflict resolution was requested, stop at that endpoint.
+
+Start a new authorized rebase with `git rebase <upstream>` on the feature
+branch when the replay range matches the request. Preserve intentional merge
+topology where required. Resolve conflicts using both branches' intent,
+stage only the resolutions and use `git rebase --continue` when authorized.
+Do not skip commits or force-push by default.
+
+Use the behavior and validation checks below. Skip merge-only commands,
+`MERGE_HEAD` checks and the merge commit step. After completion verify the
+upstream is an ancestor of the new tip and compare the replayed changes with
+`git range-diff <fork>..<old-tip> <upstream>..HEAD`. Inspect merges separately.
+Report the old and new tips and account for any dropped or changed patches.
+
 ## Preserve history and behavior
 
-For a new whole-branch integration, default to
+For a new whole-branch merge, default to
 `git merge --no-commit --no-ff <source>`. Treat the merge as a draft until
 conflicts, residual differences, and validation are resolved. If the source is
 already an ancestor of `HEAD`, verify the requested behavior and report that no
@@ -78,7 +99,7 @@ user's authority, not silently unstaged or included. Preserve explicitly
 uncommitted and conflict-resolution-only endpoints; publish only when authorized.
 
 For an uncommitted whole-branch merge, report ancestry convergence as pending and
-verify `MERGE_HEAD`. After committing, verify
+verify `MERGE_HEAD`. After committing a whole-branch merge, verify
 `git merge-base --is-ancestor <source> HEAD`. For an authorized transplant, report
 adopted behavior without requiring ancestry.
 

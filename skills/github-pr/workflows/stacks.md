@@ -139,35 +139,33 @@ change in its diff.
 
 ### 2. Check the review decision for this PR
 
-Use the feedback workflow's required-review check for an authorized merge
+Use the feedback workflow’s required review rules for an authorized merge
 on the prepared diff. Record the decision and any triggers in the ledger.
 Landing a stack alone requires no external reviews.
 
 ### 3. Address the complete feedback surface
 
-Once active reviews finish, complete the feedback workflow's intake
-by assessing every finding and building the feedback ledger, then run its local
-fix loop and reply workflow for the current PR. Include all human feedback and
-all bot feedback, not only CodeRabbit and Codex findings.
+Use the feedback workflow for assessment, fixes, validation and replies.
+Track actionable human and bot feedback in the stack ledger. Continue
+independent work while required reviews run.
 
 After each push, refresh comments, reviews, threads, and checks. Add any
 automatically created findings to the ledger and address them, but preserve the
-one-trigger budget. This step is complete only when every actionable item on the
-current PR is fixed and replied to, explicitly rejected with evidence, or
-escalated for user judgment.
+one-trigger budget. Apply the same grouped reply and completion rules as for
+a single PR.
 
 ### 4. Merge the current PR
 
 Refresh the PR immediately before merging. Require all of the following:
 
 - the PR still targets the staging branch and contains the expected patch;
-- required reviews cover the final diff and no review is active;
+- required reviews cover the final diff and no required review is pending;
 - the feedback ledger has no unhandled actionable item;
 - required checks and local validation pass;
 - the PR is ready, mergeable, and free of an unmet required approval; and
-- every follow-up commit and reviewer reply is pushed.
+- every follow-up commit is pushed and required replies are posted.
 
-Use the repository's required merge method. Keep the head branch while a
+Merge only the verified head as specified in the skill. Keep the branch while a
 downstream PR still depends on it when repository settings allow. Before
 merging a PR with a successor, verify the successor's recorded fork point is
 still an ancestor of its head. Keep that pre-rewrite boundary; recomputing it

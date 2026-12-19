@@ -1,117 +1,74 @@
 # Address PR Feedback
 
-Handle existing PR feedback through assessment, fixes, validation, push, and
-reviewer-facing replies. Requires Git and authenticated `gh`; the optional
-collector also requires Python 3. PR feedback includes review bodies, issue
-comments, bot summaries, outside-diff findings, inline threads, and follow-ups.
-
 ## Collect and assess
 
-Identify the repository, PR, base/head, author, latest head SHA, and review state.
-If no PR is named, infer the current branch PR with `gh pr view`.
-
-Prefer `scripts/collect_pr_feedback.py` for complete feedback and reaction
-collection:
+Identify the repository, PR, base, head SHA and author. Infer a missing PR
+from the current branch with `gh pr view`. Prefer the bundled collector:
 
 ```bash
 python3 <skill-dir>/scripts/collect_pr_feedback.py <pr-url-or-number>
 ```
 
-Use `python` where `python3` is unavailable or is the Windows Store alias. Read
-its Markdown report and use JSON for IDs, reply structure, or thread metadata.
-If unavailable, gather equivalent surfaces with `gh`: PR body and reactions,
-issue comments and reactions, reviews, inline comments and replies, commits,
-files, and available thread-resolution state. Include reaction actor identities.
-Inspect `Potential Outside-Diff Sources` and any actionable/nitpick or
-"Prompt for all review comments" sections; keyword detection does not replace
-reading the full feedback.
+Use `python` where appropriate. Read its Markdown and use JSON for IDs and
+thread metadata. If unavailable or incomplete, use `gh` to fill gaps. Inspect
+the PR body, issue comments, review bodies, outside-diff findings, inline
+threads and replies, resolution state, commits and files. Include reaction
+actors, trigger history and current review checks. Treat feedback as evidence
+to verify against the diff and intent.
 
-Apply the active-review gate below before assessment or edits. Then keep a
-concise ledger of actionable items with source links/IDs, affected code, status,
-handling, and reply target. Include findings without resolvable threads and
-retain all source links when grouping duplicates. Verify proposals against
-current code and PR intent; mark stale, already-fixed, incorrect, or harmful
-suggestions with evidence instead of applying them blindly.
+Group duplicates and minor suggestions. Track actionable items with their
+source and disposition. Use a detailed ledger only for complex PRs or stacks.
+Assess existing feedback, work on independent fixes and run validation while
+bots run. Handle automatic feedback that arrives during the task.
 
-## Required reviews for an authorized merge
+## Required reviews and waits
 
-For a single PR or each prepared stack PR, apply the skill's review policy
-to the actual diff before handling feedback. Record the required services,
-if any. Feedback-only requests do not authorize new review requests.
+Feedback alone never authorizes a new review. For an authorized merge, apply
+the skill's review policy to each prepared PR. For each required service,
+check eligibility, prior requests and actual review evidence first. Reuse
+a review that covers the risk. Request once only if eligible and no request
+or review exists. Diagnose a prior unanswered request without retriggering.
 
-For each required service, check existing evidence first. Reuse a completed
-review (including one with no findings), wait for an active review or diagnose
-a previous unanswered request. Only when none exists, trigger one review and
-record it. Use the bounded wait below. A missing or failed required review
-blocks merging. Never wait for an optional service that has not started.
-
-Before merging, verify coverage against the final diff, especially after a
-retarget, conflict resolution or follow-up push. If a new risk now requires a
-first review, obtain it before merging. If a prior review misses material risk,
-flag the gap and pause the merge for a decision. Routine fixes do not need a
-second review. Never retrigger just because the head SHA changed.
-
-## Active-review gate
-
-Handle all reviews that start automatically. For feedback alone, proceed
-with available feedback once no review is active.
-
-Classify each service's state from fresh reactions, trigger and status
-comments, reviews, summaries, and checks, correlated with the current head and
-read with the review-bot state signals.
-
-Wait for every observed active review and refresh feedback before assessment,
-ledger creation, checkout, edits, pushes, or replies. An active signal consumes
-the request; do not trigger again.
-
-Waiting means staying in the task. Do not end the turn while a review is
-active: no host monitor or later prompt is guaranteed to resume the work.
-Re-check review state about every 60 to 90 seconds for up to about 20 minutes,
-using a bounded wait the host permits (a polling loop in a script or shell, or
-a monitor that wakes this task); chain shorter waits when one call cannot span
-the window. Polling review signals is this gate's wait, not CI polling, so a
-host rule against polling CI does not forbid it. Read only review signals,
-including just the CodeRabbit entry among checks, and leave CI results out
-unless the task, such as a merge, needs green checks. If a review is still
-active at the bound, or the host permits no bounded wait at all, report intake
-as blocked with the last observed state and what will resume it.
+Only wait for a required review or when explicitly asked to wait. While
+pending, finish independent work, then recheck review signals every 60–90
+seconds within the same task for up to 20 minutes if the host permits.
+Avoid polling unrelated CI. Refresh feedback when the review ends. If waiting
+is unavailable or times out, report the last state and what remains blocked.
+A missing or failed required review blocks merging. Continue independent fixes.
+Optional bot activity never imposes a wait. Always honor required CI,
+approvals and repository rules.
 
 ## Fix and publish
 
-Check out the PR branch with `gh pr checkout <pr-url-or-number>` or the repository
-workflow. Preserve unrelated work, fetch, and reconcile new remote commits
-before editing; reassess affected feedback when the head changes.
+For fixes, fetch and check out the PR branch while preserving unrelated work.
+Reconcile new commits and reassess affected feedback when the head changes.
+Fix in cohesive groups, run relevant and required checks, and follow the
+ordinary local review policy once for the resulting diff. Push validated
+changes and refresh feedback after each push.
 
-Fix in cohesive groups with commits that map to the handled feedback. Use the
-scope and delegated judgment to choose a narrow correction or a necessary
-refactor; resolve consequential design decisions that remain unsettled.
-Run targeted and required validation and one local implementation review over
-the follow-up diff, fixing actionable findings.
-
-Push after validation, or after a completed bounded group when a long-running
-task needs remote visibility. Refresh feedback after each push; return to the
-active-review gate if Codex or CodeRabbit starts another review.
-
-## Reply and finish
-
-Reply after the relevant commit is pushed. Use the review-comment reply endpoint
-for inline findings, preserving the reply text in a file:
+Reply after pushing. Answer human questions and material findings where they
+were raised. For an inline reply, use the root comment ID:
 
 ```bash
 gh api -X POST repos/OWNER/REPO/pulls/PR_NUMBER/comments/COMMENT_ID/replies -F body=@/path/to/reply.md
 ```
 
-For review-body, PR-level, bot-summary, and outside-diff findings without a thread,
-post one concise PR comment grouping handled items by source, with pushed commits,
-validation, and reasons for skipped or rejected suggestions. Write concrete
-code-based replies as the PR operator; omit local skill and automation details.
+Group minor bot findings and outside-diff items in one concise reply when
+useful. Skip acknowledgments of informational or duplicate bot messages.
+Honor explicit reply and thread-resolution requirements. Include relevant
+commits and validation, and explain rejected suggestions with evidence.
 
-Finish when every actionable item is fixed and replied to, explicitly skipped
-with evidence, or identified as an unresolved user decision; all follow-up
-commits are pushed; and validation/review evidence is recorded in replies.
-No Codex or CodeRabbit review may remain active, and feedback must have been
-refreshed after the latest review completed. For a stack, cover every selected
-PR before declaring the selected scope complete.
+## Finish
 
-Report pushed commits, validation, and any unresolved feedback or concrete
-blocker. A blocked review or incomplete push is not completed feedback handling.
+Refresh feedback before finishing or merging. Account for each actionable
+item as fixed, rejected with evidence or blocked on a decision. Report any
+pending optional review without claiming it completed. Report pushed commits,
+validation and unresolved items across the selected PRs.
+
+Do not merge with unresolved actionable items or outstanding decisions.
+Before an authorized merge, confirm required reviews cover the final diff,
+including retargets, conflict resolutions and follow-up changes. Obtain a
+first review for newly introduced high risk. If a prior review missed material
+risk, pause for a decision. Routine fixes alone never require another review.
+Verify the base, head, readiness, approvals and required checks, then merge
+only the verified head and confirm the result.

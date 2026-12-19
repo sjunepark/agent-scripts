@@ -10,7 +10,9 @@ requirements.
 ## CodeRabbit
 
 - When CodeRabbit is selected and the repository uses the `coderabbit-review`
-  label, pass `--label coderabbit-review` during creation or use
+  label, first check eligibility. For an excluded draft, defer the label and
+  report it as pending. For an eligible PR, pass `--label coderabbit-review`
+  during creation or use
   `gh pr edit --add-label coderabbit-review` on an existing PR. Use one
   trigger only. Leave opt-in PRs unlabeled when no review is needed.
 - Disable CodeRabbit for one PR by placing `@coderabbitai ignore` in the PR
@@ -26,9 +28,17 @@ requirements.
 - Honor configured skip signals such as `ignore_title_keywords` or negative
   labels in `reviews.auto_review.labels`. Treat opt-in labels as execution
   controls, not ordinary metadata.
-- State: a processing or status message or a pending CodeRabbit check means in
-  progress; a completed review, final summary, or concluded check proves
-  completion.
+- Verify the app or actor and correlate evidence with the reviewed commits.
+  A current processing message or pending check means active. A submitted
+  review, final walkthrough or successful review result (such as `Finished`
+  with `Review completed`) can establish coverage, including a clean review.
+- Read the [check result](https://docs.coderabbit.ai/pr-reviews/status-check),
+  title and description. `COMPLETED` alone proves nothing about coverage.
+  Skipped, paused, neutral, rate-limited, cancelled, failed, or missing results
+  do not prove review, even if GitHub permits merging. A skip because the
+  opt-in label was absent is not a request. If required and eligible with no
+  prior request and authority to request a review, trigger once. Diagnose
+  an unanswered request without retrying.
 
 ## Codex
 
@@ -67,5 +77,5 @@ requirements.
 ## Failures
 
 An explicit failure, such as a Codex summary reporting a failed review, ends
-that service's wait and is not an active review. Report it, do not retrigger,
-and continue with the existing feedback.
+that service's wait. Report it, do not retrigger, and continue with available
+feedback. A failed required review still blocks merging.

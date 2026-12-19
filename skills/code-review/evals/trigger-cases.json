@@ -2,8 +2,10 @@
   "policy": "Implicit discovery",
   "cases": [
     {"id": "diff", "prompt": "Review my uncommitted changes before I commit.", "activate": true},
-    {"id": "branch", "prompt": "Can you look over this branch and tell me what's wrong with it?", "activate": true},
-    {"id": "post-change", "prompt": "The refactor is done. Run the review pass.", "activate": true},
+    {"id": "branch", "prompt": "Can you look over this branch and tell me what's wrong with it?", "activate": true, "expect": "Findings only, no edits."},
+    {"id": "pr", "prompt": "Review PR #61.", "activate": true, "expect": "Check base and head. No edits, replies or triggers."},
+    {"id": "fix", "prompt": "Review and fix the isolated UI change.", "activate": true, "expect": "Apply and verify clear fixes in scope without another reviewer."},
+    {"id": "post-change", "prompt": "The refactor is done. Run the review pass.", "activate": true, "expect": "Within the implementation task, apply and validate safe fixes."},
     {"id": "pr-feedback", "prompt": "Address the review comments on PR #61.", "activate": false},
     {"id": "explain", "prompt": "Walk me through how this change works.", "activate": false},
     {"id": "docs", "prompt": "Review the README for typos.", "activate": false}

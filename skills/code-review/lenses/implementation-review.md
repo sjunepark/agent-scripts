@@ -21,9 +21,10 @@ configuration.
 
 ## Independent review
 
-Use the lightest delegation that improves confidence: none for a small obvious
-change, a focused reviewer for shared behavior, and separate reviewers only for
-distinct broad or risky areas. Keep reviewers read-only and ask for concise
+Review isolated, easily verified changes yourself. Use a focused independent
+reviewer when available for high risk or difficult verification, and when
+useful for cross-cutting changes. Include that input in the same pass.
+Independent reviewers do not delegate again. Ask for concise
 findings with paths, trigger scenarios, evidence, and likely validation.
 Verify their evidence before accepting a finding. Do not start autonomous
 review/fix loops or concurrent edits under the review.

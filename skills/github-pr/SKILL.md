@@ -18,7 +18,7 @@ Read only the routes the request needs:
 - [Address feedback](workflows/address-feedback.md) when handling review
   comments, requested changes or bot findings, and before an authorized merge.
   Read [Review bots](references/review-bots.md) for the state signals its
-  active-review gate depends on. Prefer `scripts/collect_pr_feedback.py` to
+  required-review check depends on. Prefer `scripts/collect_pr_feedback.py` to
   collect the complete feedback surface.
 - [Stacked PRs](workflows/stacks.md) when building a stack, addressing feedback
   across one, or landing one; read it together with the create or feedback
@@ -29,13 +29,17 @@ Read only the routes the request needs:
 
 ## Authority
 
-Creating or updating a PR authorizes the scoped commits and push that publish
-its intended changes. Addressing feedback authorizes fixes, pushes, and replies
-on that PR. Neither authorizes retargeting, history rewrites, or merging;
-landing a stack needs an explicit request, and promoting an integration branch
+A fresh review is a read-only assessment. For an inspection, draft reply or
+metadata-only request, stay within the requested action. Creating or updating
+a PR authorizes scoped commits and a push needed to publish its intended
+changes. Addressing feedback authorizes fixes, pushes and replies on that PR.
+Retargeting, history rewrites and merging need separate authority. Landing
+a stack needs an explicit request, and promoting an integration branch
 to the default branch is a separate request. A request to merge a single PR
-means `gh pr merge` with the repository's merge method once required reviews,
-feedback handling, approvals and checks are complete. Preserve unrelated work.
+means `gh pr merge` once required reviews, feedback handling, approvals and
+checks are complete. For each merge use the repository's merge method and
+`--match-head-commit <verified-sha>`. If the tip moves, reassess the changed
+diff and checks. Preserve unrelated work.
 
 ## Review policy
 

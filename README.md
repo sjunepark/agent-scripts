@@ -44,8 +44,9 @@ harness. It keeps the service-account token in the host's secret store rather
 than agent configuration. See [docs/1password.md](docs/1password.md) for setup
 and migration from the former `op-codex` wrapper.
 
-Use `$code-review` for a bounded review pass that applies only obvious safe
-fixes.
+Use [`$code-review`](skills/code-review/SKILL.md) for a read-only assessment.
+Ask for “review and fix” to apply and verify safe corrections. A review within
+an implementation task can also fix issues in that task’s scope.
 
 Use [$cleanup-branches](skills/cleanup-branches/SKILL.md) to clean completed
 local and remote Git branches. It decides routine deletions from repository and
@@ -71,6 +72,9 @@ file, and complete classification of the published catalog in
 `skill-registry.json`; `agents/` metadata and `evals/` fixtures are excluded
 from runtime-pointer checks. Runtime Markdown pointers use inline links; wrap
 destinations containing whitespace or parentheses in angle brackets.
+
+Run the GitHub feedback collector tests offline with
+`python3 -B -m unittest discover -s skills/github-pr/evals`.
 
 Inspect the fixed global baseline without changing managed roots:
 

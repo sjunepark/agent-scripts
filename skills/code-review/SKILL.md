@@ -16,6 +16,12 @@ not just the document. Establish the intended outcome, claimed milestone,
 implementation range, and edit policy. Without a named target, use uncommitted
 changes when present; ask only if no target can be inferred.
 
+For a standalone review, report findings without editing, staging, publishing,
+or replying on GitHub. Apply safe fixes only when the user requests fixes or
+as part of the authorized implementation follow-up. Independent reviewers
+stay read-only and report to the implementer. For a PR, identify the base and
+head commits and recheck the head before reporting what the review covers.
+
 Read the [implementation lens](lenses/implementation-review.md) for every review.
 For an initiative, milestone, or durable technical choice (dependency, runtime,
 protocol, storage, deployment), also read the [system lens](lenses/system.md).
@@ -36,12 +42,12 @@ affected path or governing requirement, consequence, evidence, and likely action
 
 - **Bucket I — Safe fixes:** narrow, in-scope, mechanically verifiable changes
   without unresolved product, design, rollout, compatibility, or risk judgment.
-  Apply these by default unless the user requested review-only; then mark proposed.
+  Apply within the edit policy above. Otherwise mark them proposed.
 - **Bucket II — Needs decision:** real issues with unresolved tradeoffs or
   authority, including broader refactors, public contracts, migrations, and
   durable technical choices. Explain the smallest viable alternative and the
-  decision needed. Apply an already supplied decision within the authorized
-  scope; ask only for what remains unresolved.
+  decision needed. In a fix pass, apply an already supplied decision within
+  the authorized scope. Ask only for what remains unresolved.
 
 Recheck fixes and affected validation until the evidenced problems are resolved
 or a concrete limitation prevents continuation. Do not turn the pass into an
