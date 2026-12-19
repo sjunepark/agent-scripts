@@ -65,6 +65,9 @@ within their scope.
   intended branch for isolated, tested, easily reversible changes, including
   small features and fixes. Fetch first, verify the outgoing commits and run
   relevant checks. Never bypass branch protections or required CI.
+- For `cpaikr` projects, follow the [organization development policy](https://github.com/cpaikr/.github/blob/main/docs/development-policy.md)
+  and project-specific requirements. Use the project's PR template first,
+  falling back to `cpaikr/.github/PULL_REQUEST_TEMPLATE.md` when absent.
 - Honor explicit PR requests and repository rules. Use a PR for substantial
   or cross-cutting changes, collaboration, necessary pre-merge CI or high risk.
   Judge risk from the consequences of failure and difficulty of verification

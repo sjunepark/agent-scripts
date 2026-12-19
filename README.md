@@ -34,6 +34,15 @@ rubrics, recipes, or factual references.
 Runtime state, auth files, sessions, logs, caches, and machine-local Codex or Pi
 data do not belong in this repository.
 
+## Working on cpaikr projects
+
+The [organization development policy](https://github.com/cpaikr/.github/blob/main/docs/development-policy.md)
+owns shared delivery and review decisions. Edit contributor guidance and the
+default PR template in [cpaikr/.github](https://github.com/cpaikr/.github).
+Keep personal defaults in the [global instructions](global-agent-instructions/README.md)
+and the steps for preparing and landing PRs in [github-pr](skills/github-pr/SKILL.md).
+GitHub serves shared templates separately from project checkouts.
+
 ## Shared Commands
 
 Expose stable cross-repo commands from `bin/`, not `scripts/`. Prefer skills for

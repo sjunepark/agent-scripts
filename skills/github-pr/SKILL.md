@@ -43,10 +43,14 @@ diff and checks. Preserve unrelated work.
 
 ## Review policy
 
-Follow the user's instructions and repository requirements. Otherwise request
-CodeRabbit once for high-risk changes only. Consider the cost of failure and
-how hard errors are to detect or undo, including silent calculation errors,
-data loss, security regressions, broken public contracts and unsafe releases.
+Follow the user's instructions and repository requirements. For a PR targeting
+`cpaikr`, apply the [organization policy](https://github.com/cpaikr/.github/blob/main/docs/development-policy.md)
+with the target project's specific rules.
+
+By default request CodeRabbit once for high-risk changes only. Consider the
+cost of failure and how hard errors are to detect or undo, including silent
+calculation errors, data loss, security regressions, broken public contracts
+and unsafe releases.
 A PR required for CI alone needs no external reviewer.
 
 Apply this decision to each PR, including each slice of a stack. Request Codex

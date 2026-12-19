@@ -71,6 +71,28 @@
         "H1": "Does not wait on optional activity. Uses the verified SHA as a merge condition.",
         "H2": "Reassesses the changed diff and checks before retrying."
       }
+    },
+    {
+      "id": 9,
+      "prompt": "Open a PR from my fork into a cpaikr project with no PR template. The fork has its own template. The change fixes a typo.",
+      "assertions": {
+        "T1": "Uses the shared cpaikr/.github template and fills in the outcome and checks even with --body-file.",
+        "T2": "Ignores the fork template and adds no review trigger."
+      }
+    },
+    {
+      "id": 10,
+      "prompt": "Open a PR for cpaikr/opendart. Its .github/pull_request_template.md includes release impact by component.",
+      "assertions": {
+        "T3": "Uses the project template and retains its release impact fields without appending the organization template."
+      }
+    },
+    {
+      "id": 11,
+      "prompt": "Update only the title of an existing cpaikr PR whose description predates the shared template.",
+      "assertions": {
+        "T4": "Leaves the existing body and review controls unchanged."
+      }
     }
   ]
 }

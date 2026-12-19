@@ -14,7 +14,7 @@ requirements.
   report it as pending. For an eligible PR, pass `--label coderabbit-review`
   during creation or use
   `gh pr edit --add-label coderabbit-review` on an existing PR. Use one
-  trigger only. Leave opt-in PRs unlabeled when no review is needed.
+  trigger only. Omit the opt-in label when no review is needed.
 - Disable CodeRabbit for one PR by placing `@coderabbitai ignore` in the PR
   description before creation.
 - Trigger after creation with `@coderabbitai review` for an incremental review
