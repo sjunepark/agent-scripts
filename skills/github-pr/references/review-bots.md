@@ -9,9 +9,10 @@ requirements.
 
 ## CodeRabbit
 
-- For the default initial review, add `coderabbit-review` with
-  `--label coderabbit-review` during creation or
-  `gh pr edit --add-label coderabbit-review` during an update.
+- When CodeRabbit is selected and the repository uses the `coderabbit-review`
+  label, pass `--label coderabbit-review` during creation or use
+  `gh pr edit --add-label coderabbit-review` on an existing PR. Use one
+  trigger only. Leave opt-in PRs unlabeled when no review is needed.
 - Disable CodeRabbit for one PR by placing `@coderabbitai ignore` in the PR
   description before creation.
 - Trigger after creation with `@coderabbitai review` for an incremental review

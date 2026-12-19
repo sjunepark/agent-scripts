@@ -33,12 +33,28 @@ retain all source links when grouping duplicates. Verify proposals against
 current code and PR intent; mark stale, already-fixed, incorrect, or harmful
 suggestions with evidence instead of applying them blindly.
 
+## Required reviews for an authorized merge
+
+For a single PR or each prepared stack PR, apply the skill's review policy
+to the actual diff before handling feedback. Record the required services,
+if any. Feedback-only requests do not authorize new review requests.
+
+For each required service, check existing evidence first. Reuse a completed
+review (including one with no findings), wait for an active review or diagnose
+a previous unanswered request. Only when none exists, trigger one review and
+record it. Use the bounded wait below. A missing or failed required review
+blocks merging. Never wait for an optional service that has not started.
+
+Before merging, verify coverage against the final diff, especially after a
+retarget, conflict resolution or follow-up push. If a new risk now requires a
+first review, obtain it before merging. If a prior review misses material risk,
+flag the gap and pause the merge for a decision. Routine fixes do not need a
+second review. Never retrigger just because the head SHA changed.
+
 ## Active-review gate
 
-Manual Codex and CodeRabbit requests are one-time PR-level requests, not
-per-push requirements. Do not retrigger for incremental follow-up pushes.
-If neither service is active, use existing feedback without requiring an absent
-review. Handle reviews that start automatically.
+Handle all reviews that start automatically. For feedback alone, proceed
+with available feedback once no review is active.
 
 Classify each service's state from fresh reactions, trigger and status
 comments, reviews, summaries, and checks, correlated with the current head and

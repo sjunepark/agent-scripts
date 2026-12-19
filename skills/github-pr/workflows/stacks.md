@@ -137,32 +137,15 @@ Preparation is complete when the PR targets staging, includes the current
 staging tip, and no already-merged upstream patch appears as an accidental new
 change in its diff.
 
-### 2. Ensure one review from each service
+### 2. Check the review decision for this PR
 
-Run the feedback workflow's collection and active-review gate to classify
-existing CodeRabbit and Codex evidence for the current head SHA before posting
-anything. The review-bot state signals are the source of truth for bot identities,
-reaction meanings, and completed versus in-progress state.
-
-- Require one completed review from each service for the current PR; the
-  landing request authorizes the single triggers below. A
-  completed no-findings review satisfies this requirement.
-- If CodeRabbit has neither completed or in-progress evidence nor a prior
-  trigger, post exactly one `@coderabbitai full review` PR comment.
-- If Codex has neither completed or in-progress evidence nor a prior trigger,
-  post exactly one `@codex review` PR comment. Confirm the exact trigger against
-  the OpenAI Codex GitHub review documentation when needed.
-- Treat a previous trigger without a completed review as the request to wait
-  for or diagnose; it does not authorize another trigger.
-
-Wait until both reviews complete or explicitly fail. When a service is not
-installed, does not react, reports an authorization/configuration error, or
-never completes within the task's reasonable wait window, block the current PR
-instead of merging without that review.
+Use the feedback workflow's required-review check for an authorized merge
+on the prepared diff. Record the decision and any triggers in the ledger.
+Landing a stack alone requires no external reviews.
 
 ### 3. Address the complete feedback surface
 
-After both required reviews are available, complete the feedback workflow's intake
+Once active reviews finish, complete the feedback workflow's intake
 by assessing every finding and building the feedback ledger, then run its local
 fix loop and reply workflow for the current PR. Include all human feedback and
 all bot feedback, not only CodeRabbit and Codex findings.
@@ -178,7 +161,7 @@ escalated for user judgment.
 Refresh the PR immediately before merging. Require all of the following:
 
 - the PR still targets the staging branch and contains the expected patch;
-- completed CodeRabbit and Codex review evidence is recorded;
+- required reviews cover the final diff and no review is active;
 - the feedback ledger has no unhandled actionable item;
 - required checks and local validation pass;
 - the PR is ready, mergeable, and free of an unmet required approval; and
@@ -197,8 +180,8 @@ then begin preparing the next ledger entry.
 Finish only when every selected PR is merged into staging. Report:
 
 - the original base and the staging branch left for the user;
-- each PR in order, with review evidence or the single trigger comment for each
-  service, pushed fix commits, validation, and merge commit;
+- each PR in order, with its review decision, any review evidence, pushed
+  fix commits, validation, and merge commit;
 - the final staging tip and its diff/check state relative to the original base;
 - any automatically generated feedback handled after incremental pushes; and
 - the explicit handoff that integrating staging into the original base remains

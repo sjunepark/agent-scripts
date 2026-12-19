@@ -58,10 +58,21 @@ within their scope.
   `SKILL.md` in the target project's `.claude/skills/`. If unavailable, review
   the changes against the request and affected consumers, then reconcile
   affected docs directly. Report any limits on verification.
-- When creating a PR, attach or request its initial CodeRabbit review unless
-  opted out. For simple fixes or edits, disable CodeRabbit and request no Codex
-  review instead. Handle automatic reviews; manually retrigger CodeRabbit or
-  Codex only when asked.
+- Implementation alone does not authorize publishing. When authorized to land
+  work in a solo-maintained repo, prefer a normal fast-forward push to the
+  intended branch for isolated, tested, easily reversible changes, including
+  small features and fixes. Fetch first, verify the outgoing commits and run
+  relevant checks. Never bypass branch protections or required CI.
+- Honor explicit PR requests and repository rules. Use a PR for substantial
+  or cross-cutting changes, collaboration, necessary pre-merge CI or high risk.
+  Judge risk from the consequences of failure and difficulty of verification
+  or recovery. A small diff can still corrupt data or misstate a calculation.
+- Request one CodeRabbit review for high-risk PRs, including changes that put
+  security, financial correctness, data integrity, compatibility, distribution
+  or shared infrastructure at risk. Otherwise skip external review requests
+  unless the user or repository requires one. Apply this per PR in a stack.
+  Handle automatic feedback. Request Codex or repeat a review only when
+  explicitly requested or required by the repository.
 - Write commits that explain the change, intent, and non-obvious tradeoffs.
   Preserve individual commits when merging PRs unless instructed otherwise.
 

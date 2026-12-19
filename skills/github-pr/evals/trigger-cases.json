@@ -7,6 +7,8 @@
     {"id": "comments", "prompt": "Address the review comments on PR #61.", "activate": true},
     {"id": "bot", "prompt": "CodeRabbit left findings on my PR. Fix the valid ones and reply.", "activate": true},
     {"id": "changes-requested", "prompt": "The reviewer requested changes; sort it out.", "activate": true},
+    {"id": "merge-pr", "prompt": "Merge PR #61 after checks pass.", "activate": true},
+    {"id": "direct-push", "prompt": "Push the tested copy fix directly to main.", "activate": false},
     {"id": "land-stack", "prompt": "Land the stacked PRs #70 through #72.", "activate": true},
     {"id": "fresh-review", "prompt": "Review PR #61 and tell me what you think.", "activate": false},
     {"id": "merge", "prompt": "Merge the feature branch into dev locally.", "activate": false},

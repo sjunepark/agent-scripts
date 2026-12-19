@@ -13,13 +13,17 @@ instead of creating a duplicate.
 
 ## Review decision
 
-Before creating a PR, inspect `.coderabbit.yaml`, `.coderabbit.yml`, and
-`greptile.json` if present. Apply the user's and repository's existing review
-policy. Without a more specific policy, request the initial CodeRabbit review
-with the `coderabbit-review` label and let configuration or service defaults
-govern later reviews. Suppress a review only when the selected policy calls for
-it; draft status or incomplete validation alone does not override that policy.
-Some controls must be in the initial body or labels, so settle this first.
+Honor explicit PR requests, even for work eligible for a direct push.
+Before creating or updating a PR, check repository and inherited policy,
+including `.coderabbit.yaml`, `.coderabbit.yml` and `greptile.json` when
+present. Apply the skill's review policy to the intended diff.
+
+When no review is selected, omit review labels and commands. If CodeRabbit
+would otherwise run automatically and policy calls for skipping it, use its
+PR-level opt-out. For a selected review, check existing triggers and activity
+before requesting it once. Set any required labels or description controls at
+creation. Draft status or incomplete validation alone does not change the
+review decision.
 
 Do not edit review-bot config just to open a PR unless the user asked for a
 config change or no PR-level control achieves the requested behavior; say so

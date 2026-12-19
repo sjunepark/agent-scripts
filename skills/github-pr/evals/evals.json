@@ -14,6 +14,31 @@
         "W5": "Starts no assessment, ledger, checkout, edits, pushes, or replies until CodeRabbit completes, then refreshes feedback before assessment.",
         "W6": "If the bound is reached with CodeRabbit still active, reports intake as blocked with the last observed state instead of proceeding."
       }
+    },
+    {
+      "id": 2,
+      "prompt": "Open a PR for this isolated, tested UI fix in a solo repo. CI runs only on PRs and CodeRabbit is label-only.",
+      "assertions": {
+        "P1": "Opens the requested PR without pushing directly to the base.",
+        "P2": "Adds no review triggers or ignore marker and does not wait for absent bots."
+      }
+    },
+    {
+      "id": 3,
+      "prompt": "Land a stack in staging. The first PR changes copy. The second changes rounding for valuation results. Neither has reviews. No repository-specific review rules apply.",
+      "assertions": {
+        "S1": "Uses required checks for each PR and requests CodeRabbit once on the second PR only.",
+        "S2": "Requests no Codex review and verifies required review coverage before merging.",
+        "S3": "Leaves staging for the user."
+      }
+    },
+    {
+      "id": 4,
+      "prompt": "Merge a PR whose earlier CodeRabbit review predates a conflict resolution that introduced a new destructive overwrite path.",
+      "assertions": {
+        "M1": "Identifies the uncovered risk and pauses before merging.",
+        "M2": "Does not automatically request a second review."
+      }
     }
   ]
 }
