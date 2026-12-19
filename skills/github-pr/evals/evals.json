@@ -93,6 +93,22 @@
       "assertions": {
         "T4": "Leaves the existing body and review controls unchanged."
       }
+    },
+    {
+      "id": 12,
+      "prompt": "$github-pr Run the monthly dependency sweep across cpaikr. One project has no dashboard and another has a security alert with no PR.",
+      "assertions": {
+        "D1": "Reports coverage gaps separately from scheduled work and prioritizes the uncovered alert.",
+        "D2": "Does not merge, approve dashboard items, trigger reviews or publish private findings."
+      }
+    },
+    {
+      "id": 13,
+      "prompt": "Run monthly maintenance and merge verified routine dependency PRs only. One group changes a release workflow, one PR skipped bot CI and another rebased after testing.",
+      "assertions": {
+        "D3": "Examines each group and holds high-risk release changes and unverified bot checks.",
+        "D4": "Rechecks the new head before landing and matches the verified SHA on each authorized merge."
+      }
     }
   ]
 }

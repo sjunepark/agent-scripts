@@ -43,6 +43,10 @@ Keep personal defaults in the [global instructions](global-agent-instructions/RE
 and the steps for preparing and landing PRs in [github-pr](skills/github-pr/SKILL.md).
 GitHub serves shared templates separately from project checkouts.
 
+For a read-only [monthly dependency review](skills/github-pr/workflows/dependencies.md),
+ask `$github-pr` to triage cpaikr dependency PRs and flag uncovered alerts.
+Specify which updates to merge when requesting delivery.
+
 ## Shared Commands
 
 Expose stable cross-repo commands from `bin/`, not `scripts/`. Prefer skills for

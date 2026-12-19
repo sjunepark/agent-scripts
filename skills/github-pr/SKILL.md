@@ -1,6 +1,6 @@
 ---
 name: github-pr
-description: "Create and update GitHub PRs, address their review feedback, and land PR stacks with gh and CodeRabbit, Codex, or Greptile review controls. Use when asked to open, raise, or submit a PR, change a PR's base, title, or body, address, fix, or reply to review comments or bot findings, merge a PR, or land a PR stack."
+description: "Create and update GitHub PRs, address their review feedback, and land PR stacks with gh and CodeRabbit, Codex, or Greptile review controls. Use when asked to open, raise, or submit a PR, change a PR's base, title, or body, address, fix, or reply to review comments or bot findings, run monthly dependency PR maintenance, merge a PR, or land a PR stack."
 ---
 
 # GitHub PR
@@ -20,6 +20,9 @@ Read only the routes the request needs:
   Read [Review bots](references/review-bots.md) for the state signals its
   required-review check depends on. Prefer `scripts/collect_pr_feedback.py` to
   collect the complete feedback surface.
+- [Monthly dependency maintenance](workflows/dependencies.md) for a sweep of
+  Renovate and Dependabot PRs. Use the feedback and review-bot routes before
+  each authorized merge.
 - [Stacked PRs](workflows/stacks.md) when building a stack, addressing feedback
   across one, or landing one; read it together with the create or feedback
   route for the per-PR work and with the review-bot reference.
