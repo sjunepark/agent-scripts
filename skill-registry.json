@@ -72,7 +72,8 @@
         "rfi",
         "tf-basic-data-prep",
         "valley-financials",
-        "wacc-peer-screening"
+        "wacc-peer-screening",
+        "xlprune"
       ]
     },
     "rust": {
@@ -175,6 +176,10 @@
     "xllock": {
       "kind": "external",
       "location": "https://github.com/cpaikr/xllock/tree/main/skills/xllock"
+    },
+    "xlprune": {
+      "kind": "external",
+      "location": "https://github.com/cpaikr/xlprune/tree/main/skills/xlprune"
     }
   },
   "targetExceptions": {
@@ -461,6 +466,12 @@
     {
       "name": "xllock",
       "source": "xllock",
+      "manager": "skills-cli",
+      "mode": "copy"
+    },
+    {
+      "name": "xlprune",
+      "source": "xlprune",
       "manager": "skills-cli",
       "mode": "copy"
     }
