@@ -120,7 +120,7 @@
     },
     "impeccable": {
       "kind": "external",
-      "location": "npm:impeccable@latest"
+      "location": "pbakaus/impeccable"
     },
     "kasb": {
       "kind": "external",
@@ -180,9 +180,6 @@
   "targetExceptions": {
     "codex-cleanup": [
       ".agents"
-    ],
-    "impeccable": [
-      ".claude"
     ]
   },
   "skills": [
@@ -315,7 +312,8 @@
     {
       "name": "impeccable",
       "source": "impeccable",
-      "manager": "manual"
+      "manager": "skills-cli",
+      "mode": "copy"
     },
     {
       "name": "kasb",

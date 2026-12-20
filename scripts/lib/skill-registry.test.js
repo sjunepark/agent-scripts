@@ -59,6 +59,16 @@ test("version 5 resolves one fixed global baseline with target exceptions", () =
   assert.ok(entries.every((entry) => entry.manager === "skills-cli" && entry.mode === "copy"));
 });
 
+test("dev installs Impeccable for both Codex and Claude Code", () => {
+  const registry = liveRegistry();
+  assert.ok(registry.profiles.dev.skills.includes("impeccable"));
+  const skill = registry.skills.find((entry) => entry.name === "impeccable");
+  assert.equal(registry.sources[skill.source].location, "pbakaus/impeccable");
+  assert.equal(skill.manager, "skills-cli");
+  assert.equal(skill.mode, "copy");
+  assert.deepEqual(registry.targetExceptions[skill.name] ?? registry.defaults.targets, [".agents", ".claude"]);
+});
+
 test("version 5 serializes a defined source for location-free baseline managers", () => {
   const registry = structuredClone(liveRegistry());
   const name = registry.global.baseline[0];

@@ -58,6 +58,12 @@ membership does not make a skill global. Required profiles remain public;
 additional profiles have portable names, nonempty members, and the same
 selection and collision rules. `sjskills profiles` reports each access policy.
 
+The `dev` profile installs the shared [Impeccable](https://github.com/pbakaus/impeccable)
+skill in both project roots. Remove any duplicate `[[direct]]` entry for
+`impeccable` when using `dev`. Both copies use the scripts under
+`.agents/skills/impeccable`. This keeps reconciliation within the skill roots
+and skips the npm installer's hooks and separate Claude Code agents.
+
 Each profile has `access: public` or `access: github-authenticated`; omission
 means public. `kicpa` retains its public members, while `kicpa-private` selects
 the enrolled private catalog. Select both to combine them. A direct declaration
