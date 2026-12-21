@@ -25,7 +25,7 @@ class ConvertPdfTests(unittest.TestCase):
             """#!/usr/bin/env python3
 import json, os, pathlib, sys
 
-pathlib.Path(os.environ["FAKE_XBERG_LOG"]).write_text("\\n".join(sys.argv[1:]))
+pathlib.Path(os.environ["FAKE_XBERG_LOG"]).write_text("\\n".join(sys.argv[1:]), encoding="utf-8")
 
 if os.environ.get("FAKE_XBERG_ORT_FAIL"):
     print(
@@ -206,8 +206,9 @@ json.dump({"result": result}, sys.stdout, ensure_ascii=False)
         self.assertEqual(completed.returncode, 0, completed.stderr)
         self.assertIn("한국어 보고서", output.read_text(encoding="utf-8"))
         self.assertEqual(self.source.read_bytes(), self.source_bytes)
-        arguments = self.log.read_text().splitlines()
+        arguments = self.log.read_text(encoding="utf-8").splitlines()
         for expected in (
+            str(self.source.resolve()),
             "--no-config-discovery",
             "--format",
             "json",
@@ -258,7 +259,7 @@ json.dump({"result": result}, sys.stdout, ensure_ascii=False)
 
     def test_korean_ocr_uses_selective_paddle_flags(self) -> None:
         completed = self.run_wrapper("--korean-ocr")
-        arguments = self.log.read_text().splitlines()
+        arguments = self.log.read_text(encoding="utf-8").splitlines()
 
         self.assertEqual(completed.returncode, 0, completed.stderr)
         for expected in (
@@ -274,7 +275,7 @@ json.dump({"result": result}, sys.stdout, ensure_ascii=False)
 
     def test_layout_uses_adaptive_markdown_flags(self) -> None:
         completed = self.run_wrapper("--layout")
-        arguments = self.log.read_text().splitlines()
+        arguments = self.log.read_text(encoding="utf-8").splitlines()
 
         self.assertEqual(completed.returncode, 0, completed.stderr)
         for expected in (
@@ -291,7 +292,7 @@ json.dump({"result": result}, sys.stdout, ensure_ascii=False)
 
         self.assertEqual(completed.returncode, 0, completed.stderr)
         self.assertNotIn("<!-- PAGE", output.read_text(encoding="utf-8"))
-        arguments = self.log.read_text().splitlines()
+        arguments = self.log.read_text(encoding="utf-8").splitlines()
         marker_index = arguments.index("--page-markers")
         self.assertEqual(arguments[marker_index + 1], "false")
 

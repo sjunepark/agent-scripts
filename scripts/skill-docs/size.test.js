@@ -67,6 +67,7 @@ test("compare a base commit with working edits, new and deleted documents", t =>
   git("-c", "user.name=Test", "-c", "user.email=test@example.org", "-c", "commit.gpgsign=false",
       "-c", "core.hooksPath=" + path.join(cwd, "no-hooks"), "commit", "-qm", "fixture");
   write("SKILL.md", header + "row\n".repeat(500));
+  write("same.md", "stable\r\n");
   write("new.md", "text\n".repeat(101));
   fs.unlinkSync(path.join(dir, "remove.md"));
   const summary = path.join(cwd, "summary");
