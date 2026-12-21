@@ -34,5 +34,5 @@ test("the catalog hook checks supporting links, direct pointers and invocation w
   assert.match(bad.stderr, /must stay inside the skill/);
   assert.match(bad.stderr, /orphan.md: .*direct inline link/);
   assert.match(bad.stderr, /align Explicit invocation only/);
-  assert.match(bad.stderr, /codex-cleanup\/agents\/openai.yaml: .*under policy/);
+  assert.match(bad.stderr.replaceAll("\\", "/"), /codex-cleanup\/agents\/openai\.yaml: .*under policy/);
 });

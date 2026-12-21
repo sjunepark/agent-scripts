@@ -489,14 +489,45 @@ For other commands the flag does not disable primary live verification. Root
 flags work before or after a named command. Help and exact version requests
 perform no status work.
 
+## Maintainer install rules
+
+- Install for ongoing use only from the remote GitHub `skills/` subpath, never
+  from `.`, `./skills`, or another working tree. Local-path installs are for
+  validation, unpublished work, or explicitly requested temporary testing.
+- Commit and push a skill change before reinstalling or reconciling from the
+  remote. Before reconciling, fetch the registry's remote ref and verify each
+  intended skill tree matches the published tree, including after squash or
+  rebase.
+- Use `bin/sjskills plan`, `apply`, and `restore <quarantine-id>` in a project
+  that commits `sjskills.toml`, and `bin/sjskills plan --global` for read-only
+  global inspection.
+- Do not run `sjskills apply --global` or global restore against a real home
+  as repository validation. A user-requested `sjskills` sync authorizes the
+  configured scopes under `skills/sjskills/SKILL.md`; the agent reviews the
+  plans and may use `--yes` without another approval turn. Global apply still
+  requires the reviewed JSON artifact through `--approved-plan` and its digest
+  through `--approved-plan-sha256`. Preserve provenance, current-tree, and
+  filesystem checks; those flags bind evidence rather than expanding scope.
+- Byte equality does not grant ownership. A first-run copy without trusted
+  reconciler provenance is not an ordinary update; resolve unmanaged desired
+  paths explicitly, because `sjskills` has no force-adopt or force-replace
+  interface.
+- Restore project or global quarantines only with the identifier `sjskills`
+  reported; restoration refuses to overwrite an active path. State and
+  quarantine locations are in `docs/skill-registry.md`.
+- Use `-g` with `bunx skills` only for a task specifically about a global
+  install. Do not use `--all` for scoped installs: it expands to both
+  `--skill '*'` and `--agent '*'`, which overrides the intended agent
+  restriction and recreates shared `~/.agents/skills` installs.
+
 ## Validation and consumers
 
-After changing the registry or published catalog, run:
+On a supported native target, after changing the registry or published
+catalog, install the
+[portable check prerequisites](../README.md#validation) and run:
 
 ```bash
-scripts/validate-skills
-node --test scripts/lib/skill-registry.test.js \
-  scripts/audit-global-skills.test.js
+python3.12 scripts/quick-check.py HEAD
 go test ./...
 ```
 

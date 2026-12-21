@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -22,10 +23,9 @@ class ConvertPdfTests(unittest.TestCase):
         self.source.write_bytes(self.source_bytes)
         fake_script = self.root / "xberg-fake.py"
         fake_script.write_text(
-            """#!/usr/bin/env python3
-import json, os, pathlib, sys
+            """import json, os, pathlib, sys
 
-pathlib.Path(os.environ["FAKE_XBERG_LOG"]).write_text("\\n".join(sys.argv[1:]))
+pathlib.Path(os.environ["FAKE_XBERG_LOG"]).write_text("\\n".join(sys.argv[1:]), encoding="utf-8")
 
 if os.environ.get("FAKE_XBERG_ORT_FAIL"):
     print(
@@ -168,7 +168,12 @@ json.dump({"result": result}, sys.stdout, ensure_ascii=False)
                 f'@echo off\n"{sys.executable}" "%~dp0xberg-fake.py" %*\n'
             )
         else:
-            self.fake_xberg = fake_script
+            self.fake_xberg = self.root / "xberg-fake.sh"
+            self.fake_xberg.write_text(
+                "#!/bin/sh\n"
+                f'exec {shlex.quote(sys.executable)} {shlex.quote(str(fake_script))} "$@"\n',
+                encoding="utf-8",
+            )
             self.fake_xberg.chmod(0o755)
         self.log = self.root / "args.log"
         self.environment = {
@@ -206,8 +211,9 @@ json.dump({"result": result}, sys.stdout, ensure_ascii=False)
         self.assertEqual(completed.returncode, 0, completed.stderr)
         self.assertIn("한국어 보고서", output.read_text(encoding="utf-8"))
         self.assertEqual(self.source.read_bytes(), self.source_bytes)
-        arguments = self.log.read_text().splitlines()
+        arguments = self.log.read_text(encoding="utf-8").splitlines()
         for expected in (
+            str(self.source.resolve()),
             "--no-config-discovery",
             "--format",
             "json",
@@ -258,7 +264,7 @@ json.dump({"result": result}, sys.stdout, ensure_ascii=False)
 
     def test_korean_ocr_uses_selective_paddle_flags(self) -> None:
         completed = self.run_wrapper("--korean-ocr")
-        arguments = self.log.read_text().splitlines()
+        arguments = self.log.read_text(encoding="utf-8").splitlines()
 
         self.assertEqual(completed.returncode, 0, completed.stderr)
         for expected in (
@@ -274,7 +280,7 @@ json.dump({"result": result}, sys.stdout, ensure_ascii=False)
 
     def test_layout_uses_adaptive_markdown_flags(self) -> None:
         completed = self.run_wrapper("--layout")
-        arguments = self.log.read_text().splitlines()
+        arguments = self.log.read_text(encoding="utf-8").splitlines()
 
         self.assertEqual(completed.returncode, 0, completed.stderr)
         for expected in (
@@ -291,7 +297,7 @@ json.dump({"result": result}, sys.stdout, ensure_ascii=False)
 
         self.assertEqual(completed.returncode, 0, completed.stderr)
         self.assertNotIn("<!-- PAGE", output.read_text(encoding="utf-8"))
-        arguments = self.log.read_text().splitlines()
+        arguments = self.log.read_text(encoding="utf-8").splitlines()
         marker_index = arguments.index("--page-markers")
         self.assertEqual(arguments[marker_index + 1], "false")
 

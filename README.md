@@ -86,26 +86,35 @@ file, and complete classification of the published catalog in
 from runtime-pointer checks. Runtime Markdown pointers use inline links; wrap
 destinations containing whitespace or parentheses in angle brackets.
 
-Run the same documentation checks as CI from the repository root.
-Use HEAD for working changes or omit it for the full inventory.
+Run the portable CI checks from the repository root with Git, Node, npm,
+Go (for hook fixtures) and Python 3.12. Install the locked tokenizer once
+and repeat the install when its lockfile changes.
 
 ```bash
 npm ci --prefix scripts/skill-docs --ignore-scripts --no-audit
-node --test scripts/skill-docs/*.test.js
-scripts/validate-skills --sizes HEAD
+python3.12 scripts/quick-check.py HEAD
 ```
 
-PRs, merge groups and main pushes check metadata, direct resource pointers
-and links in supporting Markdown. The size report compares against the
-base revision. It warns when a new or growing entry body reaches 500 lines
+On Windows use `py -3.12` in place of `python3.12`. The hook tests invoke
+Git Bash directly at `%ProgramFiles%\Git\bin\bash.exe`.
+
+Use `HEAD` for working changes, pass a base commit for a branch diff or
+omit the argument for the full inventory. The runner checks document
+structure, the registry, global instructions, audit wrapper and plugin
+hooks, then validates the catalog and runs the offline GitHub feedback
+collector and PDF conversion tests.
+Those suites use synthetic inputs and stand-ins for GitHub and the converter.
+The hook tests need local loopback access.
+
+The Checks workflow runs this command for PRs, merge groups and main pushes using the
+PR base, merge group base and previous tip respectively. Manual runs and
+all-zero bases report the full inventory. The size report warns when a new
+or growing entry body reaches 500 lines
 or any instruction document reaches 5,000 o200k_base tokens. For supporting
 files over 100 lines, check the contents list or section links. Size alone
 never blocks a change. Keep the optional pre-commit hook dependency-free.
-For routing changes, [exercise both desktops](docs/desktop-skills.md#write-and-verify-one-behavior)
+For routing changes, [exercise both desktops](docs/desktop-skills.md#cross-host-pilot)
 and compare the instructions actually read as well as the result.
-
-Run the GitHub feedback collector tests offline with
-`python3 -B -m unittest discover -s skills/github-pr/evals`.
 
 Inspect the fixed global baseline without changing managed roots:
 

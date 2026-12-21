@@ -56,7 +56,7 @@ function report(base, root = path.resolve(__dirname, "../..")) {
     const target = path.join(root, file);
     const before = previous.has(file) ? git("show", ref + ":" + file) : null;
     const after = fs.lstatSync(target, { throwIfNoEntry: false })?.isFile() ? fs.readFileSync(target, "utf8") : null;
-    if (before === after) continue;
+    if (before?.replaceAll("\r\n", "\n") === after?.replaceAll("\r\n", "\n")) continue;
     const now = after === null ? null : measure(file, after);
     const old = before === null ? null : measure(file, before);
     const { warnings, navigation } = now ? assess(now, old) : { warnings: [] };
