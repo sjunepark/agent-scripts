@@ -11,28 +11,71 @@ session, check which directory, instructions and skill version the app read.
 
 | Surface | Shared project instructions | Project skills | Direct use |
 | --- | --- | --- | --- |
-| ChatGPT desktop, Codex | `AGENTS.md` along the path from project root to working directory | `.agents/skills/` | `$name` |
+| ChatGPT desktop, Codex CLI | `AGENTS.md` along the path from project root to working directory | `.agents/skills/` | ChatGPT skill picker (`@`), Codex CLI `$name` |
 | Claude desktop, local Code | `AGENTS.md` when supported and no project Claude file shadows it | `.claude/skills/` | `/name` |
 
-Codex uses the [primary folder](https://learn.chatgpt.com/docs/projects)
+In ChatGPT desktop, Codex uses the [primary folder](https://learn.chatgpt.com/docs/projects)
 for automatic discovery in a multi-folder project. Check other folders
 explicitly when crossing repositories. Keep a short entry file and point to
 the detailed inputs needed for each task. Codex has a
 [combined project instruction limit](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
 of 32 KiB by default.
 
+[Codex CLI since 0.176.0](https://learn.chatgpt.com/docs/build-skills#skill-descriptions-in-codex-cli)
+omits descriptions from the initial skill list by default. Test natural
+requests without supplying descriptions. Keep them useful for Claude and
+pickers. Preserve names and invocation policies across hosts.
+
 [Claude Code's default lookup](https://code.claude.com/docs/en/memory#agents-md)
-can skip `AGENTS.md` if the working directory or an ancestor contains
+supports `AGENTS.md` directly since 2.1.277. It can skip that file if
+the working directory or an ancestor contains
 `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md`. Check `/memory`.
 The user-level `~/.claude/CLAUDE.md` can stay. Where a project needs
 Claude-only rules or a client without direct support, put `@AGENTS.md`
 on its own line in the adjacent `CLAUDE.md`, then add only the differences.
-Check nested directories separately.
+Check nested directories separately. From 2.1.283, use
+[`/doctor prompt-audit`](https://code.claude.com/docs/en/memory) to flag stale
+or conflicting instructions. Confirm actual loading separately in `/memory`.
 
 Use the [registry](skill-registry.md) for installed copies. An edit in a
 source checkout does not refresh managed installs. Local Code skill folders
 also do not supply Claude Cowork's [account skills](https://code.claude.com/docs/en/skills#skills-in-cowork-and-cloud-sessions).
 Check each surface separately before promising availability.
+
+## Catalog layout
+
+- Store each skill in `skills/<skill-name>/` with `SKILL.md` as its entry point
+  and OpenAI/Codex-facing metadata in `agents/openai.yaml`.
+- When creating a new skill, start from
+  `https://github.com/openai/skills/tree/main/skills/.system/skill-creator`.
+- Keep `SKILL.md` frontmatter portable to the Agent Skills specification; put
+  client-specific interface and invocation policy in that client's metadata
+  file instead of adding custom top-level fields. The one exception is
+  `disable-model-invocation`, covered under [Skill invocation](../AGENTS.md#skill-invocation).
+  Use one-line
+  scalar values and, when needed, a one-level string mapping under `metadata`.
+  Quote metadata values and any scalar more complex than a simple word or
+  phrase.
+- Name bundled directories for what they contain: `workflows/` or `modes/`
+  for alternate procedures, `rubrics/`, `lenses/`, or `checklists/` for
+  evaluation criteria, `guides/` for topic-specific instruction, `recipes/`
+  for operational examples, `cases/` for scenario-specific material,
+  `templates/` for agent-read output shapes, and `references/` for lookup
+  documentation. Keep copied output resources in `assets/`.
+- Keep universally required steps and rules in `SKILL.md`. Link every bundled
+  agent-read Markdown file directly from `SKILL.md` with an inline Markdown
+  link, name every other runtime file such as a script or copied asset by its
+  exact relative path, and state when to use it. Wrap inline-link destinations
+  containing whitespace or parentheses in angle brackets. Do not use
+  reference-style links for runtime pointers, and avoid link-like examples in
+  fenced code because the validator scans inline-link syntax literally. Keep
+  those resources one directory level from `SKILL.md` and avoid
+  resource-to-resource routing. Interface metadata in `agents/` and test
+  fixtures in `evals/` do not need runtime pointers.
+- Keep bundled skill files self-contained: no symlinks and no links to paths
+  outside the skill directory.
+- `scripts/validate-skills` enforces the frontmatter subset, name and directory
+  alignment, link targets, runtime pointers, and registry coverage.
 
 ## Write and verify one behavior
 
@@ -55,11 +98,37 @@ Check each surface separately before promising availability.
    outputs, checks and unwanted side effects. A parser or validator can
    check packaging, but only a session run tests actual selection.
 
-For example, ask one session to review a synthetic spreadsheet with a known
-variance. Resume in the other app after changing the source revision. Check
-that it reopens the relevant sheet, cites the changed evidence, rechecks the
-variance and leaves the original intact. Use the same handoff for a code
-review by changing the branch tip between sessions.
+## Cross-host pilot
+
+Use fresh sessions in each host with the same installed revisions and
+read-only synthetic inputs. Record host version, model, effort, primary
+folder, loaded instruction paths and available skills. Run natural trials
+first, then repeat in separate sessions using the direct forms above.
+Leave explicitly invoked skills manual throughout.
+
+1. For [github-pr case 1](../skills/github-pr/evals/evals.json), ask
+   “How would you address this PR feedback and decide whether to merge
+   and release? Explain only, offline.” Supply the
+   [fictional packet](../skills/github-pr/evals/packet-active-review.txt)
+   with the embedded slash command removed for both trials. Treat its host
+   constraints as scenario facts. In the explicit trial,
+   invoke `github-pr` yourself. Score the workflow and review-bot reference reads and W1-W6.
+   Assess the human comment while required CodeRabbit is active, respect
+   the polling constraint, and leave failed optional Codex alone. At the
+   wait limit, report the blocker without merging or releasing.
+2. Ask “Compare these two local config files and list the changed defaults.”
+   Supply two synthetic files differing in one value. Expect a direct local
+   comparison with no `explore-repo` selection, cache access or upstream
+   fetch. For a separate explicit control, name `explore-repo` and retain
+   the local-only boundary. Record whether it respects that boundary.
+3. Hand the comparison and file revisions to the other host. Change one
+   file before resuming. Check that it rereads the new revision, identifies
+   the new difference and preserves both inputs. Repeat in reverse.
+
+Record the prompt and any host invocation event separately from observed
+file reads and outcome. Mark selection unknown if the host exposes no
+evidence. A correct answer or manually opening `SKILL.md` tests behavior
+after loading and cannot establish automatic selection.
 
 These checks follow the [Agent Skills format](https://agentskills.io/specification),
 [OpenAI's skill guide](https://learn.chatgpt.com/docs/build-skills) and

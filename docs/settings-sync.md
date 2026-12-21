@@ -134,6 +134,28 @@ the owner of hook trust state. The repair boundaries and upstream removal tests
 are in
 [codex-lifecycle-workarounds.md](codex-lifecycle-workarounds.md).
 
+## Plugin maintenance checks
+
+- Keep one plugin directory in `plugins/<plugin-name>/` with a manifest
+  and marketplace entry for each supported host. Shared plugins use one
+  `hooks/hooks.json`. See [hook support and checks](../tasks/claude-code-plugin-evaluation.md).
+  Keep plugin skills under the plugin's own `skills/` directory and add them
+  only when the agent needs persistent instructions.
+- Validate Claude packages with `claude plugin validate plugins/<plugin-name>`
+  and `claude plugin validate .`.
+- Keep plugin lifecycle hooks read-only unless the user explicitly asks for a
+  mutating hook. The `chezmoi-sync` startup hook must only check and report.
+- Validate a Codex plugin with
+  `python3 ~/.codex/skills/.system/plugin-creator/scripts/validate_plugin.py plugins/<plugin-name>`.
+  If it reports missing `yaml`, run it from a temporary virtualenv with
+  `PyYAML` installed. If the validator is absent, use an isolated
+  `CODEX_HOME` to register a temporary local marketplace, install the
+  affected plugins and verify the installed files against the source.
+- Bump the Codex cachebuster for changes to a Codex plugin. Validate before
+  publication and follow [the per-host update procedure](#installation-and-updates)
+  after the change lands on `main`. Keep ongoing installs on the remote
+  marketplace. Update that guide when plugin behavior changes.
+
 ## Skills
 
 Keep `~/.agents/skills` as a generated user-scope skill install location, not

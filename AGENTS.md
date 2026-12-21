@@ -40,37 +40,11 @@
   `readlink ~/.claude/CLAUDE.md` before changing it.
 
 ## Skill layout
-- Store each skill in `skills/<skill-name>/` with `SKILL.md` as its entry point
-  and OpenAI/Codex-facing metadata in `agents/openai.yaml`.
-- When creating a new skill, start from
-  `https://github.com/openai/skills/tree/main/skills/.system/skill-creator`.
-- Keep `SKILL.md` frontmatter portable to the Agent Skills specification; put
-  client-specific interface and invocation policy in that client's metadata
-  file instead of adding custom top-level fields. The one exception is
-  `disable-model-invocation`, covered under Skill invocation. Use one-line
-  scalar values and, when needed, a one-level string mapping under `metadata`.
-  Quote metadata values and any scalar more complex than a simple word or
-  phrase.
-- Name bundled directories for what they contain: `workflows/` or `modes/`
-  for alternate procedures, `rubrics/`, `lenses/`, or `checklists/` for
-  evaluation criteria, `guides/` for topic-specific instruction, `recipes/`
-  for operational examples, `cases/` for scenario-specific material,
-  `templates/` for agent-read output shapes, and `references/` for lookup
-  documentation. Keep copied output resources in `assets/`.
-- Keep universally required steps and rules in `SKILL.md`. Link every bundled
-  agent-read Markdown file directly from `SKILL.md` with an inline Markdown
-  link, name every other runtime file such as a script or copied asset by its
-  exact relative path, and state when to use it. Wrap inline-link destinations
-  containing whitespace or parentheses in angle brackets. Do not use
-  reference-style links for runtime pointers, and avoid link-like examples in
-  fenced code because the validator scans inline-link syntax literally. Keep
-  those resources one directory level from `SKILL.md` and avoid
-  resource-to-resource routing. Interface metadata in `agents/` and test
-  fixtures in `evals/` do not need runtime pointers.
-- Keep bundled skill files self-contained: no symlinks and no links to paths
-  outside the skill directory.
-- `scripts/validate-skills` enforces the frontmatter subset, name and directory
-  alignment, link targets, runtime pointers, and registry coverage.
+- Follow [catalog layout](docs/desktop-skills.md#catalog-layout), including
+  the OpenAI skill-creator starting point for new skills. Keep portable
+  frontmatter in `SKILL.md`, Codex metadata in `agents/openai.yaml` and
+  self-contained runtime files one level down. Link or name each directly
+  from the entry and say when to use it. No symlinks or outside paths.
 
 ## Skill invocation
 - New skills default to explicit invocation: end the description with
@@ -102,25 +76,11 @@
   subset, not every skill under `skills/`.
 
 ## Desktop plugins
-- Keep one plugin directory in `plugins/<plugin-name>/` with a manifest
-  and marketplace entry for each supported host. Shared plugins use one
-  `hooks/hooks.json`. See [hook support and checks](tasks/claude-code-plugin-evaluation.md).
-  Keep plugin skills under the plugin's own `skills/` directory and add them
-  only when the agent needs persistent instructions.
-- Validate Claude packages with `claude plugin validate plugins/<plugin-name>`
-  and `claude plugin validate .`.
-- Keep plugin lifecycle hooks read-only unless the user explicitly asks for a
-  mutating hook. The `chezmoi-sync` startup hook must only check and report.
-- Validate a Codex plugin with
-  `python3 ~/.codex/skills/.system/plugin-creator/scripts/validate_plugin.py plugins/<plugin-name>`.
-  If it reports missing `yaml`, run it from a temporary virtualenv with
-  `PyYAML` installed. If the validator is absent, use an isolated
-  `CODEX_HOME` to register a temporary local marketplace, install the
-  affected plugins and verify the installed files against the source.
-- Bump the Codex cachebuster for changes to a Codex plugin. Validate before
-  publication and follow [the per-host update procedure](docs/settings-sync.md#installation-and-updates)
-  after the change lands on `main`. Keep ongoing installs on the remote
-  marketplace. Update that guide when plugin behavior changes.
+- Follow [plugin packaging, validation and updates](docs/settings-sync.md#plugin-maintenance-checks)
+  for both hosts. Hooks stay read-only unless explicitly asked to mutate.
+  `chezmoi-sync` always checks and reports only. Bump the Codex cachebuster
+  for Codex changes, validate before publication and follow per-host
+  updates after landing on main.
 
 ## Commands
 - `bin/` holds stable user-facing commands and is the only directory intended
@@ -136,13 +96,13 @@
 - Run `scripts/validate-skills` after changing skills, the registry, or global
   instructions. `git config core.hooksPath hooks` enables it as a pre-commit
   hook.
-- Run the Node tests with `node --test scripts/lib/skill-registry.test.js
-  scripts/lib/global-instructions.test.js scripts/audit-global-skills.test.js
-  scripts/sjskills-hook.test.js scripts/plugin-hooks.test.js`.
+- Run [portable checks](README.md#validation) with
+  `npm ci --prefix scripts/skill-docs --ignore-scripts --no-audit` then
+  `python3.12 scripts/quick-check.py HEAD` for working changes.
 - Run `go vet ./...` and `go test ./...` after changing `cmd/` or `internal/`,
   and `python3 scripts/release_test.py` after changing release tooling.
-- Pull-request checks run on Linux only; checks targeting `main` and releases
-  also build and test the native targets. See `docs/sjskills-releases.md`.
+- Development PRs run on Linux. Main PRs and merge groups, manual checks
+  and releases also exercise native targets. See `docs/sjskills-releases.md`.
 - Inspect the skills this repo exposes with `bunx skills add ./skills --list`,
   or one skill with `bunx skills add ./skills/<skill-name> --list`.
   `bunx skills add . ...` does not work for this repo; do not document it.
@@ -150,34 +110,13 @@
   `bunx skills list -g` shows user-level global installs.
 
 ## Installing and reconciling
-- Install for ongoing use only from the remote GitHub `skills/` subpath, never
-  from `.`, `./skills`, or another working tree. Local-path installs are for
-  validation, unpublished work, or explicitly requested temporary testing.
-- Commit and push a skill change before reinstalling or reconciling from the
-  remote. Before reconciling, fetch the registry's remote ref and verify each
-  intended skill tree matches the published tree, including after squash or
-  rebase.
-- Use `bin/sjskills plan`, `apply`, and `restore <quarantine-id>` in a project
-  that commits `sjskills.toml`, and `bin/sjskills plan --global` for read-only
-  global inspection.
-- Do not run `sjskills apply --global` or global restore against a real home
-  as repository validation. A user-requested `sjskills` sync authorizes the
-  configured scopes under `skills/sjskills/SKILL.md`; the agent reviews the
-  plans and may use `--yes` without another approval turn. Global apply still
-  requires the reviewed JSON artifact through `--approved-plan` and its digest
-  through `--approved-plan-sha256`. Preserve provenance, current-tree, and
-  filesystem checks; those flags bind evidence rather than expanding scope.
-- Byte equality does not grant ownership. A first-run copy without trusted
-  reconciler provenance is not an ordinary update; resolve unmanaged desired
-  paths explicitly, because `sjskills` has no force-adopt or force-replace
-  interface.
-- Restore project or global quarantines only with the identifier `sjskills`
-  reported; restoration refuses to overwrite an active path. State and
-  quarantine locations are in `docs/skill-registry.md`.
-- Use `-g` with `bunx skills` only for a task specifically about a global
-  install. Do not use `--all` for scoped installs: it expands to both
-  `--skill '*'` and `--agent '*'`, which overrides the intended agent
-  restriction and recreates shared `~/.agents/skills` installs.
+- Read [install and restore rules](docs/skill-registry.md#maintainer-install-rules)
+  first. Publish, fetch and verify skill trees before ongoing installs from
+  the remote `skills/` subpath. Never use `--all` for scoped installs.
+- No real-home global apply or restore for validation. Follow
+  `skills/sjskills/SKILL.md` for authorized sync, including reviewed global
+  plan and digest. Matching bytes never grant ownership. Never overwrite
+  unmanaged paths or restore over active paths.
 
 ## Editing expectations
 - Prefer editing an existing skill in place over adding new top-level
