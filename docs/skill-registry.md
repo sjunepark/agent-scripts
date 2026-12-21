@@ -211,6 +211,13 @@ private pipe. No credential or local staging path becomes installed source
 identity, reviewed evidence, or diagnostic output. Git/gh descendants share the
 existing process containment and cleanup boundary.
 
+Git can send several capabilities or HTTP authentication challenges in
+[one credential request](https://git-scm.com/docs/git-credential).
+sjskills 1.9.1 accepts repeated list fields and forwards only the verified
+protocol, host and repository path to gh. If an older version reports a
+fetch failure even though gh can read the repository, [update the CLI](sjskills-releases.md#install-and-update)
+before changing your login.
+
 The original gh configuration is located through `GH_CONFIG_DIR`,
 `XDG_CONFIG_HOME/gh`, Windows `APPDATA/GitHub CLI`, or `HOME/.config/gh` in that
 order. Configuration version 1 is required: gh can migrate older configuration

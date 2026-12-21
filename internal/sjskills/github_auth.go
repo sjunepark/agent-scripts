@@ -320,14 +320,21 @@ func RunGitHubCredential(ctx context.Context, args []string, input io.Reader, ou
 		return errors.New("invalid credential operation")
 	}
 	fields := map[string]string{}
-	scanner := bufio.NewScanner(io.LimitReader(input, 8193))
+	// Count raw bytes before removing line endings. A truncated list must
+	// never hide a later duplicate host, protocol or path.
+	const maxRequest = 8192
+	reader := bufio.NewReader(io.LimitReader(input, maxRequest+1))
 	total := 0
-	for scanner.Scan() {
-		line := scanner.Text()
-		total += len(line) + 1
-		if total > 8192 {
+	for {
+		line, err := reader.ReadString('\n')
+		if err != nil && err != io.EOF {
+			return errors.New("invalid credential request")
+		}
+		total += len(line)
+		if total > maxRequest {
 			return errors.New("credential request exceeds bound")
 		}
+		line = strings.TrimSuffix(strings.TrimSuffix(line, "\n"), "\r")
 		if line == "" {
 			break
 		}
@@ -335,13 +342,15 @@ func RunGitHubCredential(ctx context.Context, args []string, input io.Reader, ou
 		if !ok {
 			return errors.New("invalid credential request")
 		}
+		// Git can repeat list attributes such as capability[] and wwwauth[].
+		// Count their bytes above, but only scalar fields identify the repository.
+		if strings.HasSuffix(key, "[]") {
+			continue
+		}
 		if _, exists := fields[key]; exists {
 			return errors.New("duplicate credential field")
 		}
 		fields[key] = value
-	}
-	if scanner.Err() != nil {
-		return errors.New("invalid credential request")
 	}
 	get := func(name string) string { return environmentValue(env, name, "windows") }
 	repo := get("SJSKILLS_GH_REPOSITORY")

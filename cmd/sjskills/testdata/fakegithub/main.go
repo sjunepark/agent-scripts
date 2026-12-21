@@ -4,6 +4,7 @@ package main
 
 import (
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -51,6 +52,10 @@ func main() {
 	}
 	switch name {
 	case "gh":
+		request, err := io.ReadAll(os.Stdin)
+		if err != nil || string(request) != "protocol=https\nhost=github.com\npath=fixture/private.git\n\n" {
+			fail()
+		}
 		if strings.Join(os.Args[1:], " ") != "auth git-credential get" {
 			fail()
 		}
