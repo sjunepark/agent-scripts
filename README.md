@@ -57,9 +57,9 @@ harness. It keeps the service-account token in the host's secret store rather
 than agent configuration. See [docs/1password.md](docs/1password.md) for setup
 and migration from the former `op-codex` wrapper.
 
-Use [`$code-review`](skills/code-review/SKILL.md) for a read-only assessment.
-Ask for “review and fix” to apply and verify safe corrections. A review within
-an implementation task can also fix issues in that task’s scope.
+Use [`$harmonize-docs`](skills/harmonize-docs/SKILL.md) for a repository-wide
+documentation review or specify `changes` to reconcile docs for the current
+change set. Invoke it explicitly in the `dev` profile.
 
 Use [$cleanup-branches](skills/cleanup-branches/SKILL.md) to clean completed
 local and remote Git branches. It decides routine deletions from repository and

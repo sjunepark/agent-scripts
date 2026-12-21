@@ -82,8 +82,8 @@
 - Claude Code treats `Explicit invocation only.` as advice, not enforcement;
   only `disable-model-invocation: true` in frontmatter makes a skill
   manual-only. The field also stops Claude from loading the skill when an
-  instruction names it, such as the global `/code-review` follow-up, so never
-  set it on a skill another instruction routes to. Set it only when
+  instruction names it. Never set it on a skill another instruction routes
+  to. Set it only when
   `agents/openai.yaml` also disables implicit invocation.
 - Reserve that field for user-invoked, standalone workflows. When changing
   how a skill starts, test both a direct invocation and a request that should

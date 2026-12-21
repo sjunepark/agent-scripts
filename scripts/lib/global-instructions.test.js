@@ -30,12 +30,9 @@ test("every harness renders without errors", () => {
   }
 });
 
-test("both desktops can reach the same follow-up skills and file locations", () => {
+test("both desktops share review and documentation rules without requiring skills", () => {
   const outputs = Object.fromEntries(buildAll().map(({ harness, output }) => [harness, output]));
-  const registry = require("../../skill-registry.json");
   const { claude, codex } = outputs;
-  assert.match(claude, /`\.claude\/skills\/`/);
-  assert.match(codex, /`\.agents\/skills\/`/);
   assert.match(claude, /`CLAUDE\.md`/);
   assert.match(claude, /`CLAUDE\.local\.md`/);
   assert.match(codex, /`AGENTS\.override\.md`/);
@@ -43,14 +40,21 @@ test("both desktops can reach the same follow-up skills and file locations", () 
   assert.ok(codex.includes("## KICPA files"));
   assert.equal(claude.split("## KICPA files")[1], codex.split("## KICPA files")[1]);
 
-  for (const name of ["code-review", "harmonize-docs"]) {
-    assert.ok(codex.includes("`$" + name));
-    assert.ok(claude.includes("`/" + name));
-    assert.ok(registry.profiles.dev.skills.includes(name), name);
-    const skill = path.resolve(__dirname, "../../skills", name, "SKILL.md");
-    const header = fs.readFileSync(skill, "utf8").split(/^---\r?$/m)[1];
-    assert.doesNotMatch(header, /^disable-model-invocation: +true/m, name);
+  for (const output of [claude, codex]) {
+    assert.match(output, /Standalone reviews are read-only unless fixes are requested/);
+    assert.match(output, /Update affected documentation and plans/);
+    assert.doesNotMatch(output, /code-review|harmonize-docs/);
   }
+});
+
+test("documentation reconciliation is available by explicit request on both desktops", () => {
+  const registry = require("../../skill-registry.json");
+  assert.ok(registry.profiles.dev.skills.includes("harmonize-docs"));
+  const dir = path.resolve(__dirname, "../../skills/harmonize-docs");
+  const header = fs.readFileSync(path.join(dir, "SKILL.md"), "utf8").split(/^---\r?$/m)[1];
+  assert.match(header, /^disable-model-invocation: true$/m);
+  assert.match(fs.readFileSync(path.join(dir, "agents/openai.yaml"), "utf8"),
+    /^  allow_implicit_invocation: false$/m);
 });
 
 test("inline and block slots render, and empty block slots vanish", () => {

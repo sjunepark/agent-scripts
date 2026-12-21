@@ -21,7 +21,6 @@
       "skills": [
         "cleanup-branches",
         "cleanup-projects",
-        "code-review",
         "consult-mytech",
         "context7-cli",
         "explore-repo",
@@ -215,12 +214,6 @@
     },
     {
       "name": "cleanup-projects",
-      "source": "agent-scripts",
-      "manager": "skills-cli",
-      "mode": "copy"
-    },
-    {
-      "name": "code-review",
       "source": "agent-scripts",
       "manager": "skills-cli",
       "mode": "copy"

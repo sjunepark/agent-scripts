@@ -1,6 +1,7 @@
 ---
 name: harmonize-docs
 description: "Reconcile repository documentation and plans, either repository-wide or within a requested change or topic. Explicit invocation only."
+disable-model-invocation: true
 ---
 
 # Harmonize Docs

@@ -1,4 +1,0 @@
-interface:
-  display_name: "Code Review"
-  short_description: "Review implementation, system choices, design, and complexity"
-  default_prompt: "Use $code-review to review the current implementation and report evidenced findings. Leave files unchanged unless I request fixes."

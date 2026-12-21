@@ -2,8 +2,6 @@
 CLAUDE.md
 <!-- slot: harness -->
 Claude Code
-<!-- slot: invoke -->
-/
 <!-- slot: project_guidance -->
   Check shared `AGENTS.md` and applicable Claude instructions along the path,
   including `CLAUDE.md`, `.claude/CLAUDE.md` and `CLAUDE.local.md`. Follow
@@ -25,5 +23,3 @@ existing authenticated session, prefer Claude in Chrome (`claude --chrome`
 at startup or `/chrome` in a session). Use generic computer control for native
 apps or surfaces that integration cannot reach. Keep site permissions scoped
 and leave logins, CAPTCHAs, and authentication challenges to the user.
-<!-- slot: skills_dir -->
-`.claude/skills/`
