@@ -51,6 +51,7 @@ test("version 5 resolves one fixed global baseline with target exceptions", () =
     [
       "codex-cleanup",
       "pdf-to-markdown",
+      "pushover",
       "sjskills"
     ]
   );

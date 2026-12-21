@@ -11,6 +11,7 @@
     "baseline": [
       "codex-cleanup",
       "pdf-to-markdown",
+      "pushover",
       "sjskills"
     ]
   },
@@ -383,6 +384,12 @@
     {
       "name": "pptdif",
       "source": "pptdif",
+      "manager": "skills-cli",
+      "mode": "copy"
+    },
+    {
+      "name": "pushover",
+      "source": "agent-scripts",
       "manager": "skills-cli",
       "mode": "copy"
     },

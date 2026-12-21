@@ -1,0 +1,6 @@
+interface:
+  display_name: "Pushover"
+  short_description: "Notify the user's phone through Pushover when the task ends"
+  default_prompt: "Use $pushover to send me a Pushover notification when this task is finished or needs my input."
+policy:
+  allow_implicit_invocation: true

@@ -27,9 +27,11 @@ the event, process and output contracts.
 
 ## Host-specific behavior
 
-Keep phone notifications with the Codex integration. Its configured Pushover
-destination receives a reply preview and can receive the folder name.
-Adding Claude would expand what leaves the machine. The Claude taskbar
+Keep automatic phone notifications with the Codex integration. Its configured
+Pushover destination receives a reply preview and can receive the folder name.
+Adding a Claude hook would expand what leaves the machine. In either app, the
+[pushover skill](../skills/pushover/SKILL.md) sends one agent-written summary
+only when a request asks for it. The Claude taskbar
 plugin targets a specific Windows process. The standalone Codex repairs touch
 Codex-owned state. Git runs the pre-commit validator independently of the app.
 
