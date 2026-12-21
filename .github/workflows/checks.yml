@@ -18,24 +18,22 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Skill documentation
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
-        run: |
-          npm ci --prefix scripts/skill-docs --ignore-scripts --no-audit
-          node --test scripts/skill-docs/*.test.js
-          scripts/validate-skills --sizes "$BASE"
-      - if: github.event_name != 'push'
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version: '1.26.5'
-      - name: Source checks
+      - run: npm ci --prefix scripts/skill-docs --ignore-scripts --no-audit
+      - name: Portable checks
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+        run: python scripts/quick-check.py "$BASE"
+      - name: Go and release checks
         if: github.event_name != 'push'
         run: |
           go vet ./...
           python3 scripts/release_test.py
-          node --test scripts/lib/skill-registry.test.js scripts/lib/global-instructions.test.js scripts/audit-global-skills.test.js
-          node --test scripts/sjskills-hook.test.js scripts/plugin-hooks.test.js
   artifacts:
     needs: source
     if: needs.source.outputs.native == 'true'

@@ -91,14 +91,12 @@ The installer does not modify PATH or install Bun.
 
 ## Verification and publication
 
-Run the same repository-owned checks locally and in CI:
+Install the [portable check prerequisites](../README.md#validation), then run:
 
 ```sh
+python3.12 scripts/quick-check.py HEAD
 go vet ./...
-python3 scripts/release_test.py
-node --test scripts/lib/skill-registry.test.js scripts/lib/global-instructions.test.js scripts/audit-global-skills.test.js
-node --test scripts/sjskills-hook.test.js
-scripts/validate-skills
+python3.12 scripts/release_test.py
 python3 scripts/release.py build --output .tmp/release-check
 python3 scripts/release.py verify --output .tmp/release-check
 ```
@@ -119,11 +117,11 @@ from seeded release metadata with network access blocked. A seeded registry
 cache stands in for the published registry: status uses it, `profiles` and
 `init` fall back to it with a stale warning, and `plan` fails because it never
 uses a cached registry. Linux runs source checks and
-cross-builds, not reconciliation tests. Development PRs targeting `dev` and
-manual source checks run on Linux only.
-Integration PRs to `main`, merge-queue runs targeting `main`, and releases
-exercise every release target. Release support does not enable macOS or Windows
-jobs on development PRs. Set the `required` job
+cross-builds, not reconciliation tests. Main pushes run only the portable checks.
+Other Checks events also run Go vet and release unit tests on Linux.
+PRs and merge groups targeting `dev` stay on Linux.
+Integration PRs to `main`, merge-queue runs targeting `main`, manual Checks
+runs and releases exercise every release target. Set the `required` job
 from `Checks` as the required branch check; there is no duplicate post-merge
 full matrix.
 
