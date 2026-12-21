@@ -1,10 +1,22 @@
 # sjskills standalone release delivery
 
-`sjskills-v1.9.0` was published as an immutable release on 2026-12-16 (KST).
-Hosted verification is working; unattended hosted publication still needs a
-suitable GitHub identity.
+`sjskills-v1.9.1` was published as an immutable release on 2026-12-21 (KST).
+Hosted verification works. Unattended publication still needs a suitable
+GitHub identity.
 
 ## Published releases
+
+- [sjskills-v1.9.1](https://github.com/sjunepark/agent-scripts/releases/tag/sjskills-v1.9.1)
+  points to `c80b13daf9ef9ae2f938aacc674c037bb603afd9`.
+  [PR #82](https://github.com/sjunepark/agent-scripts/pull/82) fixed Git
+  credential list handling and the request byte count for CRLF input.
+- The [v1.9.1 verification run](https://github.com/sjunepark/agent-scripts/actions/runs/50811434354)
+  passed native tests and installer checks for all three targets. The
+  administrator session verified the tag and archives, retained release ID
+  `491264236` and matched all six asset digests before and after publication.
+- The release installer updated the Apple silicon CLI. Its SHA-256 matched
+  the verified archive (`787b6d3b09ce0e92d93edafc662e388353b5c712c288f032bb85286ada5f8d4c`).
+  A read-only plan confirmed authenticated fetching with Git 2.50.1.
 
 - [sjskills-v1.9.0](https://github.com/sjunepark/agent-scripts/releases/tag/sjskills-v1.9.0)
   points to `2eca2c4f01cad072477200c839df405bbb58da24` and is immutable.
