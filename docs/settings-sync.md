@@ -151,6 +151,12 @@ are in
   `PyYAML` installed. If the validator is absent, use an isolated
   `CODEX_HOME` to register a temporary local marketplace, install the
   affected plugins and verify the installed files against the source.
+  In that fallback, also parse the leading `---`-delimited YAML block of
+  every bundled `SKILL.md` with a safe parser such as `yaml.safe_load`.
+  Block publication if the block is missing, fails to parse or lacks a
+  mapping with nonblank strings for both
+  [required fields](https://learn.chatgpt.com/docs/build-skills), `name`
+  and `description`.
 - Bump the Codex cachebuster for changes to a Codex plugin. Validate before
   publication and follow [the per-host update procedure](#installation-and-updates)
   after the change lands on `main`. Keep ongoing installs on the remote

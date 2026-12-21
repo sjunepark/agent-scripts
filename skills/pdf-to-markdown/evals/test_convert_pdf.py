@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -22,8 +23,7 @@ class ConvertPdfTests(unittest.TestCase):
         self.source.write_bytes(self.source_bytes)
         fake_script = self.root / "xberg-fake.py"
         fake_script.write_text(
-            """#!/usr/bin/env python3
-import json, os, pathlib, sys
+            """import json, os, pathlib, sys
 
 pathlib.Path(os.environ["FAKE_XBERG_LOG"]).write_text("\\n".join(sys.argv[1:]), encoding="utf-8")
 
@@ -168,7 +168,12 @@ json.dump({"result": result}, sys.stdout, ensure_ascii=False)
                 f'@echo off\n"{sys.executable}" "%~dp0xberg-fake.py" %*\n'
             )
         else:
-            self.fake_xberg = fake_script
+            self.fake_xberg = self.root / "xberg-fake.sh"
+            self.fake_xberg.write_text(
+                "#!/bin/sh\n"
+                f'exec {shlex.quote(sys.executable)} {shlex.quote(str(fake_script))} "$@"\n',
+                encoding="utf-8",
+            )
             self.fake_xberg.chmod(0o755)
         self.log = self.root / "args.log"
         self.environment = {

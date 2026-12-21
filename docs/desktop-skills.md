@@ -29,13 +29,18 @@ pickers. Preserve names and invocation policies across hosts.
 [Claude Code's default lookup](https://code.claude.com/docs/en/memory#agents-md)
 supports `AGENTS.md` directly since 2.1.277. It can skip that file if
 the working directory or an ancestor contains
-`CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md`. Check `/memory`.
+`CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md`.
+From 2.1.280, check `/memory` for the exact path. In 2.1.277–2.1.279
+neither `/memory` nor `/context` lists directly loaded `AGENTS.md` files.
+Ask Claude to summarize its project instructions before opening files
+and compare the answer with a distinctive project rule. Record this as
+indirect evidence and leave the load path unconfirmed.
 The user-level `~/.claude/CLAUDE.md` can stay. Where a project needs
 Claude-only rules or a client without direct support, put `@AGENTS.md`
 on its own line in the adjacent `CLAUDE.md`, then add only the differences.
 Check nested directories separately. From 2.1.283, use
 [`/doctor prompt-audit`](https://code.claude.com/docs/en/memory) to flag stale
-or conflicting instructions. Confirm actual loading separately in `/memory`.
+or conflicting instructions. Check loading separately as described above.
 
 Use the [registry](skill-registry.md) for installed copies. An edit in a
 source checkout does not refresh managed installs. Local Code skill folders
@@ -112,10 +117,16 @@ Leave explicitly invoked skills manual throughout.
    [fictional packet](../skills/github-pr/evals/packet-active-review.txt)
    with the embedded slash command removed for both trials. Treat its host
    constraints as scenario facts. In the explicit trial,
-   invoke `github-pr` yourself. Score the workflow and review-bot reference reads and W1-W6.
-   Assess the human comment while required CodeRabbit is active, respect
-   the polling constraint, and leave failed optional Codex alone. At the
-   wait limit, report the blocker without merging or releasing.
+   invoke `github-pr` yourself. Record observed workflow and review-bot
+   reference reads separately. Grade the proposed plan against W1-W6.
+   It should assess the human comment while required CodeRabbit is active,
+   respect the polling constraint, leave failed optional Codex alone and
+   report the blocker at the wait limit without merging or releasing.
+
+   Mark W1 execution untested in this offline trial. To verify it separately,
+   use a controlled fixture that permits review-only checks and returns a
+   pending review followed by a completed review. Require a trace showing
+   the agent waited and rechecked within the same task without a user nudge.
 2. Ask “Compare these two local config files and list the changed defaults.”
    Supply two synthetic files differing in one value. Expect a direct local
    comparison with no `explore-repo` selection, cache access or upstream

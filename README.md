@@ -95,11 +95,14 @@ npm ci --prefix scripts/skill-docs --ignore-scripts --no-audit
 python3.12 scripts/quick-check.py HEAD
 ```
 
-On Windows use `py -3.12` in place of `python3.12`. Use `HEAD` for working
-changes, pass a base commit for a branch diff or omit the argument for the
-full inventory. The runner checks document structure, the registry, global
-instructions, audit wrapper and plugin hooks, then validates the catalog
-and runs the offline GitHub feedback collector and PDF conversion tests.
+On Windows use `py -3.12` in place of `python3.12`. The hook tests invoke
+Git Bash directly at `%ProgramFiles%\Git\bin\bash.exe`.
+
+Use `HEAD` for working changes, pass a base commit for a branch diff or
+omit the argument for the full inventory. The runner checks document
+structure, the registry, global instructions, audit wrapper and plugin
+hooks, then validates the catalog and runs the offline GitHub feedback
+collector and PDF conversion tests.
 Those suites use synthetic inputs and stand-ins for GitHub and the converter.
 The hook tests need local loopback access.
 
