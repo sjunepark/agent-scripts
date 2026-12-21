@@ -105,6 +105,48 @@ func writeAuthenticatedManifest(t *testing.T, project string, private bool) {
 	}
 }
 
+func TestGitHubCredentialListAttributes(t *testing.T) {
+	_, env := githubFixture(t)
+	gh := "gh"
+	if runtime.GOOS == "windows" {
+		gh += ".exe"
+	}
+	// Invoke the helper directly so even older Git versions exercise the
+	// request sent by Git 2.50.1 when it receives an HTTP challenge.
+	helperEnv := []string{
+		"HOME=" + t.TempDir(),
+		"SJSKILLS_GH_REPOSITORY=fixture/private",
+		"SJSKILLS_GH_EXECUTABLE=" + filepath.Join(filepath.SplitList(env["PATH"])[0], gh),
+		"SJSKILLS_GH_CONFIG_DIR=" + env["GH_CONFIG_DIR"],
+		"SJSKILLS_EXPECT_GH_CONFIG=" + env["GH_CONFIG_DIR"],
+		"SJSKILLS_FAKE_GITHUB_LOG=" + env["SJSKILLS_FAKE_GITHUB_LOG"],
+	}
+	const request = "capability[]=authtype\ncapability[]=state\n" +
+		"protocol=https\nhost=github.com\npath=fixture/private.git\n" +
+		"wwwauth[]=Basic\nwwwauth[]=Bearer\n"
+	var out strings.Builder
+	err := sjskills.RunGitHubCredential(context.Background(), []string{"get"}, strings.NewReader(request+"\n"), &out, helperEnv)
+	if err != nil || !strings.Contains(out.String(), "password=sjskills-sentinel-credential") {
+		t.Fatalf("expected a credential from the fixture: %v", err)
+	}
+	for _, extra := range []string{
+		"host=github.com", "protocol=https", "path=fixture/private.git",
+		"host=other.invalid", "path=fixture/other.git",
+		strings.Repeat("capability[]=state\n", 500),
+		strings.Repeat("capability[]=authtype\r\n", 500),
+	} {
+		out.Reset()
+		err := sjskills.RunGitHubCredential(context.Background(), []string{"get"}, strings.NewReader(request+extra+"\n\n"), &out, helperEnv)
+		if err == nil || out.Len() != 0 {
+			t.Fatal("accepted a duplicate scalar or oversized request")
+		}
+	}
+	log, err := os.ReadFile(env["SJSKILLS_FAKE_GITHUB_LOG"])
+	if err != nil || string(log) != "gh\n" {
+		t.Fatalf("expected exactly one gh lookup, got %q: %v", log, err)
+	}
+}
+
 func TestExternalAuthenticatedLifecycleAndCredentialBoundary(t *testing.T) {
 	project, env := githubFixture(t)
 	writeAuthenticatedManifest(t, project, true)
