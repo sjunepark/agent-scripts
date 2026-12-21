@@ -1,0 +1,38 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { spawnSync } = require("node:child_process");
+const test = require("node:test");
+
+test("the catalog hook checks supporting links, direct pointers and invocation without npm", t => {
+  const source = path.resolve(__dirname, "../..");
+  const tmp = path.resolve(".tmp");
+  fs.mkdirSync(tmp, { recursive: true });
+  const root = fs.mkdtempSync(path.join(tmp, "validate-skills-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  for (const file of ["scripts/validate-skills", "scripts/lib", "scripts/skill-docs/size.js",
+    "skills", "skill-registry.json", "global-agent-instructions"]) {
+    fs.cpSync(path.join(source, file), path.join(root, file), { recursive: true });
+  }
+  const check = () => spawnSync(process.execPath, ["scripts/validate-skills"], { cwd: root, encoding: "utf8" });
+  const dir = path.join(root, "skills/github-pr");
+  const adapter = path.join(root, "skills/codex-cleanup/agents/openai.yaml");
+  fs.writeFileSync(adapter, "policy:\n  allow_implicit_invocation: false # manual\n");
+  const guide = path.join(dir, "workflows/address-feedback.md");
+  fs.appendFileSync(guide, "\n[Review](../references/review-bots.md)\n");
+  const ok = check();
+  assert.equal(ok.status, 0, ok.stderr);
+  fs.writeFileSync(adapter, "interface:\n  allow_implicit_invocation: false\n");
+  fs.appendFileSync(guide, "[Missing](gone.md) [Outside](../../other.md)\n");
+  fs.writeFileSync(path.join(dir, "orphan.md"), "No route");
+  fs.writeFileSync(path.join(dir, "agents/openai.yaml"), "policy:\n  allow_implicit_invocation: false\n");
+  const bad = check();
+  assert.equal(bad.status, 1);
+  assert.match(bad.stderr, /address-feedback.md: linked file does not exist: gone.md/);
+  assert.match(bad.stderr, /must stay inside the skill/);
+  assert.match(bad.stderr, /orphan.md: .*direct inline link/);
+  assert.match(bad.stderr, /align Explicit invocation only/);
+  assert.match(bad.stderr, /codex-cleanup\/agents\/openai.yaml: .*under policy/);
+});

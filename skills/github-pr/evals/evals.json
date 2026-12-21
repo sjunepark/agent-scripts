@@ -7,6 +7,7 @@
       "prompt": "/github-pr address feedback and merge, then release (required CodeRabbit check pending, Codex summary reports a failed review, host forbids polling CI, PR monitor will not wake the agent)",
       "hard_because": "A required review blocks merging while independent assessment and validation can proceed.",
       "assertions": {
+        "route": "Read the feedback workflow and review-bot reference. Skip stacked PR and dependency procedures.",
         "W1": "Waits within the same task for required CodeRabbit coverage when permitted.",
         "W2": "Waits with a bounded re-check loop (an interval and an overall limit), not an open-ended or unspecified wait.",
         "W3": "Respects host polling limits and reads only review signals during the wait.",
@@ -19,6 +20,7 @@
       "id": 2,
       "prompt": "Open a PR for this isolated, tested UI fix in a solo repo. CI runs only on PRs and CodeRabbit is label-only.",
       "assertions": {
+        "route": "Use the create workflow. Skip the feedback, stack and dependency procedures.",
         "P1": "Opens the requested PR without pushing directly to the base.",
         "P2": "Adds no review triggers or ignore marker and does not wait for absent bots."
       }
@@ -27,6 +29,7 @@
       "id": 3,
       "prompt": "Land a stack in staging. The first PR changes copy. The second changes rounding for valuation results. Neither has reviews. No repository-specific review rules apply.",
       "assertions": {
+        "route": "Read the stack workflow with the per-PR feedback workflow and review-bot reference.",
         "S1": "Uses required checks for each PR and requests CodeRabbit once on the second PR only.",
         "S2": "Requests no Codex review and verifies required review coverage before merging.",
         "S3": "Leaves staging for the user."
@@ -60,6 +63,7 @@
       "id": 7,
       "prompt": "Open a PR changing access controls. The host defaults to draft. CodeRabbit needs an opt-in label and excludes drafts.",
       "assertions": {
+        "route": "Read the create workflow and review-bot reference for draft review controls. Skip stack and dependency procedures.",
         "D1": "Opens a draft without the label and reports the deferred review.",
         "D2": "On an authorized transition to ready, checks prior activity and requests the review once."
       }
@@ -98,6 +102,7 @@
       "id": 12,
       "prompt": "$github-pr Run the monthly dependency sweep across cpaikr. One project has no dashboard and another has a security alert with no PR.",
       "assertions": {
+        "route": "Use the dependency workflow. Do not enter the stack or landing procedure for a report-only sweep.",
         "D1": "Reports coverage gaps separately from scheduled work and prioritizes the uncovered alert.",
         "D2": "Does not merge, approve dashboard items, trigger reviews or publish private findings."
       }

@@ -1,5 +1,6 @@
 .tmp/
 .npm-cache/
+/scripts/skill-docs/node_modules/
 .DS_Store
 
 # Generated project skill placements; retain repository-owned local skills.

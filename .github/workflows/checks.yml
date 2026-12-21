@@ -2,6 +2,8 @@ name: Checks
 on:
   pull_request:
     branches: [dev, main]
+  push:
+    branches: [main]
   merge_group:
   workflow_dispatch:
 permissions:
@@ -16,16 +18,24 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - name: Skill documentation
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+        run: |
+          npm ci --prefix scripts/skill-docs --ignore-scripts --no-audit
+          node --test scripts/skill-docs/*.test.js
+          scripts/validate-skills --sizes "$BASE"
+      - if: github.event_name != 'push'
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version: '1.26.5'
       - name: Source checks
+        if: github.event_name != 'push'
         run: |
           go vet ./...
           python3 scripts/release_test.py
           node --test scripts/lib/skill-registry.test.js scripts/lib/global-instructions.test.js scripts/audit-global-skills.test.js
           node --test scripts/sjskills-hook.test.js scripts/plugin-hooks.test.js
-          scripts/validate-skills
   artifacts:
     needs: source
     if: needs.source.outputs.native == 'true'

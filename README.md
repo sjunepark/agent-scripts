@@ -86,6 +86,24 @@ file, and complete classification of the published catalog in
 from runtime-pointer checks. Runtime Markdown pointers use inline links; wrap
 destinations containing whitespace or parentheses in angle brackets.
 
+Run the same documentation checks as CI from the repository root.
+Use HEAD for working changes or omit it for the full inventory.
+
+```bash
+npm ci --prefix scripts/skill-docs --ignore-scripts --no-audit
+node --test scripts/skill-docs/*.test.js
+scripts/validate-skills --sizes HEAD
+```
+
+PRs, merge groups and main pushes check metadata, direct resource pointers
+and links in supporting Markdown. The size report compares against the
+base revision. It warns when a new or growing entry body reaches 500 lines
+or any instruction document reaches 5,000 o200k_base tokens. For supporting
+files over 100 lines, check the contents list or section links. Size alone
+never blocks a change. Keep the optional pre-commit hook dependency-free.
+For routing changes, [exercise both desktops](docs/desktop-skills.md#write-and-verify-one-behavior)
+and compare the instructions actually read as well as the result.
+
 Run the GitHub feedback collector tests offline with
 `python3 -B -m unittest discover -s skills/github-pr/evals`.
 
