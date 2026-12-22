@@ -22,6 +22,9 @@ them.
    official installation method for the host platform and use applicable user
    approval, requesting it only when absent. Do not run an install script,
    package manager, or model download prewarming beyond that approval.
+   On Windows the wrapper runs the native `xberg.exe` behind npm's `xberg.cmd`.
+   A direct fallback must do the same: `cmd.exe` misreads `<`, `&` and `%`
+   in options and file names.
 4. Resolve `scripts/convert_pdf.py` relative to this `SKILL.md` and run:
 
    ```bash
@@ -42,7 +45,8 @@ them.
    The wrapper validates that Xberg's page records form a contiguous 1-based
    sequence and agree with its declared page count. If Xberg omits markers for
    pages it classifies as blank, the wrapper restores those markers from page
-   metadata while preserving Xberg's Markdown body unchanged.
+   metadata. Each page comment stands on its own line, separated by blank
+   lines. The rest of Xberg's Markdown body is unchanged.
    It refuses publication when marker and page metadata cannot be reconciled.
    Do not rebuild the document by concatenating per-page Markdown because that
    can reset lists and damage structures spanning page boundaries. Do not

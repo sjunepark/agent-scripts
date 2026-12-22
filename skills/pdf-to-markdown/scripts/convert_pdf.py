@@ -26,6 +26,8 @@ ORT_VERSION_RE = re.compile(
     r"\[([^\]]+)\] are supported in this build\. Current ORT Version is: "
     r"([^\r\n]+)"
 )
+# Relative to the directory holding npm's xberg.cmd.
+NPM_NATIVE_XBERG = Path("node_modules/@xberg-io/xberg-cli/bin/xberg.exe")
 MAX_DIAGNOSTIC_LINES = 5
 MAX_DIAGNOSTIC_CHARS = 1_000
 MAX_DIAGNOSTIC_FRAGMENT_BYTES = 64 * 1024
@@ -87,14 +89,27 @@ def resolve_xberg(explicit: str | None) -> str:
     if explicit:
         candidate = Path(explicit).expanduser()
         if candidate.is_file() and os.access(candidate, os.X_OK):
-            return str(candidate.resolve())
+            return native_executable(candidate.resolve())
         raise SystemExit(f"Xberg executable is not runnable: {candidate}")
 
     executable = shutil.which("xberg")
     if executable:
-        return executable
+        return native_executable(Path(executable))
     raise SystemExit(
         "Xberg is not installed or not on PATH. Obtain approval before installing it."
+    )
+
+
+def native_executable(candidate: Path) -> str:
+    """Bypass npm's batch shim: cmd.exe reinterprets <, & and % in arguments."""
+    if candidate.suffix.lower() not in {".cmd", ".bat"}:
+        return str(candidate)
+    native = candidate.parent / NPM_NATIVE_XBERG
+    if native.is_file():
+        return str(native)
+    raise SystemExit(
+        f"{candidate} is a batch shim, which can misread PDF names and options. "
+        "Pass the native executable with --xberg."
     )
 
 
@@ -403,6 +418,10 @@ def validate_pages(result: dict[str, Any]) -> tuple[list[dict[str, Any]], int]:
     return pages, blank_count
 
 
+def page_comment(page_number: int) -> str:
+    return f"<!-- PAGE {page_number} -->\n\n"
+
+
 def normalize_page_markers(
     content: str,
     pages: list[dict[str, Any]],
@@ -413,7 +432,7 @@ def normalize_page_markers(
     expected_numbers = list(range(1, len(pages) + 1))
     if marker_numbers == expected_numbers:
         normalized = private_marker_re.sub(
-            lambda match: f"<!-- PAGE {match.group(1)} -->", content
+            lambda match: page_comment(int(match.group(1))), content
         )
         return normalized, 0
 
@@ -437,14 +456,16 @@ def normalize_page_markers(
         pieces.append(body_piece)
         page_numbers = list(range(previous_page + 1, target_page + 1))
         generated_numbers.extend(page_numbers)
-        pieces.extend(f"<!-- PAGE {page_number} -->" for page_number in page_numbers)
+        pieces.extend(page_comment(page_number) for page_number in page_numbers)
         cursor = match.end()
         previous_page = target_page
     final_body_piece = content[cursor:]
-    pieces.append(final_body_piece)
     trailing_numbers = list(range(previous_page + 1, len(pages) + 1))
+    if trailing_numbers:
+        final_body_piece = final_body_piece.rstrip("\n") + "\n\n"
+    pieces.append(final_body_piece)
     generated_numbers.extend(trailing_numbers)
-    pieces.extend(f"<!-- PAGE {page_number} -->" for page_number in trailing_numbers)
+    pieces.extend(page_comment(page_number) for page_number in trailing_numbers)
     normalized = "".join(pieces)
 
     if generated_numbers != expected_numbers:
@@ -486,7 +507,9 @@ def make_private_marker_format() -> tuple[str, re.Pattern[str]]:
     marker_text = re.escape(marker_format.strip()).replace(
         re.escape("{page_num}"), r"(\d+)"
     )
-    return marker_format, re.compile(rf"(?m)^{marker_text}$")
+    # Xberg's Markdown can continue on the marker's line, so match any line breaks
+    # that follow and let page_comment supply consistent spacing.
+    return marker_format, re.compile(rf"(?m)^{marker_text}(?:[ \t]*\n)*")
 
 
 def main() -> int:
