@@ -52,16 +52,20 @@ within their scope.
   behavior, intended design, and remaining work distinct.
 - Implementation alone does not authorize publishing. When authorized to land
   work in a solo-maintained repo, prefer a normal fast-forward push to the
-  intended branch for isolated, tested, easily reversible changes, including
-  small features and fixes. Fetch first, verify the outgoing commits and run
-  relevant checks. Never bypass branch protections or required CI.
+  intended branch for tested, easily reversible changes, including substantial
+  features and refactors in reviewable commits. Fetch first, verify the
+  outgoing commits and run relevant checks. Where project policy exempts the
+  solo maintainer from a PR-only branch rule and GitHub permits the push, use
+  that exemption and report it. Never bypass required checks or any other
+  branch protection.
 - For `cpaikr` projects, follow the [organization development policy](https://github.com/cpaikr/.github/blob/main/docs/development-policy.md)
   and project-specific requirements. For dependency automation, check the
   [dependency policy](https://github.com/cpaikr/.github/blob/main/docs/dependency-policy.md)
   for participating projects and review rules. Use the project's PR template first,
   falling back to `cpaikr/.github/PULL_REQUEST_TEMPLATE.md` when absent.
-- Honor explicit PR requests and repository rules. Use a PR for substantial
-  or cross-cutting changes, collaboration, necessary pre-merge CI or high risk.
+- Honor explicit PR requests and repository rules. Use a PR for high risk,
+  difficult recovery, collaboration or checks that must pass before landing.
+  Size alone does not require one.
   Judge risk from the consequences of failure and difficulty of verification
   or recovery. A small diff can still corrupt data or misstate a calculation.
 - Request one CodeRabbit review for high-risk PRs, including changes that put
