@@ -1,10 +1,20 @@
 # sjskills standalone release delivery
 
-`sjskills-v1.9.2` was published as an immutable release on 2026-12-22 (KST).
+`sjskills-v1.9.3` was published as an immutable release on 2026-12-22 (KST).
 Hosted verification works. Unattended publication still needs a suitable
 GitHub identity.
 
 ## Published releases
+
+- [sjskills-v1.9.3](https://github.com/sjunepark/agent-scripts/releases/tag/sjskills-v1.9.3)
+  points to `26195078fef4810be5cb2b66c4039ebc12161746`, which adds the
+  `manifest-outside-repository` warning to `status`, `plan`, and `apply`.
+- The [v1.9.3 verification run](https://github.com/sjunepark/agent-scripts/actions/runs/51046046370)
+  passed native tests and installer checks for all three targets with
+  `publish=false`. The administrator session verified the tag and archives,
+  published release ID `492733419` and matched all six asset digests before
+  and after publication. The release installer updated the Windows CLI. No
+  managed skills were reconciled.
 
 - [sjskills-v1.9.2](https://github.com/sjunepark/agent-scripts/releases/tag/sjskills-v1.9.2)
   points to `4ad33a0ff609892a734206002725add9c04a473c`, which excludes
