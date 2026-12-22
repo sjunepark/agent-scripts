@@ -67,6 +67,7 @@
         "excel",
         "mus-sampling",
         "pbc",
+        "ppa",
         "ppt-hanul",
         "render-markdown-pdf",
         "report-prose-review",
@@ -366,6 +367,12 @@
     {
       "name": "pdf-to-markdown",
       "source": "agent-scripts",
+      "manager": "skills-cli",
+      "mode": "copy"
+    },
+    {
+      "name": "ppa",
+      "source": "kicpa",
       "manager": "skills-cli",
       "mode": "copy"
     },
