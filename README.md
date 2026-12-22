@@ -71,6 +71,11 @@ in a folder of local projects. It deletes verified build and dependency output,
 retires projects recoverable from their remotes, and asks item by item before
 removing work that exists only locally. It is included in the `dev` profile.
 
+Use [`$which-model`](skills/which-model/SKILL.md) in Codex or
+`/which-model` in Claude Code with a prompt or job description. It compares
+Claude Opus 5.6 and GPT-6.3 Astra by default and leaves the job untouched.
+The fixed global baseline installs it for both apps. It runs only when invoked.
+
 ## Validation
 
 Validate the published skills before committing:

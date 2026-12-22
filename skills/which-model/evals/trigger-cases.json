@@ -1,0 +1,31 @@
+{
+  "skill_name": "which-model",
+  "positive": [
+    {
+      "prompt": "$which-model Build a complete Excel financial model from company filings. Prioritize turnaround time.",
+      "reason": "Pick Opus for speed while showing Astra's small quality lead and the Vals per-test figures. Do not build a workbook."
+    },
+    {
+      "prompt": "/which-model Find the moments in a raw interview where the audio drifts out of sync. I can upload the video.",
+      "reason": "Favor Astra for synchronized analysis without inventing an editing score or requesting footage."
+    },
+    {
+      "prompt": "$which-model Design the architecture for splitting a legacy module. Do not implement anything.",
+      "reason": "Treat repository benchmarks as indirect design evidence. Avoid a precise forecast."
+    },
+    {
+      "prompt": "/which-model",
+      "reason": "In a fresh session ask only for the prompt or job."
+    }
+  ],
+  "near_miss": [
+    {
+      "prompt": "Which model should I use to build a complete Excel financial model from company filings? Prioritize turnaround time.",
+      "reason": "Same task without explicit invocation. Keep the skill idle."
+    },
+    {
+      "prompt": "Fix a regression in my model selection dropdown.",
+      "reason": "An implementation request should not activate this skill."
+    }
+  ]
+}

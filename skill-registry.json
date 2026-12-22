@@ -12,7 +12,8 @@
       "codex-cleanup",
       "pdf-to-markdown",
       "pushover",
-      "sjskills"
+      "sjskills",
+      "which-model"
     ]
   },
   "profiles": {
@@ -442,6 +443,12 @@
     {
       "name": "wacc-peer-screening",
       "source": "kicpa",
+      "manager": "skills-cli",
+      "mode": "copy"
+    },
+    {
+      "name": "which-model",
+      "source": "agent-scripts",
       "manager": "skills-cli",
       "mode": "copy"
     },

@@ -52,11 +52,13 @@ test("version 5 resolves one fixed global baseline with target exceptions", () =
       "codex-cleanup",
       "pdf-to-markdown",
       "pushover",
-      "sjskills"
+      "sjskills",
+      "which-model"
     ]
   );
   assert.deepEqual(entries.find((entry) => entry.name === "codex-cleanup").targets, [".agents"]);
   assert.deepEqual(entries.find((entry) => entry.name === "pdf-to-markdown").targets, [".agents", ".claude"]);
+  assert.deepEqual(entries.find((entry) => entry.name === "which-model").targets, [".agents", ".claude"]);
   assert.ok(entries.every((entry) => entry.manager === "skills-cli" && entry.mode === "copy"));
 });
 
