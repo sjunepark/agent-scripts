@@ -54,6 +54,9 @@ within their scope.
 - Update affected documentation and plans when behavior, architecture,
   operations, commands, or delivery status materially change. Keep implemented
   behavior, intended design, and remaining work distinct.
+- Develop on `main`, don't create a permanent `dev` branch, and treat version
+  tags as production releases, unless the project documents a different release
+  branch.
 - Implementation alone does not authorize publishing. When authorized to land
   work in a solo-maintained repo, prefer a normal fast-forward push to the
   intended branch for tested, easily reversible changes, including substantial
