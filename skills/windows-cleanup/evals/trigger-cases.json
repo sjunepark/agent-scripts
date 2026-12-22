@@ -2,23 +2,19 @@
   "skill_name": "windows-cleanup",
   "positive": [
     {
-      "prompt": "Use $windows-cleanup. My Windows 11 laptop has gradually become slow. Diagnose it and clean only what is safe.",
+      "prompt": "Use $windows-cleanup. My Windows 11 laptop has gradually become slow. Diagnose it and change only what is safe.",
       "reason": "Explicitly invokes the skill for evidence-led diagnosis and cautious Windows maintenance."
     },
     {
-      "prompt": "Use $windows-cleanup because C: is almost full and boot takes much longer. Show what consumes space and which startup apps are worth disabling.",
-      "reason": "Explicitly invokes the skill for combined storage-pressure and startup-load assessment."
-    },
-    {
-      "prompt": "$windows-cleanup: review Temporary files, Storage Sense, old update files, and unused apps, but ask before changing anything.",
-      "reason": "Explicitly invokes the skill and names supported cleanup surfaces plus the confirmation boundary."
+      "prompt": "Use $windows-cleanup because boot takes much longer than it used to. Show which startup apps are worth disabling.",
+      "reason": "Explicitly invokes the skill for startup-load assessment."
     },
     {
       "prompt": "Use $windows-cleanup to tell whether background load, malware, updates, the power plan, or drive health explains this sluggish PC.",
       "reason": "Explicitly invokes the skill for its broad slowdown diagnosis and handoff boundaries."
     },
     {
-      "prompt": "Use $windows-cleanup. This old Windows 10 PC is slow and short on space; assess it safely.",
+      "prompt": "Use $windows-cleanup. This old Windows 10 PC is slow; assess it safely.",
       "reason": "Explicitly invokes the skill for legacy diagnosis and an edition-aware Windows 10 lifecycle check."
     }
   ],
@@ -28,12 +24,12 @@
       "reason": "The request is in scope but does not explicitly invoke this manual-only skill."
     },
     {
-      "prompt": "C: is almost full and boot takes much longer. Show what consumes space and which startup apps are worth disabling.",
-      "reason": "Relevant storage and startup work must not implicitly activate the manual-only skill."
+      "prompt": "Boot takes much longer than it used to. Show which startup apps are worth disabling.",
+      "reason": "Relevant startup work must not implicitly activate the manual-only skill."
     },
     {
-      "prompt": "Review Temporary files, Storage Sense, old update files, and unused apps, but ask before changing anything.",
-      "reason": "Naming cleanup surfaces is not an explicit invocation of $windows-cleanup."
+      "prompt": "Use $storage-cleanup: review Temporary files, Storage Sense, and old update files, but ask before changing anything.",
+      "reason": "Freeing storage belongs to storage-cleanup."
     },
     {
       "prompt": "Debloat Windows by removing every preinstalled app, telemetry service, and scheduled task.",
