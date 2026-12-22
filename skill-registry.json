@@ -59,6 +59,7 @@
     "kicpa-private": {
       "access": "github-authenticated",
       "skills": [
+        "bizbox-mail",
         "bopm",
         "cagr-research",
         "crowe-design",
@@ -89,6 +90,10 @@
       "kind": "repository",
       "location": "https://github.com/sjunepark/agent-scripts/tree/main/skills",
       "catalogPath": "skills"
+    },
+    "bizbox": {
+      "kind": "external",
+      "location": "https://github.com/cpaikr/bizbox/tree/main/skills/bizbox-mail"
     },
     "bopm": {
       "kind": "external",
@@ -189,6 +194,12 @@
     ]
   },
   "skills": [
+    {
+      "name": "bizbox-mail",
+      "source": "bizbox",
+      "manager": "skills-cli",
+      "mode": "copy"
+    },
     {
       "name": "bopm",
       "source": "bopm",
