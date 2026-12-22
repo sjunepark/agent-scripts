@@ -74,6 +74,49 @@ func TestDiscoverProjectRootChoosesNearestManifest(t *testing.T) {
 	}
 }
 
+func TestDiscoverProjectRootRecordsRepositoryBoundary(t *testing.T) {
+	for _, test := range []struct {
+		name    string
+		git     string
+		gitFile bool
+		want    bool
+	}{
+		{name: "no repository"},
+		{name: "repository at manifest", git: "."},
+		{name: "nested repository", git: "nested", want: true},
+		{name: "repository at start", git: "nested/deep", want: true},
+		{name: "worktree or submodule", git: "nested", gitFile: true, want: true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			root := t.TempDir()
+			deep := filepath.Join(root, "nested", "deep")
+			if err := os.MkdirAll(deep, 0o755); err != nil {
+				t.Fatal(err)
+			}
+			writeDiscoveryManifest(t, root)
+			if test.git != "" {
+				marker := filepath.Join(root, filepath.FromSlash(test.git), ".git")
+				var err error
+				if test.gitFile {
+					err = os.WriteFile(marker, []byte("gitdir: elsewhere\n"), 0o644)
+				} else {
+					err = os.Mkdir(marker, 0o755)
+				}
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			discovered, err := DiscoverProjectRoot(deep)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if discovered.OutsideRepository != test.want || (len(discovered.Warnings()) == 1) != test.want {
+				t.Fatalf("discovered = %#v, warnings = %v, want outside repository %t", discovered, discovered.Warnings(), test.want)
+			}
+		})
+	}
+}
+
 func TestDiscoverProjectRootMissingIsTyped(t *testing.T) {
 	_, err := DiscoverProjectRoot(t.TempDir())
 	if err == nil {

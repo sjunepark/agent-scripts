@@ -19,7 +19,11 @@ apply authority or substitutes for a reviewed plan. Use the same compatible
 executable for plan and apply; older loaders may reject the new advisory field.
 A `registry-stale` warning means the published registry could not be refreshed
 and a cached one, named by commit and age, was used; treat its findings as
-possibly outdated. Use `--no-status-check` to skip discovery, inspection,
-fetching, and cache writes; status then reports checks disabled, while other
-commands retain their primary verification but lose the cached-registry
-fallback when offline.
+possibly outdated.
+A `manifest-outside-repository` warning means the selected `sjskills.toml` is
+above the current Git repository, so Claude Code and Codex do not load its
+skills here. Do not report them as installed for this repository; configure the
+repository at its own root when the user wants them.
+Use `--no-status-check` to skip discovery, inspection, fetching, and cache
+writes; status then reports checks disabled, while other commands retain their
+primary verification but lose the cached-registry fallback when offline.

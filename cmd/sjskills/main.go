@@ -381,6 +381,9 @@ func (a *application) prepare(ctx context.Context, global bool, operation sjskil
 	if err != nil {
 		return nil, a.invalid(operation, err)
 	}
+	if project != nil {
+		plan.Warnings = append(plan.Warnings, project.Warnings()...)
+	}
 	prepared := &preparedPlan{registry: published.Evidence(), envelope: envelope, plan: plan, expected: map[string]sjskills.TreeHash{}}
 	prepared.syncPlan(plan)
 

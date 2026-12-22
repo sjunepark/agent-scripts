@@ -45,6 +45,7 @@ type statusCollection struct {
 	cli        *sjskills.CLIAdvisory
 	result     sjskills.StatusResult
 	advisories []sjskills.Advisory
+	warnings   []sjskills.Warning
 }
 
 func (a *application) status(ctx context.Context) sjskills.Envelope {
@@ -58,6 +59,7 @@ func (a *application) status(ctx context.Context) sjskills.Envelope {
 		envelope.Status = &report.result
 		envelope.Advisories = report.advisories
 		envelope.CLIAdvisory = report.cli
+		envelope.Warnings = append(envelope.Warnings, report.warnings...)
 		if a.registryErr == nil {
 			envelope.Warnings = append(envelope.Warnings, registryWarnings(a.registryValue, time.Now())...)
 		}
@@ -69,21 +71,21 @@ func (a *application) status(ctx context.Context) sjskills.Envelope {
 	return envelope
 }
 
-func discoverStatusProject(directory string) sjskills.StatusResult {
+func discoverStatusProject(directory string) (sjskills.StatusResult, []sjskills.Warning) {
 	result := sjskills.StatusResult{ProjectConfiguration: sjskills.ProjectUnavailable}
 	// DiscoverProjectRoot accepts files and classifies invalid starts as missing.
 	// A status invocation must establish an inspectable directory before setup advice.
 	file, err := os.Open(directory)
 	if err != nil {
-		return result
+		return result, nil
 	}
 	defer file.Close()
 	info, err := file.Stat()
 	if err != nil || !info.IsDir() {
-		return result
+		return result, nil
 	}
 	if _, err := file.Readdirnames(1); err != nil && err != io.EOF {
-		return result
+		return result, nil
 	}
 	project, err := sjskills.DiscoverProjectRoot(directory)
 	if missingStatusManifest(err) {
@@ -94,13 +96,14 @@ func discoverStatusProject(directory string) sjskills.StatusResult {
 			result.ProjectConfiguration = sjskills.ProjectConfigured
 		}
 	}
-	return result
+	return result, project.Warnings()
 }
 
 func (a *application) collectStatus(ctx context.Context) statusCollection {
 	ctx, cancel := context.WithTimeout(ctx, sjskills.StatusRefreshBudget)
 	defer cancel()
-	report := statusCollection{result: discoverStatusProject(a.directory)}
+	project, warnings := discoverStatusProject(a.directory)
+	report := statusCollection{result: project, warnings: warnings}
 	published, registryErr := a.registry(ctx, registryLoader.ForStatus)
 	registry := published.Registry
 	registryUnavailable := "skill registry unavailable"

@@ -121,7 +121,9 @@ verification. An ordinary single-project request keeps the project workflow.
 ## Project workflow
 
 1. Resolve the command and project root. If no `sjskills.toml` exists, stop
-   unless the user requested adoption or initialization.
+   unless the user requested adoption or initialization. Treat a
+   `manifest-outside-repository` warning the same way: the manifest belongs to
+   a parent folder, and neither app loads its skills in this repository.
 2. For a new manifest with profiles, run `sjskills profiles`, use the user's
    selected profiles, and run `sjskills init <profile> ...`; then add requested
    direct declarations. For direct-only adoption or an existing manifest, use

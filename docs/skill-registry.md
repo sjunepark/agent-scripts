@@ -377,6 +377,9 @@ remove only `objects/` and `sources/` while no sync is running. Preserve
 version, nearest project, and fixed global baseline. Project discovery follows
 the nearest ancestor
 `sjskills.toml`, independently of Git boundaries, and displays its resolved root.
+Claude Code and Codex instead stop looking for skills at the Git repository root.
+When the manifest is outside the current repository, `status`, `plan`, and
+`apply` add a `manifest-outside-repository` warning and otherwise proceed.
 An inspectable directory without a manifest gets optional setup guidance through
 `profiles` and `init`; no manifest or project cache entry is created. Invalid or
 unreadable configuration and invalid starting directories are unavailable

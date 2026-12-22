@@ -2592,6 +2592,34 @@ func TestExternalPlanDiscoversNearestNestedProject(t *testing.T) {
 	}
 }
 
+func TestPlanAndApplyWarnOutsideRepository(t *testing.T) {
+	root := t.TempDir()
+	repository := filepath.Join(root, "repository")
+	if err := os.MkdirAll(filepath.Join(repository, ".git"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "sjskills.toml"), []byte("version = 1\nprofiles = [\"kicpa\"]\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{{"plan"}, {"apply", "--yes"}} {
+		for directory, want := range map[string]int{repository: 1, root: 0} {
+			code, stdout, stderr := runCLI(t, directory, append([]string{"--json"}, args...)...)
+			if code != 0 || stderr != "" {
+				t.Fatalf("%v in %s: code=%d stdout=%q stderr=%q", args, directory, code, stdout, stderr)
+			}
+			got := 0
+			for _, warning := range decodeEnvelope(t, stdout).Warnings {
+				if warning.Code == "manifest-outside-repository" {
+					got++
+				}
+			}
+			if got != want {
+				t.Fatalf("%v in %s: %d boundary warnings, want %d: %s", args, directory, got, want, stdout)
+			}
+		}
+	}
+}
+
 func TestExternalPlanRejectsUnsupportedDirectFields(t *testing.T) {
 	directory := t.TempDir()
 	manifest := "version = 1\n\n[[direct]]\nname = \"third-party-review\"\nsource = \"example/third-party-review\"\nmanager = \"skills-cli\"\n"

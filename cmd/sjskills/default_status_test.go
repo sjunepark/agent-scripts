@@ -178,6 +178,29 @@ func TestDefaultStatusDispatchNoWork(t *testing.T) {
 	}
 }
 
+func TestStatusWarnsOutsideRepository(t *testing.T) {
+	f := newStatusCLIFixture(t, "version = 1\nprofiles = [\"go\"]\n")
+	parent := f.project
+	repository := filepath.Join(parent, "repository")
+	if err := os.MkdirAll(filepath.Join(repository, ".git"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for directory, want := range map[string]int{repository: 1, parent: 0} {
+		f.project = directory
+		code, out, errout := f.run(t, nil, "--json", "status")
+		if code != 0 || errout != "" {
+			t.Fatalf("%s: %d %s %s", directory, code, out, errout)
+		}
+		envelope := decodeStatusEnvelope(t, out)
+		if envelope.Status.ProjectConfiguration != sjskills.ProjectConfigured || len(envelope.Warnings) != want {
+			t.Fatalf("%s: want %d warnings: %s", directory, want, out)
+		}
+		if want == 1 && envelope.Warnings[0].Code != "manifest-outside-repository" {
+			t.Fatalf("warning %+v", envelope.Warnings[0])
+		}
+	}
+}
+
 func TestDefaultStatusNestedAndUnsafeConfiguration(t *testing.T) {
 	for _, kind := range []string{"nested", "malformed", "directory", "symlink", "unreadable"} {
 		t.Run(kind, func(t *testing.T) {
