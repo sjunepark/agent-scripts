@@ -27,6 +27,8 @@ within their scope.
   be absent from the session.
   Check `AGENTS.md` from the project root down to the target. At each level
   a nonempty `AGENTS.override.md` takes precedence.
+  For work under the KICPA `Audit` folder, also read the `AGENTS.md` files from
+  `Audit` down to the project root, which automatic discovery skips.
   Resolve conflicts against the user's latest decisions and the project's
   current files.
 - Keep shared project rules in `AGENTS.md`. Put reusable workflows in skills
