@@ -59,7 +59,6 @@
     "kicpa-private": {
       "access": "github-authenticated",
       "skills": [
-        "bizbox-mail",
         "bopm",
         "cagr-research",
         "crowe-design",
@@ -190,12 +189,6 @@
     ]
   },
   "skills": [
-    {
-      "name": "bizbox-mail",
-      "source": "kicpa",
-      "manager": "skills-cli",
-      "mode": "copy"
-    },
     {
       "name": "bopm",
       "source": "bopm",
