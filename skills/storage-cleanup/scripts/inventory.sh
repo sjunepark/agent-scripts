@@ -132,9 +132,10 @@ artifact_kind() {
     .vercel | .netlify) k=review:deploy-output ;;
     bin | obj) has_dotnet_project "$parent" && k=dotnet-build ;;
     node_modules) k=node-modules ;;
+    # Needs a file that Cargo wrote. A neighboring Cargo.toml is no proof: tools
+    # and tests also keep their own data in a folder named target.
     target)
-      if [ -f "$path/CACHEDIR.TAG" ] || [ -f "$path/.rustc_info.json" ] ||
-        [ -f "$parent/Cargo.toml" ]; then
+      if [ -f "$path/CACHEDIR.TAG" ] || [ -f "$path/.rustc_info.json" ]; then
         k=rust-target
       else
         k=review:target-unverified
@@ -146,8 +147,9 @@ artifact_kind() {
     __pycache__ | .pytest_cache | .mypy_cache | .ruff_cache) k=python-cache ;;
     .next | .nuxt | .svelte-kit | .turbo | .parcel-cache | .gradle) k=framework-cache ;;
     *)
-      # Cargo writes CACHEDIR.TAG only into a target directory it created, so
-      # without it the folder may have held other files first.
+      # A Cargo target directory with another name. Cargo writes CACHEDIR.TAG
+      # only into a directory it created, so without it the folder may have held
+      # other files first.
       if [ -f "$path/.rustc_info.json" ]; then
         if [ -f "$path/CACHEDIR.TAG" ]; then k=rust-target; else k=review:target-unverified; fi
       fi

@@ -30,6 +30,12 @@ def write(path, size=10):
     path.write_bytes(b"x" * size)
 
 
+def cargo_target(path, size=10):
+    """Mimic a target directory that Cargo created."""
+    write(path / "CACHEDIR.TAG")
+    write(path / "debug/build/pkg/hash/out/lib", size)
+
+
 def age(path):
     for item in [path, *path.rglob("*")]:
         os.utime(item, (OLD, OLD))
@@ -79,7 +85,7 @@ class InventoryTest(unittest.TestCase):
 
     def test_ranks_by_size(self):
         app = self.repo("app", ["Cargo.toml"])
-        write(app / "target/debug/big", 5_000_000)
+        cargo_target(app / "target", 5_000_000)
         write(app / "node_modules/a/index.js", 2_000_000)
         write(app / "web/node_modules/a.js")
         rows = self.run_script()
@@ -89,15 +95,21 @@ class InventoryTest(unittest.TestCase):
 
     def test_kinds_and_review_rows(self):
         app = self.repo("app", ["Cargo.toml", "fixtures/node_modules/pkg/index.js", "bin/tool"])
-        write(app / "target/debug/app")
+        cargo_target(app / "target")
         write(app / "backup/node_modules/a.js")
         write(app / "docs/target/page.html")
+        write(app / "copied/target/.rustc_info.json")
+        write(app / "crate/Cargo.toml")
+        write(app / "crate/target/notes.txt")
         kinds = {path: kind for path, (kind, _) in self.artifacts().items()}
         self.assertEqual(kinds, {
             "./app/target": "rust-target",
+            "./app/copied/target": "rust-target",
             "./app/fixtures/node_modules": "review:tracked-files",
             "./app/backup": "review:preserved-copy",
             "./app/docs/target": "review:target-unverified",
+            # A neighboring Cargo.toml does not prove that Cargo made the folder.
+            "./app/crate/target": "review:target-unverified",
         })
 
     def test_cargo_target_with_another_name(self):
@@ -109,13 +121,15 @@ class InventoryTest(unittest.TestCase):
         kinds = {path: kind for path, (kind, _) in self.artifacts().items()}
         self.assertEqual(kinds["./app/out-cargo"], "rust-target")
         self.assertEqual(kinds["./app/out-unproven"], "review:target-unverified")
+        self.assertEqual(kinds["./app/out-unproven/debug/build/target"],
+                         "review:target-unverified")
         # Reported once, as part of the folder that contains it.
         self.assertNotIn("./app/out-cargo/debug/build/target", kinds)
 
     def test_recent_use(self):
         for name in ("idle", "built", "edited", "committed"):
             repo = self.repo(name, ["Cargo.toml", "src.rs"])
-            write(repo / "target/debug/build/pkg/hash/out/lib")
+            cargo_target(repo / "target")
             age(repo)
         write(self.root / "built/target/debug/build/pkg/hash/out/lib")
         write(self.root / "edited/src.rs", 20)
@@ -145,7 +159,7 @@ class InventoryTest(unittest.TestCase):
 
     def test_project_rows_are_separate(self):
         app = self.repo("app", ["Cargo.toml"])
-        write(app / "target/debug/app")
+        cargo_target(app / "target")
         write(self.root / "backup.bundle", 11_000_000)
         rows = self.run_script("--projects")
         self.assertEqual([row[0] for row in rows], ["PROJECT", "LOOSE"])
@@ -156,7 +170,7 @@ class InventoryTest(unittest.TestCase):
 
     def test_leaves_the_root_unchanged(self):
         app = self.repo("app", ["Cargo.toml"])
-        write(app / "target/debug/app")
+        cargo_target(app / "target")
         def snapshot():
             return {str(p): p.stat().st_mtime_ns for p in self.root.rglob("*")}
         before = snapshot()
