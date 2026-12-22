@@ -30,6 +30,9 @@ type GlobalLayout struct {
 	LegacyQuarantinePath  string
 	CodexSystemSkillsPath string
 	CodexPluginCachePath  string
+	// ClaudeSyncedSkillsPath sits inside ClaudeSkillsPath but belongs to Claude,
+	// which refreshes account skills there. Inspection never treats it as a skill.
+	ClaudeSyncedSkillsPath string
 }
 
 // LayoutForGlobal derives the complete fixed global boundary without touching
@@ -43,18 +46,19 @@ func LayoutForGlobal(home string) (GlobalLayout, error) {
 	}
 	home = filepath.Clean(home)
 	layout := GlobalLayout{
-		Home:                  home,
-		AgentsSkillsPath:      filepath.Join(home, string(TargetAgents), ManagedSkillsDirectoryName),
-		ClaudeSkillsPath:      filepath.Join(home, string(TargetClaude), ManagedSkillsDirectoryName),
-		ProvenanceStatePath:   filepath.Join(home, filepath.FromSlash(globalStateRelativePath)),
-		DerivedStatePath:      filepath.Join(home, filepath.FromSlash(globalDerivedRelativePath)),
-		QuarantinePath:        filepath.Join(home, filepath.FromSlash(globalDerivedRelativePath), QuarantineDirectoryName),
-		AgentsVendorLockPath:  filepath.Join(home, string(TargetAgents), ".skill-lock.json"),
-		ClaudeVendorLockPath:  filepath.Join(home, string(TargetClaude), ".skill-lock.json"),
-		LegacyPiSkillsPath:    filepath.Join(home, ".pi", "agent", ManagedSkillsDirectoryName),
-		LegacyQuarantinePath:  filepath.Join(home, ".skill-quarantine"),
-		CodexSystemSkillsPath: filepath.Join(home, ".codex", ManagedSkillsDirectoryName, ".system"),
-		CodexPluginCachePath:  filepath.Join(home, ".codex", "plugins", "cache"),
+		Home:                   home,
+		AgentsSkillsPath:       filepath.Join(home, string(TargetAgents), ManagedSkillsDirectoryName),
+		ClaudeSkillsPath:       filepath.Join(home, string(TargetClaude), ManagedSkillsDirectoryName),
+		ProvenanceStatePath:    filepath.Join(home, filepath.FromSlash(globalStateRelativePath)),
+		DerivedStatePath:       filepath.Join(home, filepath.FromSlash(globalDerivedRelativePath)),
+		QuarantinePath:         filepath.Join(home, filepath.FromSlash(globalDerivedRelativePath), QuarantineDirectoryName),
+		AgentsVendorLockPath:   filepath.Join(home, string(TargetAgents), ".skill-lock.json"),
+		ClaudeVendorLockPath:   filepath.Join(home, string(TargetClaude), ".skill-lock.json"),
+		LegacyPiSkillsPath:     filepath.Join(home, ".pi", "agent", ManagedSkillsDirectoryName),
+		LegacyQuarantinePath:   filepath.Join(home, ".skill-quarantine"),
+		CodexSystemSkillsPath:  filepath.Join(home, ".codex", ManagedSkillsDirectoryName, ".system"),
+		CodexPluginCachePath:   filepath.Join(home, ".codex", "plugins", "cache"),
+		ClaudeSyncedSkillsPath: filepath.Join(home, string(TargetClaude), ManagedSkillsDirectoryName, "synced"),
 	}
 	for label, candidate := range map[string]string{
 		"agents skills":        layout.AgentsSkillsPath,
@@ -68,6 +72,7 @@ func LayoutForGlobal(home string) (GlobalLayout, error) {
 		"legacy quarantine":    layout.LegacyQuarantinePath,
 		"codex system skills":  layout.CodexSystemSkillsPath,
 		"codex plugin cache":   layout.CodexPluginCachePath,
+		"claude synced skills": layout.ClaudeSyncedSkillsPath,
 	} {
 		if !pathWithin(home, candidate) || sameInspectionPath(home, candidate) {
 			return GlobalLayout{}, &ValidationErrors{Issues: []Issue{{

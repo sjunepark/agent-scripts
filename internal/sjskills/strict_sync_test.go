@@ -186,3 +186,40 @@ func TestGlobalStrictRemovalRestoresModifiedCopyWithoutOwnership(t *testing.T) {
 		}
 	}
 }
+
+func TestGlobalApplyLeavesClaudeSyncedSkillsInPlace(t *testing.T) {
+	session := newGlobalApplyFixture(t)
+	synced := writeGlobalSkill(t, session.Layout.ClaudeSyncedSkillsPath, "docx", "account skill\n")
+	// The exception is one exact path: the same name in .agents and other
+	// undeclared Claude skills still leave the managed roots.
+	writeGlobalSkill(t, session.Layout.AgentsSkillsPath, "synced", "extra\n")
+	writeGlobalSkill(t, session.Layout.ClaudeSkillsPath, "undeclared", "extra\n")
+	inventory, err := InspectGlobal(session.Layout)
+	if err != nil {
+		t.Fatal(err)
+	}
+	classification, err := ClassifyGlobal(session.Registry, session.Desired, session.Expected, inventory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	session.Plan, err = TranslateGlobalClassification(Plan{Desired: session.Desired}, classification)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bindGlobalApplyFixture(t, session)
+	result, err := ApplyGlobalChanges(context.Background(), session, ApplyDeps{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(result.Quarantined) != 2 {
+		t.Fatalf("quarantined: %#v", result.Quarantined)
+	}
+	if got := hashSkillAt(t, filepath.Join(session.Layout.ClaudeSyncedSkillsPath, "docx")); got != synced {
+		t.Fatalf("synced skill changed: %#v", got)
+	}
+	for _, path := range []string{filepath.Join(session.Layout.AgentsSkillsPath, "synced"), filepath.Join(session.Layout.ClaudeSkillsPath, "undeclared")} {
+		if _, err := os.Lstat(path); !os.IsNotExist(err) {
+			t.Fatalf("undeclared copy stayed active at %s: %v", path, err)
+		}
+	}
+}

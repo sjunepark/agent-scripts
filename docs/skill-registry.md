@@ -294,7 +294,10 @@ provenance, an unsafe root, or an unverifiable extra blocks apply. Extras are no
 preserved as exact state. Declared manual and workflow entries retain their
 external provisioning boundaries. Built-in skills, plugin caches, legacy Pi
 copies, and legacy provenance outside the managed roots remain outside strict
-sync.
+sync. So does `~/.claude/skills/synced`, where Claude keeps its own copies of
+account skills: global plans report it as the protected location
+`claude-synced` and never hash, block on, or quarantine it. The exception is
+that exact global path; `synced` in any other managed root is an ordinary entry.
 
 Global provenance is stored at
 `~/.agents/.global-skill-state.json`. Private global locks, journals,

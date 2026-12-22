@@ -137,7 +137,7 @@ func InspectProject(layout DerivedLayout) (ProjectInventory, error) {
 		{target: TargetAgents, path: layout.AgentsSkillsPath},
 		{target: TargetClaude, path: layout.ClaudeSkillsPath},
 	} {
-		rootInventory := inspectProjectSkillsRoot(root, modeled.target, modeled.path)
+		rootInventory := inspectProjectSkillsRoot(root, modeled.target, modeled.path, "")
 		inventory.Roots = append(inventory.Roots, rootInventory)
 		inventory.Problems = append(inventory.Problems, rootInventory.Problems...)
 	}
@@ -316,7 +316,9 @@ func proveInspectionPath(boundary, candidate string) inspectedPath {
 	return result
 }
 
-func inspectProjectSkillsRoot(boundary string, target Target, path string) ProjectSkillsRootInventory {
+// inspectProjectSkillsRoot inventories every child of path except protectedPath,
+// a location another tool owns; it is omitted without being read or hashed.
+func inspectProjectSkillsRoot(boundary string, target Target, path, protectedPath string) ProjectSkillsRootInventory {
 	root := ProjectSkillsRootInventory{
 		Target:   target,
 		Path:     path,
@@ -365,6 +367,9 @@ func inspectProjectSkillsRoot(boundary string, target Target, path string) Proje
 	for _, directoryEntry := range entries {
 		name := directoryEntry.Name()
 		entryPath := filepath.Join(path, name)
+		if entryPath == protectedPath {
+			continue
+		}
 		entry := inspectProjectEntry(target, entryPath, name)
 		root.Entries = append(root.Entries, entry)
 		if entry.Problem != "" {

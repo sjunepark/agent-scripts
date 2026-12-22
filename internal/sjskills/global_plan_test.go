@@ -116,12 +116,13 @@ func TestGlobalLayoutFixesManagedAndProtectedPaths(t *testing.T) {
 		"quarantine": filepath.Join(home, ".skill-quarantine"),
 		"system":     filepath.Join(home, ".codex", "skills", ".system"),
 		"cache":      filepath.Join(home, ".codex", "plugins", "cache"),
+		"synced":     filepath.Join(home, ".claude", "skills", "synced"),
 	}
 	got := map[string]string{
 		"agents": layout.AgentsSkillsPath, "claude": layout.ClaudeSkillsPath,
 		"state": layout.ProvenanceStatePath, "pi": layout.LegacyPiSkillsPath,
 		"quarantine": layout.LegacyQuarantinePath, "system": layout.CodexSystemSkillsPath,
-		"cache": layout.CodexPluginCachePath,
+		"cache": layout.CodexPluginCachePath, "synced": layout.ClaudeSyncedSkillsPath,
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("layout = %#v, want %#v", got, want)
@@ -144,7 +145,7 @@ func TestInspectGlobalUsesOnlyFixedRootsAndMigratesStrictLegacyState(t *testing.
 	agentsLegacy := legacyTreeHash(t, filepath.Join(layout.AgentsSkillsPath, "base"))
 	_ = writeGlobalSkill(t, layout.ClaudeSkillsPath, "base", "claude\n")
 	_ = writeGlobalSkill(t, layout.LegacyPiSkillsPath, "legacy", "legacy\n")
-	for _, path := range []string{layout.LegacyQuarantinePath, layout.CodexSystemSkillsPath, layout.CodexPluginCachePath} {
+	for _, path := range []string{layout.LegacyQuarantinePath, layout.CodexSystemSkillsPath, layout.CodexPluginCachePath, layout.ClaudeSyncedSkillsPath} {
 		if err := os.MkdirAll(filepath.Join(path, "must-not-be-enumerated"), 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -175,7 +176,7 @@ func TestInspectGlobalUsesOnlyFixedRootsAndMigratesStrictLegacyState(t *testing.
 	if len(inventory.LegacyRoot.Entries) != 1 || inventory.LegacyRoot.Entries[0].Name != "legacy" {
 		t.Fatalf("legacy inventory = %#v", inventory.LegacyRoot)
 	}
-	if len(inventory.Protected) != 5 {
+	if len(inventory.Protected) != 6 {
 		t.Fatalf("protected locations = %#v", inventory.Protected)
 	}
 	for _, location := range inventory.Protected {

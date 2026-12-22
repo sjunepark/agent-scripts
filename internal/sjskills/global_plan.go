@@ -213,6 +213,7 @@ func validateGlobalClassificationInputs(registry Registry, desired DesiredState,
 			"legacy-quarantine":  {kind: GlobalLocationBackup, path: layout.LegacyQuarantinePath},
 			"codex-plugin-cache": {kind: GlobalLocationCache, path: layout.CodexPluginCachePath},
 			"codex-system":       {kind: GlobalLocationRuntime, path: layout.CodexSystemSkillsPath},
+			"claude-synced":      {kind: GlobalLocationRuntime, path: layout.ClaudeSyncedSkillsPath},
 		}
 		seenProtected := make(map[string]struct{}, len(inventory.Protected))
 		for index, location := range inventory.Protected {
