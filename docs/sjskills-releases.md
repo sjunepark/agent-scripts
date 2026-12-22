@@ -1,7 +1,7 @@
 # sjskills releases
 
-[sjskills v1.9.1](https://github.com/sjunepark/agent-scripts/releases/tag/sjskills-v1.9.1)
-fixes authenticated fetches when Git sends repeated credential list fields.
+[sjskills v1.9.2](https://github.com/sjunepark/agent-scripts/releases/tag/sjskills-v1.9.2)
+stops global sync from quarantining Claude's `~/.claude/skills/synced`.
 The immutable release passed native tests and installer checks on macOS
 Intel, macOS Apple silicon, and Windows x64. The
 [delivery record](../plans/sjskills-release.md) records publication evidence and
