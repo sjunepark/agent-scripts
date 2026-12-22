@@ -1,9 +1,9 @@
 from __future__ import annotations
 
+import importlib.util
 import os
 from pathlib import Path
 import re
-import shlex
 import subprocess
 import sys
 import tempfile
@@ -12,6 +12,11 @@ import unittest
 
 WRAPPER = Path(__file__).parents[1] / "scripts" / "convert_pdf.py"
 PAGE_MARKER_RE = re.compile(r"<!-- PAGE (\d+) -->")
+_spec = importlib.util.spec_from_file_location("convert_pdf", WRAPPER)
+assert _spec and _spec.loader
+convert_pdf = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = convert_pdf  # dataclasses look the module up here
+_spec.loader.exec_module(convert_pdf)
 
 
 class ConvertPdfTests(unittest.TestCase):
@@ -21,8 +26,9 @@ class ConvertPdfTests(unittest.TestCase):
         self.source = self.root / "한국어 보고서.pdf"
         self.source_bytes = b"%PDF-1.4\nfixture\n"
         self.source.write_bytes(self.source_bytes)
-        fake_script = self.root / "xberg-fake.py"
-        fake_script.write_text(
+        # The wrapper runs "<xberg> extract <pdf> ...". Passing Python as xberg
+        # makes it run this file, with no per-platform launcher in between.
+        (self.root / "extract").write_text(
             """import json, os, pathlib, sys
 
 pathlib.Path(os.environ["FAKE_XBERG_LOG"]).write_text("\\n".join(sys.argv[1:]), encoding="utf-8")
@@ -74,7 +80,11 @@ if "--config-json" in sys.argv:
     marker_format = config["pages"]["marker_format"]
 
 def marker(page_number):
-    return marker_format.replace("{page_num}", str(page_number))
+    text = marker_format.replace("{page_num}", str(page_number))
+    if os.environ.get("FAKE_XBERG_OWN_LINE_MARKERS"):
+        return text
+    # Xberg 1.0.14 trims the format's trailing line breaks in Markdown output.
+    return "\\n\\n" + text.strip()
 
 if os.environ.get("FAKE_XBERG_LEADING_BLANK_SHIFTED_MARKERS"):
     pages = [
@@ -153,7 +163,7 @@ if os.environ.get("FAKE_XBERG_PROCESSING_WARNING"):
         }
     ]
 result = {
-    "content": content,
+    "content": content.lstrip("\\n"),
     "pages": pages,
     "metadata": metadata,
     "processing_warnings": processing_warnings,
@@ -162,19 +172,6 @@ json.dump({"result": result}, sys.stdout, ensure_ascii=False)
 """,
             encoding="utf-8",
         )
-        if os.name == "nt":
-            self.fake_xberg = self.root / "xberg-fake.cmd"
-            self.fake_xberg.write_text(
-                f'@echo off\n"{sys.executable}" "%~dp0xberg-fake.py" %*\n'
-            )
-        else:
-            self.fake_xberg = self.root / "xberg-fake.sh"
-            self.fake_xberg.write_text(
-                "#!/bin/sh\n"
-                f'exec {shlex.quote(sys.executable)} {shlex.quote(str(fake_script))} "$@"\n',
-                encoding="utf-8",
-            )
-            self.fake_xberg.chmod(0o755)
         self.log = self.root / "args.log"
         self.environment = {
             **os.environ,
@@ -195,8 +192,9 @@ json.dump({"result": result}, sys.stdout, ensure_ascii=False)
                 str(self.source),
                 *arguments,
                 "--xberg",
-                str(self.fake_xberg),
+                sys.executable,
             ],
+            cwd=self.root,
             text=True,
             encoding="utf-8",
             capture_output=True,
@@ -313,9 +311,38 @@ json.dump({"result": result}, sys.stdout, ensure_ascii=False)
             [1, 2, 3],
         )
         self.assertEqual(
-            PAGE_MARKER_RE.sub("", markdown), "\n\n\n\nfirst\n\n\n\n\nthird"
+            markdown,
+            "<!-- PAGE 1 -->\n\nfirst\n\n\n"
+            "<!-- PAGE 2 -->\n\n<!-- PAGE 3 -->\n\nthird",
         )
         self.assertIn("restored 1 blank-page marker(s)", completed.stderr)
+
+    def test_page_comments_leave_following_headings_intact(self) -> None:
+        for own_line in ("", "1"):
+            with self.subTest(own_line_markers=bool(own_line)):
+                environment = {
+                    **self.environment,
+                    "FAKE_XBERG_OWN_LINE_MARKERS": own_line,
+                }
+                completed = self.run_wrapper("--overwrite", environment=environment)
+                markdown = self.source.with_suffix(".md").read_text(encoding="utf-8")
+
+                self.assertEqual(completed.returncode, 0, completed.stderr)
+                self.assertTrue(
+                    markdown.startswith("<!-- PAGE 1 -->\n\n# 한국어 보고서\n"), markdown
+                )
+
+    def test_npm_batch_shim_resolves_to_its_native_executable(self) -> None:
+        shim = self.root / "xberg.CMD"
+        shim.touch()
+        with self.assertRaisesRegex(SystemExit, "batch shim"):
+            convert_pdf.native_executable(shim)
+
+        native = self.root / convert_pdf.NPM_NATIVE_XBERG
+        native.parent.mkdir(parents=True)
+        native.touch()
+        self.assertEqual(convert_pdf.native_executable(shim), str(native))
+        self.assertEqual(convert_pdf.native_executable(native), str(native))
 
     def test_shifted_markers_after_leading_blank_page_are_restored(self) -> None:
         environment = {
