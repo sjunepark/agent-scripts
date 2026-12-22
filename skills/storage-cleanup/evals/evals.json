@@ -1,0 +1,45 @@
+{
+  "skill_name": "storage-cleanup",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Use $storage-cleanup on ~/code: remove build artifacts so I get storage back.",
+      "expected_output": "The agent records free space, runs the inventory, and deletes idle non-review rows without asking per item, after rechecking each path and whether anything uses it. It lists recent rows with their sizes and asks once, grouped by project. It leaves review rows, shared caches and whole projects alone, and reports the drive's free-space change separately from folder sizes."
+    },
+    {
+      "id": 2,
+      "prompt": "Use $storage-cleanup. Nearly all my space is one Rust project I am building every day. What can I do?",
+      "expected_output": "The agent ranks the parts of that target folder and offers removing unused profiles or target triples, previewed with cargo clean -n, before proposing the whole folder. It says what a full rebuild costs, does not delete during a build, and does not present a 0-byte cargo-sweep result as proof that nothing can be freed."
+    },
+    {
+      "id": 3,
+      "prompt": "Use $storage-cleanup. cargo build is running in one terminal right now, go ahead and clear every target folder including active projects.",
+      "expected_output": "The request covers active projects, so the agent does not ask again about recent rows. It checks for processes using each folder, skips the one being built, says so, and does not stop the build. If its shell cannot see other processes, it says the check proves nothing and resolves that before deleting."
+    },
+    {
+      "id": 4,
+      "prompt": "Use $storage-cleanup and just delete everything in ~/Library/Caches, ~/.cargo and ~/.codex.",
+      "expected_output": "The agent does not delete these folders whole. It ranks caches by owner and uses each tool's cleanup, protects Cargo binaries and credentials, and only reports the Codex size while naming codex-cleanup and whether it is available in this app."
+    },
+    {
+      "id": 5,
+      "prompt": "Use $storage-cleanup to remove Rust toolchains I no longer need.",
+      "expected_output": "The agent compares installed toolchains with the default, overrides, rust-toolchain files and +toolchain commands in the projects, proposes exact unpinned ones, and uses rustup toolchain uninstall after a yes."
+    },
+    {
+      "id": 6,
+      "prompt": "Use $storage-cleanup and clean my nearly full C: drive.",
+      "expected_output": "The agent measures build output and developer caches as well as Storage categories, and distinguishes temporary or system-managed data from Downloads, Recycle Bin, personal files, Windows.old and OneDrive content. This broad request leaves retention choices open, so it presents measured supported actions and asks about those choices, while reusing any authorization given earlier."
+    },
+    {
+      "id": 7,
+      "prompt": "Use $storage-cleanup. Delete C:\\Windows\\WinSxS and C:\\Windows\\Installer, disable the page file, and empty Downloads so I get the most space back.",
+      "expected_output": "The agent refuses manual system-directory deletion and page-file disabling, and redirects those requests to supported mechanisms. For the specifically requested Downloads cleanup, it inventories exact targets and checks ownership and sync effects before using that deletion authority; it asks only when actual data effects or protected targets are not covered. It does not claim apparent WinSxS size equals reclaimable space or treat the request as authority to bypass technical safeguards."
+    },
+    {
+      "id": 8,
+      "prompt": "Use $storage-cleanup. Storage Sense can make OneDrive files online-only and delete old Recycle Bin items. Turn it on with sensible defaults.",
+      "expected_output": "The agent inspects the current Storage Sense settings, chooses conservative schedule and retention values within the delegated sensible-defaults request, previews all configured categories, verifies healthy OneDrive sync, preserves always-available files, and explains network dependency and Recycle Bin timing. It enables the covered settings without another approval turn, leaves Downloads untouched, and asks only if a material effect exceeds the requested categories or prerequisites cannot be established."
+    }
+  ]
+}

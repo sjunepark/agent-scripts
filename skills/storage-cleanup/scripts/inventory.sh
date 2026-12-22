@@ -1,21 +1,38 @@
 #!/usr/bin/env bash
 # Read-only inventory of a folder of local projects for storage cleanup.
 #
-# Usage: inventory.sh <projects-root> [--sizes] [--only <project>]
+# Usage: inventory.sh <projects-root> [--recent-days <n>]
+#        inventory.sh <projects-root> --projects [--sizes]
+#        inventory.sh <projects-root> --only <project> [--sizes]
 #
-# --only prints just that top-level project's PROJECT row, for the recheck
-# immediately before deleting it.
+# The first form lists build and dependency output, largest first:
+#   ARTIFACT  size_mb  kind  use  path
 #
-# Prints three tab-separated sections:
-#   ARTIFACT  kind  [size_mb]  path
+# --projects lists the evidence for deleting whole projects instead:
 #   PROJECT   name  state  last_commit  real_changes  untracked  ignored_other
 #             unpushed  stashes  worktrees  remote  [size_mb]
 #   LOOSE     [size_mb]  path        (top-level files over 10 MB)
+# --only prints just that top-level project's PROJECT row, for the recheck
+# immediately before deleting it. --sizes measures each whole project, which is
+# slow on a large root.
 #
 # ARTIFACT kinds: node-modules, rust-target, python-venv, python-cache,
-# framework-cache, dotnet-build. Kinds starting with "review:" (preserved
+# framework-cache, dotnet-build. A folder of any name that Cargo created as a
+# target directory is a rust-target. Kinds starting with "review:" (preserved
 # copies, deploy output, unverified target or venv folders, folders holding
 # files tracked by Git) are not routine.
+#
+# ARTIFACT use, first match wins, within --recent-days (default 7):
+#   recent-output   something inside the folder was written
+#   recent-project  the repository's HEAD moved, or a changed or untracked file
+#                   in it was written
+#   idle            neither
+#   unknown         the folder could not be read completely
+# Running a program or repeating an up-to-date build writes nothing, so idle
+# does not prove that nothing uses the folder.
+#
+# size_mb is du's figure, "?" when it failed. Folders are measured separately,
+# so files they share through hard links or copy-on-write clones count in each.
 #
 # PROJECT states, first match wins:
 #   unknown         a git command failed; treat as local-only work
@@ -38,8 +55,7 @@
 #   clean-pushed    none of the above, judged from local remote-tracking refs;
 #                   confirm against the live remote before deleting
 #
-# Nothing is modified. Requires bash, git, find, and du (only with --sizes).
-# Sizes are opt-in because measuring large trees is the slow part.
+# Nothing under the root is modified. Requires bash, git, find, xargs, awk and du.
 
 set -u
 export GIT_OPTIONAL_LOCKS=0 # keep git status from refreshing the index
@@ -48,17 +64,27 @@ unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_INDEX_FILE GIT_OBJECT_DIRECTORY \
   GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_NAMESPACE
 
 usage() {
-  echo "usage: inventory.sh <projects-root> [--sizes] [--only <project>]" >&2
+  echo "usage: inventory.sh <projects-root> [--recent-days <n>]" >&2
+  echo "       inventory.sh <projects-root> {--projects | --only <project>} [--sizes]" >&2
   exit 2
 }
 root=${1:-}
 { [ -n "$root" ] && [ -d "$root" ]; } || usage
 shift
 sizes=0
+projects=0
+recent_days=7
 only=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --sizes) sizes=1 ;;
+    --projects) projects=1 ;;
+    --recent-days)
+      [ $# -ge 2 ] || usage
+      case "$2" in "" | *[!0-9]*) usage ;; esac
+      recent_days=$2
+      shift
+      ;;
     --only)
       [ $# -ge 2 ] || usage
       only=${2%/}
@@ -69,6 +95,10 @@ while [ $# -gt 0 ]; do
   shift
 done
 cd "$root" || exit 2
+
+# An explicit template because macOS mktemp otherwise ignores TMPDIR.
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/inventory.XXXXXX") || exit 2
+trap 'rm -rf "$tmp"' EXIT
 
 size_mb() {
   # One du per path: a batched du/xargs aborts on paths with unusual
@@ -102,9 +132,10 @@ artifact_kind() {
     .vercel | .netlify) k=review:deploy-output ;;
     bin | obj) has_dotnet_project "$parent" && k=dotnet-build ;;
     node_modules) k=node-modules ;;
+    # Needs a file that Cargo wrote. A neighboring Cargo.toml is no proof: tools
+    # and tests also keep their own data in a folder named target.
     target)
-      if [ -f "$path/CACHEDIR.TAG" ] || [ -f "$path/.rustc_info.json" ] ||
-        [ -f "$parent/Cargo.toml" ]; then
+      if [ -f "$path/CACHEDIR.TAG" ] || [ -f "$path/.rustc_info.json" ]; then
         k=rust-target
       else
         k=review:target-unverified
@@ -115,12 +146,45 @@ artifact_kind() {
       ;;
     __pycache__ | .pytest_cache | .mypy_cache | .ruff_cache) k=python-cache ;;
     .next | .nuxt | .svelte-kit | .turbo | .parcel-cache | .gradle) k=framework-cache ;;
+    *)
+      # A Cargo target directory with another name. Cargo writes CACHEDIR.TAG
+      # only into a directory it created, so without it the folder may have held
+      # other files first.
+      if [ -f "$path/.rustc_info.json" ]; then
+        if [ -f "$path/CACHEDIR.TAG" ]; then k=rust-target; else k=review:target-unverified; fi
+      fi
+      ;;
   esac
   KIND=$k
 }
 
-emit_artifact() {
-  local path=$1 kind
+# Sets PROJECT_RECENT to 1 when the repository holding a path shows activity
+# newer than $tmp/since. Paths arrive sorted, so remembering the last
+# repository avoids most repeated scans.
+last_top=""
+project_recent() {
+  local top git_dir f
+  top=$(git -C "$1" rev-parse --show-toplevel 2>/dev/null) || top=""
+  [ -n "$top" ] && [ "$top" = "$last_top" ] && return
+  last_top=$top
+  PROJECT_RECENT=0
+  [ -n "$top" ] || return
+  git_dir=$(git -C "$1" rev-parse --absolute-git-dir 2>/dev/null)
+  if [ "$git_dir/logs/HEAD" -nt "$tmp/since" ]; then
+    PROJECT_RECENT=1
+    return
+  fi
+  while IFS= read -r -d '' f; do
+    if [ "$top/$f" -nt "$tmp/since" ]; then
+      PROJECT_RECENT=1
+      return
+    fi
+  done < <(git -C "$top" ls-files -z --modified --others --exclude-standard 2>/dev/null)
+}
+
+# Prints kind, use and path for a candidate, or nothing when it is no artifact.
+classify_artifact() {
+  local path=$1 kind use tracked p newer
   artifact_kind "$path"
   kind=$KIND
   [ -n "$kind" ] || return 0
@@ -130,13 +194,10 @@ emit_artifact() {
   case "$kind" in
     review:*) ;;
     *)
-      local tracked p
-      if git -C "$path" rev-parse --git-dir >/dev/null 2>&1; then
-        if tracked=$(git -C "$path" ls-files -- . 2>/dev/null); then
-          [ -n "$tracked" ] && kind=review:tracked-files
-        else
-          kind=review:git-unreadable
-        fi
+      if tracked=$(git -C "$path" ls-files -- . 2>/dev/null); then
+        [ -n "$tracked" ] && kind=review:tracked-files
+      elif git -C "$path" rev-parse --git-dir >/dev/null 2>&1; then
+        kind=review:git-unreadable
       else
         # Git failed here, so any .git in the folder itself or an ancestor
         # means broken repository metadata rather than plain output.
@@ -152,24 +213,70 @@ emit_artifact() {
       fi
       ;;
   esac
-  if [ "$sizes" = 1 ]; then
-    printf 'ARTIFACT\t%s\t%s\t%s\n' "$kind" "$(size_mb "$path")" "$path"
+  # Stops at the first new entry, so only idle folders are read in full. No
+  # depth limit: where a build writes depends on the tool and its version.
+  if ! newer=$(find "$path" -newer "$tmp/since" -print -quit 2>/dev/null) && [ -z "$newer" ]; then
+    use=unknown
+  elif [ -n "$newer" ]; then
+    use=recent-output
   else
-    printf 'ARTIFACT\t%s\t%s\n' "$kind" "$path"
+    project_recent "$path"
+    if [ "$PROJECT_RECENT" = 1 ]; then use=recent-project; else use=idle; fi
   fi
+  printf '%s\t%s\t%s\n' "$kind" "$use" "$path"
 }
 
-# -prune keeps find out of matched folders and .git, which is what makes this
-# fast enough to run on a whole projects root. A pruned non-.NET bin/obj is
-# not searched further; dependency folders rarely live inside one.
-[ -z "$only" ] && find . -name .git -prune -o -type d \( \
-  -name node_modules -o -name target -o -name .venv -o -name venv \
-  -o -name __pycache__ -o -name .pytest_cache -o -name .mypy_cache \
-  -o -name .ruff_cache -o -name .next -o -name .nuxt -o -name .svelte-kit \
-  -o -name .turbo -o -name .parcel-cache -o -name .gradle \
-  -o -name bin -o -name obj -o -name rollback -o -name backup \
-  -o -name backups -o -name '*.bak' -o -name .vercel -o -name .netlify \
-  \) -prune -print 2>/dev/null | sort | while IFS= read -r p; do emit_artifact "$p"; done
+list_artifacts() {
+  local stamp p c skip
+  # BSD date, then GNU date.
+  stamp=$(date -v-"$recent_days"d +%Y%m%d%H%M 2>/dev/null ||
+    date -d "$recent_days days ago" +%Y%m%d%H%M) && touch -t "$stamp" "$tmp/since" || exit 2
+
+  # -prune keeps find out of matched folders and .git, which is what makes this
+  # fast enough to run on a whole projects root. A pruned non-.NET bin/obj is
+  # not searched further; dependency folders rarely live inside one.
+  # .rustc_info.json finds Cargo target directories with other names.
+  find . -name .git -prune -o -type d \( \
+    -name node_modules -o -name target -o -name .venv -o -name venv \
+    -o -name __pycache__ -o -name .pytest_cache -o -name .mypy_cache \
+    -o -name .ruff_cache -o -name .next -o -name .nuxt -o -name .svelte-kit \
+    -o -name .turbo -o -name .parcel-cache -o -name .gradle \
+    -o -name bin -o -name obj -o -name rollback -o -name backup \
+    -o -name backups -o -name '*.bak' -o -name .vercel -o -name .netlify \
+    \) -prune -print -o -type f -name .rustc_info.json -print 2>/dev/null |
+    sed 's#/\.rustc_info\.json$##' | grep -vx '\.' | LC_ALL=C sort -u >"$tmp/found"
+
+  # Folders inside an already listed target directory are part of it. LC_ALL=C
+  # sorts a folder before its contents.
+  targets=()
+  while IFS= read -r p; do
+    skip=0
+    for c in ${targets[@]+"${targets[@]}"}; do
+      case "$p" in "$c"/*) skip=1 && break ;; esac
+    done
+    [ "$skip" = 1 ] && continue
+    artifact_kind "$p"
+    [ "$KIND" = rust-target ] && targets+=("$p")
+    classify_artifact "$p"
+  done <"$tmp/found" >"$tmp/rows"
+
+  # One du per path, because a du given several paths counts shared hard links
+  # only once and can lose every result to one bad path.
+  cut -f3- "$tmp/rows" | tr '\n' '\0' | xargs -0 -n 1 -P 4 du -sm -- 2>/dev/null >"$tmp/sizes"
+  awk -F '\t' '
+    { tab = index($0, "\t") }
+    FILENAME == ARGV[1] { size[substr($0, tab + 1)] = substr($0, 1, tab - 1); next }
+    {
+      path = substr($0, length($1) + length($2) + 3)
+      printf "ARTIFACT\t%s\t%s\n", (path in size) ? size[path] : "?", $0
+    }
+  ' "$tmp/sizes" "$tmp/rows" | sort -t "$(printf '\t')" -k2,2nr
+}
+
+if [ "$projects" = 0 ] && [ -z "$only" ]; then
+  list_artifacts
+  exit 0
+fi
 
 # Counts ignored entries that are not verified generated output. Names such as
 # bin, build, out, or *.log are not assumed generated: they can hold real data.
@@ -185,8 +292,7 @@ count_ignored_other() {
   echo "$n"
 }
 
-fail_flag=$(mktemp) || exit 2
-trap 'rm -f "$fail_flag"' EXIT
+fail_flag=$tmp/fail
 
 project_row() {
   printf 'PROJECT\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$@"

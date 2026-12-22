@@ -1,3 +1,19 @@
+# Storage cleanup skill (2026-12-22)
+
+- Added `storage-cleanup` to the global baseline for both apps. It replaces
+  `cleanup-projects` and takes the storage half of `windows-cleanup`, which now
+  covers only slowdown, startup and background load. `codex-cleanup` is
+  unchanged.
+- The inventory sizes and ranks build output by default, flags recent use, and
+  finds Cargo target directories that are not named `target`. Project evidence
+  moved behind `--projects`.
+- Skill validation, portable checks and the new inventory tests pass on macOS,
+  and a read-only run over a real projects root completed. Windows behavior,
+  live skill selection and actual deletion were not exercised.
+- Next action: after merge, reconcile with `sjskills` so old `cleanup-projects`
+  copies leave the roughly 20 repositories under `~/IT` and the global
+  `storage-cleanup` copy is installed.
+
 # Catalog pruning, second pass (2026-12-06)
 
 - Retired `develop-skills`, `interview`, and `delegate`: current models

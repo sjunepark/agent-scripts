@@ -13,6 +13,7 @@
       "pdf-to-markdown",
       "pushover",
       "sjskills",
+      "storage-cleanup",
       "which-model"
     ]
   },
@@ -21,7 +22,6 @@
       "access": "public",
       "skills": [
         "cleanup-branches",
-        "cleanup-projects",
         "consult-mytech",
         "context7-cli",
         "explore-repo",
@@ -210,12 +210,6 @@
     },
     {
       "name": "cleanup-branches",
-      "source": "agent-scripts",
-      "manager": "skills-cli",
-      "mode": "copy"
-    },
-    {
-      "name": "cleanup-projects",
       "source": "agent-scripts",
       "manager": "skills-cli",
       "mode": "copy"
@@ -426,6 +420,12 @@
     {
       "name": "smbs",
       "source": "smbs",
+      "manager": "skills-cli",
+      "mode": "copy"
+    },
+    {
+      "name": "storage-cleanup",
+      "source": "agent-scripts",
       "manager": "skills-cli",
       "mode": "copy"
     },

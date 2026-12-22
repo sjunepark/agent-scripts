@@ -1,14 +1,17 @@
 ---
 name: windows-cleanup
-description: "Diagnose Windows slowdown and reclaim storage or reduce startup and background load with supported tools. Explicit invocation only; excludes registry optimization, debloating, incident response, hardware repair, and reset."
+description: "Diagnose Windows slowdown and reduce startup and background load with supported tools. Explicit invocation only; excludes freeing disk space, registry optimization, debloating, incident response, hardware repair, and reset."
 disable-model-invocation: true
 ---
 
 # Windows Cleanup
 
-Find the measured cause of a slowdown before trying to clean it. Keep assessment
+Find the measured cause of a slowdown before changing anything. Keep assessment
 read-only, preview exact targets and consequences, execute within applicable
 authority using supported Windows mechanisms, and verify the result.
+
+This skill measures free space only as a possible cause. For freeing space, name
+`storage-cleanup`, which the user invokes; do not plan or run deletions here.
 
 When invoked without a narrower symptom or requested action, default to a
 read-only orientation and baseline: identify the Windows version and management
@@ -45,7 +48,7 @@ after reporting the findings and an itemized plan that awaits confirmation.
   is unstable or unable to boot, or a required backup cannot be verified.
   Preserve evidence and hand off to the appropriate recovery, security, or
   hardware workflow. Do not confuse this health warning with Storage's red
-  capacity bar, which indicates low free space and remains within this workflow.
+  capacity bar, which only indicates low free space.
 - Never request, display, log, or persist a BitLocker recovery key. Ask only
   whether an accessible backup of the key has been verified when the proposed
   work could affect boot, firmware, TPM, partitions, or recovery.
@@ -67,7 +70,6 @@ is involved. Verify version-sensitive operations against the installed system.
 3. Capture evidence relevant to the symptom while it is visible when practical.
    Select from these surfaces; a scoped request need not inspect all of them:
    - Task Manager CPU, memory, disk, and startup impact;
-   - Settings storage categories and Cleanup recommendations;
    - Windows Update history and current pending state;
    - Defender status and detection history, without starting a scan;
    - active power mode, Reliability Monitor, and narrowly time-correlated events;
@@ -88,9 +90,7 @@ cause. Distinguish the relevant possibilities:
 - sustained CPU, memory, or disk pressure from storage capacity;
 - startup and background load from interactive workload demand;
 - update, malware, corruption, power, or thermal symptoms;
-- ordinary storage consumption from a critical or failing device;
-- recoverable local copies from files whose deletion propagates to the cloud;
-- apparent component-store size from actual reclaimable component storage.
+- ordinary low free space from a critical or failing device.
 
 If the evidence points to unsupported hardware, a failing drive, an active
 security incident, boot failure, or an application-specific defect, report that
@@ -104,16 +104,14 @@ For every proposed action, show:
 | Field | Required detail |
 | --- | --- |
 | Evidence | The baseline observation that justifies the action |
-| Exact target | Category, setting, app, startup entry, drive, or command |
-| Expected benefit | Measured bytes or the specific pressure likely to improve |
-| Data effect | What is deleted, retained, disabled, repaired, or made online-only |
+| Exact target | Setting, app, startup entry, drive, or command |
+| Expected benefit | The specific pressure likely to improve |
+| Data effect | What is removed, retained, disabled, or repaired |
 | Risk and recovery | Reversibility, backup or restore prerequisite, and rollback |
 | Operational cost | Elevation, time, resource load, network use, and restart |
 
-Label estimates as estimates. Inventory Downloads, Recycle Bin, personal files,
-`Windows.old`, synced folders, and unused apps item by item; never absorb them
-into a generic temporary-files approval. Explain that disabling startup does not
-uninstall an app, while uninstalling may remove local app data and can require an
+Label estimates as estimates. Explain that disabling startup does not uninstall
+an app, while uninstalling may remove local app data and can require an
 installer, license, or account to reverse.
 
 Ask only about previewed actions whose targets or effects exceed existing
@@ -127,27 +125,24 @@ after their own prerequisites pass.
    differs materially from the preview. Reassess the target, effects, and safe
    preconditions; ask again only when the change exceeds existing authority.
 2. Prefer the smallest evidence-backed and most reversible supported mechanism:
-   Settings storage surfaces before raw file operations; disabling a measured
-   nonessential startup entry before uninstalling its app; OneDrive **Free up
-   space** before deleting a synced file; media-appropriate drive optimization
-   only after analysis shows a need.
+   disabling a measured nonessential startup entry before uninstalling its app;
+   media-appropriate drive optimization only after analysis shows a need.
 3. Apply one action class at a time. Record the prior setting, command result,
-   files or categories affected, actual bytes reclaimed, and restart requirement.
+   items affected, and restart requirement.
 4. Do not interrupt servicing, repair, scan, or drive operations. If an action
    fails, preserve its output and stop that branch instead of escalating to
    ownership changes, ACL changes, forced deletion, or a broader repair.
-5. Treat SFC, DISM repair, CHKDSK repair, component cleanup, Windows Update,
-   Defender scans, power changes, hibernation changes, and drive optimization as
-   distinct actions requiring applicable authority, not routine cleanup steps.
+5. Treat SFC, DISM repair, CHKDSK repair, Windows Update, Defender scans, power
+   changes, hibernation changes, and drive optimization as distinct actions
+   requiring applicable authority, not routine cleanup steps.
 6. Save work and explain a required restart. Proceed when existing authority
    covers its interruption; otherwise ask before restarting.
 
 ## Verify the outcome
 
 Repeat the relevant baseline under the same workload and after the same boot
-stage when possible. Compare exact free space, startup behavior, and resource
-pressure; inspect new Defender, Update, Reliability, or operation results only
-where relevant. Restore a reversible setting if the intended benefit did not
+stage when possible. Compare startup behavior and resource pressure; inspect new
+Defender, Update, Reliability, or operation results only where relevant. Restore a reversible setting if the intended benefit did not
 materialize, the prior state is still safe, and the authorized change includes
 that restoration; otherwise propose the rollback before applying it.
 
@@ -156,7 +151,7 @@ Finish by reporting:
 - findings and their evidence;
 - authorized actions completed and exact settings or targets retained;
 - measured results, separately from estimates;
-- restarts, recovery artifacts, or online-only files created;
+- restarts or recovery artifacts created;
 - failures, skipped actions, and risks that remain;
 - the next supported workflow when cleanup was not the actual remedy.
 
