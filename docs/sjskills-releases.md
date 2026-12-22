@@ -117,13 +117,14 @@ from seeded release metadata with network access blocked. A seeded registry
 cache stands in for the published registry: status uses it, `profiles` and
 `init` fall back to it with a stale warning, and `plan` fails because it never
 uses a cached registry. Linux runs source checks and
-cross-builds, not reconciliation tests. Main pushes run only the portable checks.
-Other Checks events also run Go vet and release unit tests on Linux.
+cross-builds, not reconciliation tests. Every Checks event runs the portable
+checks, Go vet and release unit tests on Linux. Pushes to `main` also exercise
+the native targets when they change Go, packaging, release or workflow files.
 PRs and merge groups targeting `dev` stay on Linux.
 Integration PRs to `main`, merge-queue runs targeting `main`, manual Checks
 runs and releases exercise every release target. Set the `required` job
-from `Checks` as the required branch check; there is no duplicate post-merge
-full matrix.
+from `Checks` as the required branch check. Merging a PR that changes those
+files repeats the matrix on the merged commit.
 
 The `Release sjskills` workflow verifies an existing tag and defaults to
 verification only. Its publication mode is restricted to the `main` workflow

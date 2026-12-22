@@ -101,8 +101,9 @@
   `python3.12 scripts/quick-check.py HEAD` for working changes.
 - Run `go vet ./...` and `go test ./...` after changing `cmd/` or `internal/`,
   and `python3 scripts/release_test.py` after changing release tooling.
-- Development PRs run on Linux. Main PRs and merge groups, manual checks
-  and releases also exercise native targets. See `docs/sjskills-releases.md`.
+- Development PRs run on Linux. Main PRs and merge groups, main pushes that
+  change Go or release files, manual checks and releases also exercise native
+  targets. See `docs/sjskills-releases.md`.
 - Inspect the skills this repo exposes with `bunx skills add ./skills --list`,
   or one skill with `bunx skills add ./skills/<skill-name> --list`.
   `bunx skills add . ...` does not work for this repo; do not document it.

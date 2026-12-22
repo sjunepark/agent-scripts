@@ -95,8 +95,8 @@ npm ci --prefix scripts/skill-docs --ignore-scripts --no-audit
 python3.12 scripts/quick-check.py HEAD
 ```
 
-On Windows use `py -3.12` in place of `python3.12`. The hook tests invoke
-Git Bash directly at `%ProgramFiles%\Git\bin\bash.exe`.
+On Windows use `py -3.12` or a later installed version in place of
+`python3.12`. The hook tests invoke Git Bash directly at `%ProgramFiles%\Git\bin\bash.exe`.
 
 Use `HEAD` for working changes, pass a base commit for a branch diff or
 omit the argument for the full inventory. The runner checks document

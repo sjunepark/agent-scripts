@@ -12,7 +12,7 @@ jobs:
   source:
     runs-on: ubuntu-24.04
     outputs:
-      native: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.base_ref == 'main') || (github.event_name == 'merge_group' && github.event.merge_group.base_ref == 'refs/heads/main') }}
+      native: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.base_ref == 'main') || (github.event_name == 'merge_group' && github.event.merge_group.base_ref == 'refs/heads/main') || steps.pushed.outputs.native == 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -30,10 +30,21 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
         run: python scripts/quick-check.py "$BASE"
       - name: Go and release checks
-        if: github.event_name != 'push'
         run: |
           go vet ./...
           python3 scripts/release_test.py
+      # Direct pushes skip the PR run. An unknown previous tip counts as changed.
+      - name: Detect pushed Go or release changes
+        id: pushed
+        if: github.event_name == 'push'
+        env:
+          BASE: ${{ github.event.before }}
+        run: |
+          if git diff --quiet "$BASE" HEAD -- cmd internal go.mod go.sum packaging 'scripts/*release*.py' .github/workflows; then
+            echo "native=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "native=true" >> "$GITHUB_OUTPUT"
+          fi
   artifacts:
     needs: source
     if: needs.source.outputs.native == 'true'
