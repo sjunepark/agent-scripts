@@ -1,0 +1,6 @@
+interface:
+  display_name: "Storage Cleanup"
+  short_description: "Reclaim disk space from build output and caches"
+  default_prompt: "Use $storage-cleanup to measure what takes disk space on this computer, starting with build output in my projects folder, and present a ranked cleanup plan without deleting anything."
+policy:
+  allow_implicit_invocation: false

@@ -24,6 +24,6 @@ if __name__ == "__main__":
         "scripts/audit-global-skills.test.js", "scripts/sjskills-hook.test.js",
         "scripts/plugin-hooks.test.js")
     run("node", "scripts/validate-skills", "--sizes", args.base)
-    for skill in ("github-pr", "pdf-to-markdown"):
+    for skill in ("github-pr", "pdf-to-markdown", "storage-cleanup"):
         run(sys.executable, "-B", "-X", "utf8", "-m", "unittest", "discover",
             "-s", f"skills/{skill}/evals", "-p", "test_*.py")

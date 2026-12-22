@@ -66,10 +66,13 @@ local and remote Git branches. It decides routine deletions from repository and
 PR evidence, preserves active or retained work, and asks only about consequential
 unresolved cases. It is included in the `dev` project profile.
 
-Use [$cleanup-projects](skills/cleanup-projects/SKILL.md) to reclaim disk space
-in a folder of local projects. It deletes verified build and dependency output,
-retires projects recoverable from their remotes, and asks item by item before
-removing work that exists only locally. It is included in the `dev` profile.
+Use [`$storage-cleanup`](skills/storage-cleanup/SKILL.md) in Codex or
+`/storage-cleanup` in Claude Code to reclaim disk space on macOS or Windows. It
+ranks build output, dependency folders and shared developer caches by size,
+deletes verified idle output, and asks before clearing recently used output or
+work that exists only locally. The fixed global baseline installs it for both
+apps. It runs only when invoked. `$windows-cleanup` covers slow PCs, and
+`$codex-cleanup` covers Codex data.
 
 Use [`$which-model`](skills/which-model/SKILL.md) in Codex or
 `/which-model` in Claude Code with a prompt or job description. It compares
