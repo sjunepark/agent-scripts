@@ -65,15 +65,19 @@ Project instructions take precedence over these defaults.
 
 ## Browser and desktop control
 
-- When the user says "my Chrome", asks about an open tab or needs a site they
-  are signed in to, use their real Chrome on this computer, not the app's
-  built-in browser. If no Chrome connection works, say so first. Use computer
-  use on that window only if the user agrees.
+- In T3 Code on macOS and Windows, use its built-in browser, including for
+  sites the user is signed in to. Choose the profile that holds their logins;
+  new tabs may open in a different one. Logins are separate on each machine.
+- Use their real Chrome only when they say "my Chrome", ask about a tab open
+  there, the site refuses the built-in browser, or the session has no built-in
+  browser. If no Chrome connection works, say so first. Use computer use on
+  that window only if the user agrees.
 - When a task needs Chrome or desktop control this session lacks, finish the
   rest and offer to hand that part over. In T3 Code, try a Claude thread for
   Chrome and a Codex thread for desktop control. Otherwise write a
   self-contained prompt for the ChatGPT or Claude desktop app.
-- Leave sign-ins to the user.
+- Leave sign-ins to the user. If a site is signed out, ask them to sign in
+  within that browser profile.
 
 ## Tools
 
