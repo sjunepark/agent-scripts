@@ -13,7 +13,7 @@ test("the catalog hook checks supporting links, direct pointers and invocation w
   const root = fs.mkdtempSync(path.join(tmp, "validate-skills-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   for (const file of ["scripts/validate-skills", "scripts/lib", "scripts/skill-docs/size.js",
-    "skills", "skill-registry.json"]) {
+    "skills", "skill-registry.json", "global-agent-instructions"]) {
     fs.cpSync(path.join(source, file), path.join(root, file), { recursive: true });
   }
   const check = () => spawnSync(process.execPath, ["scripts/validate-skills"], { cwd: root, encoding: "utf8" });
