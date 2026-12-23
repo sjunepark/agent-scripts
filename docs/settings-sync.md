@@ -30,8 +30,8 @@ readlink ~/.codex/AGENTS.md
 readlink ~/.claude/CLAUDE.md
 ```
 
-The intended instruction targets are the generated files under this
-repository's `global-agent-instructions/` directory. Chezmoi may own a
+The intended instruction target for both agents is
+`global-agent-instructions/instructions.md` in this repository. Chezmoi may own a
 pointer, but it must not own the live harness runtime directory that contains
 it.
 
@@ -214,10 +214,21 @@ for that plan; its former profile and mutation arguments are retired.
 ## Global Agent Instructions
 
 The [global instruction directory](../global-agent-instructions/README.md)
-owns the source-file mapping and editing policy. Point each agent's user-level
-configuration symlink at the corresponding file in this checkout.
+owns the instruction file and editing policy. Point both agents' user-level
+symlinks at `instructions.md` in this checkout. Creating a symlink on Windows
+needs an elevated prompt unless Developer Mode is on.
 Pointer ownership may vary by machine; use the inspection commands above to
 identify whether chezmoi or explicit local setup owns each one before editing.
+
+Set two user-level options so that neither agent skips a project's instructions:
+
+- `~/.claude/settings.json`: set
+  `pluginConfigs["cc-plugin-agents-md@builtin"].options.instructionFiles` to
+  `"claude-md-and-agents-md"`. By default, a `CLAUDE.md` in or above the working
+  folder hides every `AGENTS.md` from Claude Code.
+- `~/.codex/config.toml`: set the top-level key
+  `project_doc_fallback_filenames = ["CLAUDE.md"]`. Codex then reads `CLAUDE.md`
+  in a folder that has no `AGENTS.md`.
 
 Published skill copies follow the separate installation workflow above; they
 are not updated by editing global instruction sources.

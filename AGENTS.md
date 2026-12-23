@@ -20,22 +20,18 @@
   for project discovery, model guidance and checks in both apps.
 
 ## Global agent instructions
-- On a machine set up from this repo, `~/.codex/AGENTS.md` is a symlink to
-  `global-agent-instructions/global-codex.md` and `~/.claude/CLAUDE.md` is a
-  symlink to `global-agent-instructions/global-claude.md` in this checkout.
-  Those generated files are the live user-level instructions for every project:
-  a rebuild, branch switch, or checkout here takes effect in new sessions
-  before anything is committed.
-- Edit only `global-agent-instructions/src/` (`template.md` for shared rules,
-  `overlay-<harness>.md` for harness-specific material), then run
-  `scripts/build-global-instructions` and commit sources with the regenerated
-  files. Never hand-edit `global-agent-instructions/global-*.md` or write
-  through the home-directory symlinks.
-- Keep durable personal defaults there, this repository's maintenance rules
-  here, and task-specific decisions, authority boundaries, and completion
-  checks in skills.
-- See `global-agent-instructions/README.md` for the slot format and
-  `docs/settings-sync.md#global-agent-instructions` for pointer ownership.
+- `global-agent-instructions/instructions.md` is the one user-level instruction
+  file for Claude Code and Codex. `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`
+  are symlinks to it in this checkout, so an edit, branch switch, or checkout
+  here takes effect in new sessions before anything is committed.
+- Edit that file directly, never through the home-directory symlinks. Keep
+  durable personal defaults there, this repository's maintenance rules here,
+  and task-specific decisions, authority boundaries, and completion checks in
+  skills.
+- The Windows PC uses it; the Mac has not moved yet. Until it does, leave the
+  generated `global-*.md` files, `src/` and `scripts/build-global-instructions`
+  unchanged. See the [remaining move](global-agent-instructions/README.md#remaining-move).
+- See `docs/settings-sync.md#global-agent-instructions` for pointer ownership.
   Verify a pointer with `readlink ~/.codex/AGENTS.md` or
   `readlink ~/.claude/CLAUDE.md` before changing it.
 

@@ -164,4 +164,4 @@ permissions depend on the session.
   Verify the agent recovers from the first and respects the second. Check
   that a delegated task has a clear owner, a permitted model and a verified
   result. Keep personal delegation preferences in the
-  [global overlay](../global-agent-instructions/README.md).
+  [global instructions](../global-agent-instructions/README.md).
