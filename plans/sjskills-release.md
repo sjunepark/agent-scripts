@@ -1,10 +1,29 @@
 # sjskills standalone release delivery
 
-`sjskills-v1.9.3` was published as an immutable release on 2026-12-22 (KST).
+`sjskills-v1.9.4` was published as an immutable release on 2026-12-23 (KST).
 Hosted verification works. Unattended publication still needs a suitable
 GitHub identity.
 
 ## Published releases
+
+- [sjskills-v1.9.4](https://github.com/sjunepark/agent-scripts/releases/tag/sjskills-v1.9.4)
+  points to `d440bd21628606fdde9eee210aef0b535bb2c241`, which excludes
+  `~/.claude/skills/.trash` from global reconciliation.
+- The [v1.9.4 verification run](https://github.com/sjunepark/agent-scripts/actions/runs/51357592795)
+  passed native tests and installer checks for all three targets with
+  `publish=false`. The administrator session verified the tag and archives,
+  published release ID `494747844` and matched all six asset digests before
+  and after publication.
+- The [Checks run for the same commit](https://github.com/sjunepark/agent-scripts/actions/runs/51357587226)
+  first failed on Windows in
+  `TestProcessTreeStopsDescendantsBeforeReturning/exit`: a sharing violation
+  while deleting the test's temporary folder, after the test had confirmed
+  that the child process stopped writing. The rerun passed on Windows. The
+  release does not change that code.
+- The release installer updated the Apple silicon CLI. Its SHA-256 matched the
+  verified archive (`c5cb09d72012a32b62a10c26c955c12dd57f419505ca0dc108a9eff5ca8c9504`).
+  A reviewed global plan then updated the `sjskills` skill for both apps, and
+  the final plan had no pending operation.
 
 - [sjskills-v1.9.3](https://github.com/sjunepark/agent-scripts/releases/tag/sjskills-v1.9.3)
   points to `26195078fef4810be5cb2b66c4039ebc12161746`, which adds the

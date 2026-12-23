@@ -1,7 +1,7 @@
 # sjskills releases
 
-[sjskills v1.9.3](https://github.com/sjunepark/agent-scripts/releases/tag/sjskills-v1.9.3)
-warns when the nearest `sjskills.toml` is outside the current Git repository.
+[sjskills v1.9.4](https://github.com/sjunepark/agent-scripts/releases/tag/sjskills-v1.9.4)
+leaves Claude's `~/.claude/skills/.trash` in place instead of blocking global sync.
 The immutable release passed native tests and installer checks on macOS
 Intel, macOS Apple silicon, and Windows x64. The
 [delivery record](../plans/sjskills-release.md) records publication evidence and
