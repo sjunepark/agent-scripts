@@ -18,15 +18,3 @@ its loaded instructions before relying on the new behavior.
 For machine-specific pointer ownership, verification and the settings that load
 project instruction files, see
 [settings synchronization](../docs/settings-sync.md#global-agent-instructions).
-
-## Remaining move
-
-The Windows PC uses `instructions.md`. The Mac has not moved from the earlier
-generated files, [global-claude.md](global-claude.md) and
-[global-codex.md](global-codex.md), so leave them unchanged and make rule
-changes only in `instructions.md`.
-
-After the Mac's links point to `instructions.md`, delete the generated files,
-`src/`, `scripts/build-global-instructions`, `scripts/lib/global-instructions.js`
-and its test, and remove their use in `scripts/validate-skills` and
-`scripts/quick-check.py`. Then delete this section.

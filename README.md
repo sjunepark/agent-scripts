@@ -17,8 +17,8 @@ rubrics, recipes, or factual references.
 - `AGENTS.md`: maintenance instructions for this repository.
 - `bin/` when present: stable user-facing commands intended to be on `PATH` or
   symlinked into `~/.local/bin`.
-- [global-agent-instructions/](global-agent-instructions/README.md): personal
-  instruction sources symlinked from each agent's user-level configuration.
+- [global-agent-instructions/](global-agent-instructions/README.md): the
+  personal instruction file symlinked from each agent's user-level configuration.
 - `plugins/`: plugin source for [both desktops](#desktop-plugins-and-hooks).
 - `.agents/plugins/marketplace.json`: repo-local Codex plugin marketplace.
 - `.claude-plugin/marketplace.json`: Claude Code plugin marketplace.
@@ -112,7 +112,7 @@ On Windows use `py -3.12` or a later installed version in place of
 
 Use `HEAD` for working changes, pass a base commit for a branch diff or
 omit the argument for the full inventory. The runner checks document
-structure, the registry, global instructions, audit wrapper and plugin
+structure, the registry, audit wrapper and plugin
 hooks, then validates the catalog and runs the offline GitHub feedback
 collector and PDF conversion tests.
 Those suites use synthetic inputs and stand-ins for GitHub and the converter.

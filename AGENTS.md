@@ -28,9 +28,6 @@
   durable personal defaults there, this repository's maintenance rules here,
   and task-specific decisions, authority boundaries, and completion checks in
   skills.
-- The Windows PC uses it; the Mac has not moved yet. Until it does, leave the
-  generated `global-*.md` files, `src/` and `scripts/build-global-instructions`
-  unchanged. See the [remaining move](global-agent-instructions/README.md#remaining-move).
 - See `docs/settings-sync.md#global-agent-instructions` for pointer ownership.
   Verify a pointer with `readlink ~/.codex/AGENTS.md` or
   `readlink ~/.claude/CLAUDE.md` before changing it.
@@ -89,8 +86,8 @@
   retired.
 
 ## Validation
-- Run `scripts/validate-skills` after changing skills, the registry, or global
-  instructions. `git config core.hooksPath hooks` enables it as a pre-commit
+- Run `scripts/validate-skills` after changing skills or the registry.
+  `git config core.hooksPath hooks` enables it as a pre-commit
   hook.
 - Run [portable checks](README.md#validation) with
   `npm ci --prefix scripts/skill-docs --ignore-scripts --no-audit` then
