@@ -434,6 +434,11 @@
       "mode": "copy"
     },
     {
+      "name": "t3-settings-sync",
+      "source": "agent-scripts",
+      "manager": "none"
+    },
+    {
       "name": "tf-basic-data-prep",
       "source": "kicpa",
       "manager": "skills-cli",

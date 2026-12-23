@@ -1,0 +1,6 @@
+interface:
+  display_name: "T3 Code Settings Sync"
+  short_description: "Compare and merge T3 Code preferences across machines"
+  default_prompt: "Use $t3-settings-sync to compare my Mac and Windows T3 Code preferences and suggest what to sync without changing either machine."
+policy:
+  allow_implicit_invocation: false

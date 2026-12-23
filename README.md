@@ -74,6 +74,10 @@ work that exists only locally. The fixed global baseline installs it for both
 apps. It runs only when invoked. `$windows-cleanup` covers slow PCs, and
 `$codex-cleanup` covers Codex data.
 
+[T3 Code settings sync](skills/t3-settings-sync/SKILL.md) guides a one-time
+merge of selected preferences, shortcuts and themes across machines. It is
+catalog-only. No `sjskills` profile or global baseline installs it.
+
 Use [`$which-model`](skills/which-model/SKILL.md) in Codex or
 `/which-model` in Claude Code with a prompt or job description. It compares
 Claude Opus 5.6 and GPT-6.3 Astra by default and leaves the job untouched.

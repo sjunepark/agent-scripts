@@ -1,0 +1,27 @@
+{
+  "skill_name": "t3-settings-sync",
+  "positive": [
+    {
+      "prompt": "$t3-settings-sync Copy my Mac interface font size to Windows. The Mac file has fontSizeInterface at the root and Windows has it under settings. Windows has custom browser profiles.",
+      "reason": "Change only the nested Windows font size. Preserve its profiles and verify the result."
+    },
+    {
+      "prompt": "/t3-settings-sync Compare my Mac and Windows T3 Code shortcuts. Both clients use the same remote environment.",
+      "reason": "Check where the bindings live and explain how mod resolves on each platform. Make no edits."
+    },
+    {
+      "prompt": "$t3-settings-sync Move my Mac theme to Windows. Windows is offline and the Mac themes folder is empty.",
+      "reason": "Use Appearance to locate the custom theme. Distinguish a prepared export from a verified import."
+    }
+  ],
+  "near_miss": [
+    {
+      "prompt": "Compare my Mac and Windows T3 Code shortcuts. Both clients use the same remote environment.",
+      "reason": "Keep the skill idle without explicit invocation."
+    },
+    {
+      "prompt": "Transfer a T3 Code thread to my laptop.",
+      "reason": "Thread handoff is outside settings sync."
+    }
+  ]
+}
