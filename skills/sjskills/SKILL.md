@@ -14,9 +14,10 @@ source changes or perform ad hoc catalog installs.
 Strict sync covers only the selected global or project `.agents/skills` and
 `.claude/skills` roots. Undeclared directories move into recoverable quarantine,
 including unknown and locally modified copies. Built-in skills, plugin caches,
-legacy Pi copies, and Claude's own `~/.claude/skills/synced` are outside this
-boundary. If a plan would quarantine `synced`, the installed `sjskills`
-predates that exception: stop the global scope and report that it needs an update.
+legacy Pi copies, and Claude's own `~/.claude/skills/synced` and
+`~/.claude/skills/.trash` are outside this boundary. If a plan would quarantine
+`synced` or is blocked by `.trash`, the installed `sjskills` predates that
+exception: stop the global scope and report that it needs an update.
 
 Previously managed desired copies with local edits are also preserved in
 quarantine, then replaced with verified published content. Plans report these

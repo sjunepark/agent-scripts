@@ -187,10 +187,11 @@ func TestGlobalStrictRemovalRestoresModifiedCopyWithoutOwnership(t *testing.T) {
 	}
 }
 
-func TestGlobalApplyLeavesClaudeSyncedSkillsInPlace(t *testing.T) {
+func TestGlobalApplyLeavesClaudeAccountSkillFoldersInPlace(t *testing.T) {
 	session := newGlobalApplyFixture(t)
 	synced := writeGlobalSkill(t, session.Layout.ClaudeSyncedSkillsPath, "docx", "account skill\n")
-	// The exception is one exact path: the same name in .agents and other
+	replaced := writeGlobalSkill(t, filepath.Join(session.Layout.ClaudeSkillsTrashPath, "1797999573095-26826-9lrWV5"), "docx", "replaced account skill\n")
+	// Each exception is one exact path: the same name in .agents and other
 	// undeclared Claude skills still leave the managed roots.
 	writeGlobalSkill(t, session.Layout.AgentsSkillsPath, "synced", "extra\n")
 	writeGlobalSkill(t, session.Layout.ClaudeSkillsPath, "undeclared", "extra\n")
@@ -217,9 +218,21 @@ func TestGlobalApplyLeavesClaudeSyncedSkillsInPlace(t *testing.T) {
 	if got := hashSkillAt(t, filepath.Join(session.Layout.ClaudeSyncedSkillsPath, "docx")); got != synced {
 		t.Fatalf("synced skill changed: %#v", got)
 	}
+	if got := hashSkillAt(t, filepath.Join(session.Layout.ClaudeSkillsTrashPath, "1797999573095-26826-9lrWV5", "docx")); got != replaced {
+		t.Fatalf("replaced account skill changed: %#v", got)
+	}
 	for _, path := range []string{filepath.Join(session.Layout.AgentsSkillsPath, "synced"), filepath.Join(session.Layout.ClaudeSkillsPath, "undeclared")} {
 		if _, err := os.Lstat(path); !os.IsNotExist(err) {
 			t.Fatalf("undeclared copy stayed active at %s: %v", path, err)
 		}
+	}
+	// .trash is not a portable skill name, so outside the exact path it blocks.
+	writeGlobalSkill(t, filepath.Join(session.Layout.AgentsSkillsPath, ".trash"), "docx", "extra\n")
+	inventory, err = InspectGlobal(session.Layout)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(inventory.Problems) != 1 || inventory.Problems[0].Target != TargetAgents || inventory.Problems[0].Name != ".trash" {
+		t.Fatalf("problems = %#v", inventory.Problems)
 	}
 }

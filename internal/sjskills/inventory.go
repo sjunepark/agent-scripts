@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -137,7 +138,7 @@ func InspectProject(layout DerivedLayout) (ProjectInventory, error) {
 		{target: TargetAgents, path: layout.AgentsSkillsPath},
 		{target: TargetClaude, path: layout.ClaudeSkillsPath},
 	} {
-		rootInventory := inspectProjectSkillsRoot(root, modeled.target, modeled.path, "")
+		rootInventory := inspectProjectSkillsRoot(root, modeled.target, modeled.path)
 		inventory.Roots = append(inventory.Roots, rootInventory)
 		inventory.Problems = append(inventory.Problems, rootInventory.Problems...)
 	}
@@ -316,9 +317,9 @@ func proveInspectionPath(boundary, candidate string) inspectedPath {
 	return result
 }
 
-// inspectProjectSkillsRoot inventories every child of path except protectedPath,
-// a location another tool owns; it is omitted without being read or hashed.
-func inspectProjectSkillsRoot(boundary string, target Target, path, protectedPath string) ProjectSkillsRootInventory {
+// inspectProjectSkillsRoot inventories every child of path except protectedPaths,
+// locations another tool owns; they are omitted without being read or hashed.
+func inspectProjectSkillsRoot(boundary string, target Target, path string, protectedPaths ...string) ProjectSkillsRootInventory {
 	root := ProjectSkillsRootInventory{
 		Target:   target,
 		Path:     path,
@@ -367,7 +368,7 @@ func inspectProjectSkillsRoot(boundary string, target Target, path, protectedPat
 	for _, directoryEntry := range entries {
 		name := directoryEntry.Name()
 		entryPath := filepath.Join(path, name)
-		if entryPath == protectedPath {
+		if slices.Contains(protectedPaths, entryPath) {
 			continue
 		}
 		entry := inspectProjectEntry(target, entryPath, name)

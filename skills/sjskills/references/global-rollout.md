@@ -68,8 +68,8 @@ a rebuilding wrapper, direct Skills CLI installs, `--all`, or manual root copies
 Success requires the final plan to contain no install, update, quarantine, or
 blocked operation. Retain the evidence and every reported quarantine identifier.
 Built-in skills, plugin caches, vendor metadata, backups outside managed roots,
-legacy Pi copies, and `~/.claude/skills/synced` remain outside this
-reconciliation.
+legacy Pi copies, `~/.claude/skills/synced`, and `~/.claude/skills/.trash`
+remain outside this reconciliation.
 
 ## Drift and recovery
 

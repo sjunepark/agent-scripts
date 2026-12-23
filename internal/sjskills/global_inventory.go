@@ -96,7 +96,7 @@ func InspectGlobal(layout GlobalLayout) (GlobalInventory, error) {
 		StateTrusted:     true,
 		ProvenanceFormat: GlobalProvenanceMissing,
 		Problems:         make([]InventoryProblem, 0),
-		Protected:        make([]GlobalProtectedLocation, 0, 6),
+		Protected:        make([]GlobalProtectedLocation, 0, 7),
 	}
 	for _, modeled := range []struct {
 		target Target
@@ -105,7 +105,7 @@ func InspectGlobal(layout GlobalLayout) (GlobalInventory, error) {
 		{target: TargetAgents, path: layout.AgentsSkillsPath},
 		{target: TargetClaude, path: layout.ClaudeSkillsPath},
 	} {
-		root := inspectProjectSkillsRoot(home, modeled.target, modeled.path, layout.ClaudeSyncedSkillsPath)
+		root := inspectProjectSkillsRoot(home, modeled.target, modeled.path, layout.ClaudeSyncedSkillsPath, layout.ClaudeSkillsTrashPath)
 		inventory.Roots = append(inventory.Roots, root)
 		inventory.Problems = append(inventory.Problems, root.Problems...)
 	}
@@ -134,6 +134,7 @@ func InspectGlobal(layout GlobalLayout) (GlobalInventory, error) {
 		{id: "codex-plugin-cache", kind: GlobalLocationCache, path: layout.CodexPluginCachePath, directory: true},
 		{id: "codex-system", kind: GlobalLocationRuntime, path: layout.CodexSystemSkillsPath, directory: true},
 		{id: "claude-synced", kind: GlobalLocationRuntime, path: layout.ClaudeSyncedSkillsPath, directory: true},
+		{id: "claude-trash", kind: GlobalLocationRuntime, path: layout.ClaudeSkillsTrashPath, directory: true},
 	} {
 		location := inspectGlobalProtectedLocation(home, protected.id, protected.kind, protected.path, protected.directory)
 		inventory.Protected = append(inventory.Protected, location)
@@ -161,7 +162,8 @@ func establishGlobalInspectionBoundary(layout GlobalLayout) (string, error) {
 		!sameInspectionPath(layout.LegacyQuarantinePath, expected.LegacyQuarantinePath) ||
 		!sameInspectionPath(layout.CodexSystemSkillsPath, expected.CodexSystemSkillsPath) ||
 		!sameInspectionPath(layout.CodexPluginCachePath, expected.CodexPluginCachePath) ||
-		!sameInspectionPath(layout.ClaudeSyncedSkillsPath, expected.ClaudeSyncedSkillsPath) {
+		!sameInspectionPath(layout.ClaudeSyncedSkillsPath, expected.ClaudeSyncedSkillsPath) ||
+		!sameInspectionPath(layout.ClaudeSkillsTrashPath, expected.ClaudeSkillsTrashPath) {
 		return "", inspectionBoundaryError(IssuePathEscape, "global layout does not match the selected home")
 	}
 	info, err := os.Lstat(layout.Home)

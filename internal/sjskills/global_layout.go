@@ -30,9 +30,11 @@ type GlobalLayout struct {
 	LegacyQuarantinePath  string
 	CodexSystemSkillsPath string
 	CodexPluginCachePath  string
-	// ClaudeSyncedSkillsPath sits inside ClaudeSkillsPath but belongs to Claude,
-	// which refreshes account skills there. Inspection never treats it as a skill.
+	// ClaudeSyncedSkillsPath and ClaudeSkillsTrashPath sit inside ClaudeSkillsPath
+	// but belong to Claude, which refreshes account skills in the first and moves
+	// the copies it replaces to the second. Inspection never treats them as skills.
 	ClaudeSyncedSkillsPath string
+	ClaudeSkillsTrashPath  string
 }
 
 // LayoutForGlobal derives the complete fixed global boundary without touching
@@ -59,6 +61,7 @@ func LayoutForGlobal(home string) (GlobalLayout, error) {
 		CodexSystemSkillsPath:  filepath.Join(home, ".codex", ManagedSkillsDirectoryName, ".system"),
 		CodexPluginCachePath:   filepath.Join(home, ".codex", "plugins", "cache"),
 		ClaudeSyncedSkillsPath: filepath.Join(home, string(TargetClaude), ManagedSkillsDirectoryName, "synced"),
+		ClaudeSkillsTrashPath:  filepath.Join(home, string(TargetClaude), ManagedSkillsDirectoryName, ".trash"),
 	}
 	for label, candidate := range map[string]string{
 		"agents skills":        layout.AgentsSkillsPath,
@@ -73,6 +76,7 @@ func LayoutForGlobal(home string) (GlobalLayout, error) {
 		"codex system skills":  layout.CodexSystemSkillsPath,
 		"codex plugin cache":   layout.CodexPluginCachePath,
 		"claude synced skills": layout.ClaudeSyncedSkillsPath,
+		"claude skills trash":  layout.ClaudeSkillsTrashPath,
 	} {
 		if !pathWithin(home, candidate) || sameInspectionPath(home, candidate) {
 			return GlobalLayout{}, &ValidationErrors{Issues: []Issue{{
