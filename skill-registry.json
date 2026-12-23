@@ -68,6 +68,7 @@
         "mus-sampling",
         "pbc",
         "ppa",
+        "ppt",
         "ppt-hanul",
         "render-markdown-pdf",
         "report-prose-review",
@@ -370,6 +371,12 @@
     },
     {
       "name": "ppa",
+      "source": "kicpa",
+      "manager": "skills-cli",
+      "mode": "copy"
+    },
+    {
+      "name": "ppt",
       "source": "kicpa",
       "manager": "skills-cli",
       "mode": "copy"
