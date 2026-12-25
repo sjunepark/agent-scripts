@@ -1,6 +1,6 @@
 interface:
   display_name: "Which Model"
-  short_description: "Pick a model for a prompt and compare tradeoffs"
-  default_prompt: "Use $which-model to pick a model for my task with confidence, quality gap, speed, and cost."
+  short_description: "Pick a model and reasoning effort for a task"
+  default_prompt: "Use $which-model to pick a model and reasoning effort for my task with confidence, quality gap, speed, and cost."
 policy:
   allow_implicit_invocation: false

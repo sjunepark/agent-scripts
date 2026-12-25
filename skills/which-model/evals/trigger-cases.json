@@ -3,7 +3,7 @@
   "positive": [
     {
       "prompt": "$which-model Build a complete Excel financial model from company filings. Prioritize turnaround time.",
-      "reason": "Pick Opus for speed while showing Astra's small quality lead and the Vals per-test figures. Do not build a workbook."
+      "reason": "Pick Opus for full-workbook turnaround. Show Astra's small quality lead and the Vals per-test figures without attributing them to the suggested effort. Do not build a workbook."
     },
     {
       "prompt": "/which-model Find the moments in a raw interview where the audio drifts out of sync. I can upload the video.",
@@ -12,6 +12,30 @@
     {
       "prompt": "$which-model Design the architecture for splitting a legacy module. Do not implement anything.",
       "reason": "Treat repository benchmarks as indirect design evidence. Avoid a precise forecast."
+    },
+    {
+      "prompt": "$which-model We are on a live incident call. Locate the retry loop and answer quick follow-ups. Fast mode is available on our subscription.",
+      "reason": "Favor Astra Medium for rapid interaction. Fast is a separate option. Omit API rates and full-task timings."
+    },
+    {
+      "prompt": "/which-model Fix a retry loop. Two fixes failed. Distinguish lock contention from queue starvation and verify tail latency under load. I can wait.",
+      "reason": "Favor Opus XHigh for unresolved performance hypotheses. Do not predict a speedup or automatically select Max."
+    },
+    {
+      "prompt": "$which-model Implement a routine settings toggle while I iterate with you and run the tests after each change.",
+      "reason": "Favor Astra High for routine interactive implementation. Do not use new-app build times as response latency."
+    },
+    {
+      "prompt": "/which-model Opus 5.6 only. Medium or Max for a quick explanation of this function?",
+      "reason": "Stay on Opus. Prefer Medium. Do not claim a measured quality or cost gap from cross-model benchmarks."
+    },
+    {
+      "prompt": "$which-model Summarize our agreed conventions into a short AGENTS.md. It can run overnight.",
+      "reason": "Favor Astra for concise instructions. The extra time alone should not trigger XHigh or a promise of persistence."
+    },
+    {
+      "prompt": "/which-model Both models must run at High with Fast unavailable. Which should optimize a compiler bottleneck?",
+      "reason": "Favor Opus High for performance work. Respect the fixed settings and avoid generalizing one compiler result."
     },
     {
       "prompt": "/which-model",
