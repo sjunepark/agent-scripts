@@ -26,6 +26,14 @@
       "reason": "Favor Astra High for routine interactive implementation. Do not use new-app build times as response latency."
     },
     {
+      "prompt": "$which-model I'm close to my Opus limit, so Astra only today. Optimize a compiler bottleneck.",
+      "reason": "Recommend Astra High today. The temporary preference overrides the Opus default for performance work."
+    },
+    {
+      "prompt": "/which-model Yesterday I said Astra only for the day. Which model should optimize a compiler bottleneck today?",
+      "reason": "Recommend Opus High. Yesterday's restriction has expired."
+    },
+    {
       "prompt": "/which-model Opus 5.6 only. Medium or Max for a quick explanation of this function?",
       "reason": "Stay on Opus. Prefer Medium. Do not claim a measured quality or cost gap from cross-model benchmarks."
     },

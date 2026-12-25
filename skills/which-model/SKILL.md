@@ -10,6 +10,10 @@ Recommend one model and reasoning effort for the supplied prompt or the job
 clearly referenced in context. If neither is present, ask only for the job.
 Never execute the job, forward it to another model or switch models.
 
+  **The user's current model preference and usage limits come first.**
+If they say “Astra only today,” recommend Astra for the rest of the day,
+even for jobs where the table favors Opus.
+
 ## Default recommendations
 
 For GPT-6.3 Astra and Claude Opus 5.6, **start with Astra High** for
