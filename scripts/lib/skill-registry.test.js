@@ -50,6 +50,7 @@ test("version 5 resolves one fixed global baseline with target exceptions", () =
     entries.map((entry) => entry.name),
     [
       "codex-cleanup",
+      "impeccable",
       "pdf-to-markdown",
       "pushover",
       "sjskills",
@@ -64,9 +65,9 @@ test("version 5 resolves one fixed global baseline with target exceptions", () =
   assert.ok(entries.every((entry) => entry.manager === "skills-cli" && entry.mode === "copy"));
 });
 
-test("dev installs Impeccable for both Codex and Claude Code", () => {
+test("the global baseline installs Impeccable for both Codex and Claude Code", () => {
   const registry = liveRegistry();
-  assert.ok(registry.profiles.dev.skills.includes("impeccable"));
+  assert.ok(!registry.profiles.dev.skills.includes("impeccable"));
   const skill = registry.skills.find((entry) => entry.name === "impeccable");
   assert.equal(registry.sources[skill.source].location, "pbakaus/impeccable");
   assert.equal(skill.manager, "skills-cli");

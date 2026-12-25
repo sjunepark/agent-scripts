@@ -10,6 +10,7 @@
   "global": {
     "baseline": [
       "codex-cleanup",
+      "impeccable",
       "pdf-to-markdown",
       "pushover",
       "sjskills",
@@ -27,7 +28,6 @@
         "explore-repo",
         "github-pr",
         "harmonize-docs",
-        "impeccable",
         "merge-branch"
       ]
     },
