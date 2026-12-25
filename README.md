@@ -61,6 +61,14 @@ Use [`$harmonize-docs`](skills/harmonize-docs/SKILL.md) for a repository-wide
 documentation review or specify `changes` to reconcile docs for the current
 change set. Invoke it explicitly in the `dev` profile.
 
+Use [`$teach-project`](skills/teach-project/SKILL.md) in Codex or
+`/teach-project` in Claude Code for an English HTML guide to a project.
+It teaches the architecture, technology stack, data structures and algorithms
+through diagrams and worked examples. Name a Git revision or use the default,
+`HEAD`. The lesson in `docs/learning/architecture.html` records that commit
+and stays separate from ongoing documentation updates.
+Invoke it explicitly in the `dev` profile.
+
 Use [$cleanup-branches](skills/cleanup-branches/SKILL.md) to clean completed
 local and remote Git branches. It decides routine deletions from repository and
 PR evidence, preserves active or retained work, and asks only about consequential

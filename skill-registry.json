@@ -28,7 +28,8 @@
         "explore-repo",
         "github-pr",
         "harmonize-docs",
-        "merge-branch"
+        "merge-branch",
+        "teach-project"
       ]
     },
     "go": {
@@ -444,6 +445,12 @@
       "name": "t3-settings-sync",
       "source": "agent-scripts",
       "manager": "none"
+    },
+    {
+      "name": "teach-project",
+      "source": "agent-scripts",
+      "manager": "skills-cli",
+      "mode": "copy"
     },
     {
       "name": "tf-basic-data-prep",

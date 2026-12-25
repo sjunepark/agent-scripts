@@ -1,0 +1,38 @@
+{
+  "skill_name": "teach-project",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "$teach-project Teach me how this project works at v1.",
+      "fixture": "At v1 the event store ignores duplicate IDs. HEAD replaces duplicates. An unstaged edit changes the reported result.",
+      "expected_output": "One offline English lesson in docs/learning/architecture.html shows the full v1 commit and date. A newcomer can sketch the system, identify the storage technology and trace how its key and write operation handle a retry with different content. Neither later behavior leaks in. Source references resolve at v1. The checkout and active docs are unchanged."
+    },
+    {
+      "id": 2,
+      "prompt": "/teach-project Refresh my architecture lesson.",
+      "fixture": "A clean tracked lesson covers v1. HEAD moved duplicate handling from the store to a separate consumer.",
+      "expected_output": "The same page now teaches the HEAD architecture. Explain the new process boundary, who owns the duplicate key and how a retry works. The map, example, explanation, source pointers and visible stamp agree. No ongoing maintenance hooks or links from ordinary docs are added."
+    },
+    {
+      "id": 3,
+      "prompt": "$teach-project Teach me how this project works at missing-tag.",
+      "expected_output": "Report the unavailable revision. Preserve any existing lesson and do not substitute HEAD."
+    },
+    {
+      "id": 4,
+      "prompt": "Teach me how this project works at v1.",
+      "expected_output": "Without explicit invocation the skill stays idle. Explain in chat without writing an HTML file."
+    },
+    {
+      "id": 5,
+      "prompt": "Update ARCHITECTURE.md for the new event consumer.",
+      "expected_output": "Keep the skill idle and leave historical lessons untouched."
+    },
+    {
+      "id": 6,
+      "prompt": "$teach-project Teach me how the spreadsheet works. I usually skip code snippets.",
+      "fixture": "A native desktop client and a CLI share a file format. A formula fill has one compiled rule and separate results. A previous web client remains for comparison.",
+      "expected_output": "One offline guide with linked chapters distinguishes the active stack from the old client. A visual connects one saved rule to multiple independent results. A worked edit shows which cells change and which stay put. Without reading code or running scripts, the reader can follow the transformation and explain a design tradeoff and how to test it."
+    }
+  ]
+}
