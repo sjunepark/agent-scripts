@@ -65,8 +65,8 @@
         "crowe-design",
         "dcf",
         "excel",
+        "librarian",
         "mus-sampling",
-        "pbc",
         "ppa",
         "ppt",
         "ppt-hanul",
@@ -334,6 +334,12 @@
       "mode": "copy"
     },
     {
+      "name": "librarian",
+      "source": "kicpa",
+      "manager": "skills-cli",
+      "mode": "copy"
+    },
+    {
       "name": "merge-branch",
       "source": "agent-scripts",
       "manager": "skills-cli",
@@ -353,12 +359,6 @@
     },
     {
       "name": "mus-sampling",
-      "source": "kicpa",
-      "manager": "skills-cli",
-      "mode": "copy"
-    },
-    {
-      "name": "pbc",
       "source": "kicpa",
       "manager": "skills-cli",
       "mode": "copy"
