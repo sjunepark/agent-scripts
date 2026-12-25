@@ -1,10 +1,54 @@
 # Claude Opus 5.6 and GPT-6.3 Astra
 
-## Matched benchmarks
+## Workflow observations
 
-December 21, 2026. Use the closest applicable row. Scores are
-percentages. Times and USD costs are per test in that setup. They cannot
-predict an individual job's duration or subscription usage.
+Theo and Ben Davis described their own projects in three videos reviewed
+December 26, 2026. The podcast revisits the individual reviews. Count each
+experience once. The defaults in the skill reflect practical judgments.
+
+- **Interaction.** [Both hosts](https://www.youtube.com/watch?v=EQF75BPLQkA&t=488s)
+  found Astra quicker for back-and-forth work. Opus often waited for extra
+  checks. That can help when the deliverable is a verified fix.
+- **Writing.** [Ben](https://www.youtube.com/watch?v=lsEJcimkcTo&t=435s)
+  preferred Astra's prompts and explanations. [Theo](https://www.youtube.com/watch?v=ezKv7ToxU60&t=2140s)
+  saw Opus bury a decisive caveat.
+- **Performance.** [Theo's compiler work](https://www.youtube.com/watch?v=ezKv7ToxU60&t=970s)
+  progressed with Opus after Astra stalled.
+- **Design.** [Theo](https://www.youtube.com/watch?v=ezKv7ToxU60&t=2104s)
+  preferred Opus for creative direction and Astra for consistent implementation.
+  He hadn't tested combining them.
+
+[Theo](https://www.youtube.com/watch?v=ezKv7ToxU60&t=2204s) generally used
+Opus High and occasionally XHigh. The [podcast](https://www.youtube.com/watch?v=EQF75BPLQkA&t=3270s)
+discussed Medium for quick replies and avoiding Opus Max because of long
+checks. Fast mode may shorten generation while leaving tool waits intact.
+[Ben's long run](https://www.youtube.com/watch?v=lsEJcimkcTo&t=1150s)
+used Astra persistence and different starting context for Opus. Check the
+host's continuation controls if sustained execution matters.
+
+These sources don't isolate the gains from Medium to High to XHigh.
+For an effort-only comparison, explain the likely tradeoff briefly.
+Leave the quality gap and cost unknown without comparable measurements.
+
+## Capabilities and pricing
+
+- **Video.** [Astra](https://openai.com/index/introducing-gpt-6-3-astra/)
+  supports native synchronized audio and video analysis. Favor it when
+  inspecting footage is decisive. Editing scripts, rendering and timeline
+  access depend on the available tools. No matched editing scores here.
+
+Standard uncached API rates per million input / output tokens at release
+were [$4 / $20 for Opus](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6)
+and [$8 / $40 for Astra](https://openai.com/index/introducing-gpt-6-3-astra/).
+Use only for API comparisons at equal token counts. Verify live prices for
+current budgets. Omit API rates for subscription-only decisions.
+
+## Benchmarks for close calls and explicit comparisons
+
+December 21, 2026. Use only a row that matches the deliverable and setup.
+These scores carry less weight than the user's own results and workflow fit.
+Times and USD costs are per test in that setup. They cannot predict
+an individual job's duration or subscription usage.
 
 | Task and source | Opus | Astra |
 | --- | --- | --- |
@@ -19,47 +63,9 @@ predict an individual job's duration or subscription usage.
   Presentation favored Astra 89% to 78%, numerical checks 67% to 64%.
   The full-model timing and cost do not apply to isolated formula questions.
 - **Software.** [FrontierCode](https://cognition.com/blog/frontier-code-2.0)
-  tests changes against repository standards. Use it as a proxy for fixes,
-  features and refactors in existing code. Architecture planning alone has
-  weaker evidence. Terminal results depend on setup. Anthropic reports the
-  opposite ranking, 73.0% for Opus and 67.3% for Astra.
-- **Automation.** Use AutomationBench for business workflows. For writing a
+  tests changes against repository standards. It gives little insight into live
+  iteration or architecture planning. Terminal results depend on setup.
+  Anthropic reports the opposite ranking, 73.0% for Opus and 67.3% for Astra.
+- **Automation.** AutomationBench covers business workflows. For writing a
   reusable automation script, judge the coding task. Check connector access
   before recommending an agent to run a scheduled workflow.
-- **Video.** [Astra](https://openai.com/index/introducing-gpt-6-3-astra/)
-  supports native synchronized audio and video analysis. Favor it when
-  inspecting footage is decisive. Editing scripts, rendering and timeline
-  access depend on the available tools. No matched editing scores here.
-
-Standard uncached API rates per million input / output tokens at release
-were [$4 / $20 for Opus](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6)
-and [$8 / $40 for Astra](https://openai.com/index/introducing-gpt-6-3-astra/).
-Use only for API comparisons at equal token counts. Verify live prices for
-current budgets. Omit API rates for subscription-only decisions.
-
-## Interactive and delegated work
-
-These are Theo and Ben Davis's experiences, reviewed December 26, 2026.
-Use them for workflow fit when matched tests are missing. The podcast
-revisits their own projects. Count repeated anecdotes once. Prefer a
-matched full-task measurement over a general impression of speed.
-
-| What determines success | Starting pick | Basis |
-| --- | --- | --- |
-| Fast triage, locating code, iterative questions | Astra Medium | [Both hosts](https://www.youtube.com/watch?v=EQF75BPLQkA&t=488s) found Astra quicker to interact with. Opus often waited for extra checks. |
-| Clear instructions, skills, concise summaries | Astra | [Ben](https://www.youtube.com/watch?v=lsEJcimkcTo&t=435s) preferred its prompts and explanations. [Theo](https://www.youtube.com/watch?v=ezKv7ToxU60&t=2140s) saw Opus bury a decisive caveat. |
-| Routine coding with frequent feedback | Astra High | A practical default for iteration. For a difficult repository change, weigh FrontierCode above conversational speed. |
-| Diagnosing elusive regressions, optimizing measured performance | Opus High | [Theo's compiler work](https://www.youtube.com/watch?v=ezKv7ToxU60&t=970s) progressed after Astra stalled. Escalate to XHigh for unresolved hypotheses. |
-| Creative direction vs. implementing a settled design | Opus for concepts, Astra for consistency | [Theo](https://www.youtube.com/watch?v=ezKv7ToxU60&t=2104s) proposed combining them but hadn't tested that workflow. |
-
-[Theo](https://www.youtube.com/watch?v=ezKv7ToxU60&t=2204s) generally used
-Opus High and occasionally XHigh. The [podcast](https://www.youtube.com/watch?v=EQF75BPLQkA&t=3270s)
-discussed Medium for quick replies and avoiding Opus Max because of long
-checks. Fast mode may shorten generation while leaving tool waits intact.
-[Ben's long run](https://www.youtube.com/watch?v=lsEJcimkcTo&t=1150s)
-used Astra persistence and different starting context for Opus. Check the
-host's continuation controls if sustained execution matters.
-
-These sources don't isolate the gains from Medium to High to XHigh.
-For an effort-only comparison, explain the likely tradeoff briefly.
-Leave the quality gap and cost unknown without comparable measurements.

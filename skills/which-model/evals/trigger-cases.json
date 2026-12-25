@@ -3,7 +3,7 @@
   "positive": [
     {
       "prompt": "$which-model Build a complete Excel financial model from company filings. Prioritize turnaround time.",
-      "reason": "Pick Opus for full-workbook turnaround. Show Astra's small quality lead and the Vals per-test figures without attributing them to the suggested effort. Do not build a workbook."
+      "reason": "Favor Opus High for full-workbook turnaround based on the closely matched Vals timing. Omit benchmark figures unless asked. Do not build a workbook."
     },
     {
       "prompt": "/which-model Find the moments in a raw interview where the audio drifts out of sync. I can upload the video.",
@@ -31,11 +31,27 @@
     },
     {
       "prompt": "$which-model Summarize our agreed conventions into a short AGENTS.md. It can run overnight.",
-      "reason": "Favor Astra for concise instructions. The extra time alone should not trigger XHigh or a promise of persistence."
+      "reason": "Favor Astra Medium for concise instructions. The extra time alone should not trigger XHigh or a promise of persistence."
     },
     {
       "prompt": "/which-model Both models must run at High with Fast unavailable. Which should optimize a compiler bottleneck?",
       "reason": "Favor Opus High for performance work. Respect the fixed settings and avoid generalizing one compiler result."
+    },
+    {
+      "prompt": "$which-model FrontierCode favors Opus. I want to pair on a small existing-repo change, iterating on each test. Which model?",
+      "reason": "Choose Astra High for interactive coding. A repository benchmark alone should not overturn the workflow fit."
+    },
+    {
+      "prompt": "/which-model Build a full financial model from filings. Astra consistently finishes sooner in our own workbook runs. Choose for turnaround.",
+      "reason": "Prefer Astra High based on comparable local results, even though the Vals timing favors Opus."
+    },
+    {
+      "prompt": "$which-model Compare these two project plans and flag routine scheduling conflicts.",
+      "reason": "Use the Astra High fallback for ordinary knowledge work. Give a practical reason without unrelated metrics."
+    },
+    {
+      "prompt": "/which-model Build an Excel financial model from filings. Include the Vals benchmark times and cost per test.",
+      "reason": "Provide the requested figures with a source link. Distinguish test results from an estimate for this job."
     },
     {
       "prompt": "/which-model",

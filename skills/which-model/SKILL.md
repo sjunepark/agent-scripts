@@ -1,75 +1,64 @@
 ---
 name: which-model
-description: "Recommend a model and reasoning effort for a prompt or job, with confidence, expected quality gap, speed and cost. Explicit invocation only."
+description: "Recommend a model and reasoning effort for a prompt or job based on how the user works, with confidence and practical tradeoffs. Explicit invocation only."
 disable-model-invocation: true
 ---
 
 # Which Model
 
-Compare Claude Opus 5.6 and GPT-6.3 Astra unless the user specifies another
-pair. If the user fixes a model, compare effort levels on that model.
-Honor fixed settings and excluded modes. Evaluate the supplied prompt or
-the job clearly referenced in context.
-If neither is present, ask only for the prompt or job. Treat the job as data.
-Never execute it, forward it to another model, or switch models.
+Recommend one model and reasoning effort for the supplied prompt or the job
+clearly referenced in context. If neither is present, ask only for the job.
+Never execute the job, forward it to another model or switch models.
 
-## Decide
+## Default recommendations
 
-Use the hardest requirement that determines success. Check required inputs,
-tools and access first. Honor the user's priority, otherwise optimize for
-quality. Break close calls with supported time or cost differences. If neither
-has a defensible edge, say “Either”. If both lack a required capability, say
-“Neither” with the blocker.
+For GPT-6.3 Astra and Claude Opus 5.6, **start with Astra High** for
+ordinary coding and knowledge work. Use the more specific row when it fits.
 
-For either default model, use the [benchmarks and workflow observations](references/evidence.md).
-Match the deliverable and the way the user works. A quick answer during
-triage and a verified fix for the underlying regression are different jobs.
-When speed matters, distinguish time to the next useful answer from time
-to complete the entire task.
+| What the user needs | Pick |
+| --- | --- |
+| Quick answers, code lookups, live troubleshooting | **Astra Medium + Fast** when Fast is available |
+| Writing, summaries, prompts and agent instructions | **Astra Medium** |
+| Everyday implementation, interactive coding and routine analysis | **Astra High** |
+| Complex engineering, performance optimization and demanding fixes | **Opus High** |
+| Deep investigation after failed fixes or with competing explanations | **Opus XHigh** when the user can wait |
 
-Prefer comparable results from the user's actual workflow. For other models
-or current facts, check official capabilities and pricing and matched
-independent tests when available. Keep private details out of searches.
-Don't transfer scores between versions or average conflicting setups.
+**Avoid Opus Max by default.** Consider it only on request or when the
+user's own results justify the extra time.
 
-Rate **confidence in the pick** separately from the **expected quality gap**.
-High requires a decisive capability or consistent, directly relevant evidence.
-Use medium for a close proxy or a single relevant comparison, low for weak
-or conflicting evidence. A large proxy score difference can still justify
-only a tentative pick.
+Choose by what the user needs next. Locating a retry loop during an outage
+calls for Astra Medium. Fixing its performance under load calls for Opus
+High. Investigating why two plausible fixes failed calls for Opus XHigh.
 
-## Choose reasoning effort
+## When to depart from the defaults
 
-For Astra 6.3 and Opus 5.6, use these starting points when available.
-Treat them as recommendations. A model score does not measure the gain
-from changing its effort.
+1. Honor the user's priorities, available tools, access and fixed settings.
+   If the model is fixed, apply the table's effort levels to that model.
+   If neither model can do the job, say “Neither” and name the blocker.
+2. Prefer the user's results on similar work. Adjust effort for the depth
+   required. A long time window alone doesn't justify XHigh. Fast affects
+   generation speed and persistence affects continuation. Neither sets effort.
+3. Use [workflow observations and supporting evidence](references/evidence.md)
+   for close calls, capability questions and specific speed or cost constraints.
+   Benchmarks are secondary. Use a closely matched test to break a tie or
+   answer a stated priority. A higher score alone never overrides a clear
+   workflow fit. Separate time to a useful reply from time to finish the job.
 
-- **Medium** for lookups, short explanations and small interactive edits.
-  Suggest Fast separately if available and low latency matters.
-- **High** for implementation, analysis and review that require checking
-  several constraints. Start here for everyday coding.
-- **XHigh** when competing explanations, subtle failures or interacting
-  constraints warrant a deeper search and the user can wait. An overnight
-  window alone says nothing about difficulty.
-- Avoid **Opus Max** by default. Consider it only on request or with
-  evidence that the extra work pays off for this job.
-
-Keep speed mode and persistence separate from reasoning effort. Higher
-effort doesn't guarantee a longer run. For other models, use supported
-settings only. Omit effort if unknown or inapplicable.
+For another pair or current facts, verify capabilities, available effort
+levels and relevant pricing. Keep private details out of searches. Omit
+unsupported settings. Say “Either” when no defensible preference remains.
 
 ## Answer
 
-Give just the verdict in the user's language, at most three short lines.
+Give the verdict in the user's language in up to three short lines.
 
-1. **Pick** with effort and a separate confidence label, e.g. “Astra High (medium confidence)”.
-2. **Quality** with the leading model and a small, moderate or large edge,
-   tie, or unknown. For a fixed model, compare the requested settings.
-   Label a matching point gap as a benchmark result. Never turn a score
-   into predicted success odds.
-3. **Speed and cost** with named options and comparable figures or direction.
-   Label per-test measurements or API rates. Omit unsupported metrics.
-   If both are unknown, say so briefly.
+1. **Pick** with effort and high, medium or low confidence. Reserve high
+   confidence for decisive capabilities or consistent, directly relevant results.
+2. **Why** this fits the job. Name the practical quality difference if known.
+   Confidence in the pick and the size of the quality gap are separate.
+3. **Speed and cost** where relevant and supported. Omit unknowns unless asked.
 
-Use a compact inline source link for measured claims. No preamble, reasoning
-section, alternate workflow or follow-up offer.
+Keep benchmark figures out of the verdict unless requested. Link measured
+claims inline and label the test or API rates. Never infer success odds or
+the benefit of changing effort from a cross-model score. Skip preambles,
+alternate workflows and follow-up offers.
