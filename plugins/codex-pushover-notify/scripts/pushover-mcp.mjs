@@ -3,6 +3,7 @@ import {
   firstNonEmpty,
   isConfigured,
   isRecord,
+  mcpNotificationArgs,
   parsePositiveInt,
   readConfig,
   readState,
@@ -16,7 +17,14 @@ const SERVER_NAME = "codex-pushover-notify";
 const SERVER_VERSION = "0.1.0";
 const DEFAULT_PROTOCOL_VERSION = "2024-11-05";
 const INSTRUCTIONS =
-  "Use Pushover only when the user needs material attention. Use pushover_request_decision for non-obvious judgment, risky tradeoffs, or real blockers. Continue automatically for obvious safe work, routine progress, and minor findings.";
+  "Use Pushover only when the user needs material attention. Use pushover_request_decision for non-obvious judgment, risky tradeoffs, or real blockers. Continue automatically for obvious safe work, routine progress, and minor findings. " +
+  "For engagement work or uncertain scope, send only a generic status such as 'Input needed. Check the Codex thread.' Omit titles, client and folder names, previews, options, context and URLs. Keep decision details in the conversation.";
+
+const personalDetails = {
+  type: "boolean",
+  default: false,
+  description: "Allow custom text and links only for non-engagement work in the configured personal directory. Otherwise a fixed alert is sent.",
+};
 
 const tools = [
   {
@@ -26,6 +34,7 @@ const tools = [
       type: "object",
       additionalProperties: false,
       properties: {
+        non_engagement: personalDetails,
         title: {
           type: "string",
           description: "Notification title. Defaults to a Codex title.",
@@ -67,6 +76,7 @@ const tools = [
       type: "object",
       additionalProperties: false,
       properties: {
+        non_engagement: personalDetails,
         title: {
           type: "string",
           description: "Decision notification title. Defaults to 'Codex needs a decision'.",
@@ -158,11 +168,11 @@ function normalizeArgs(value) {
 }
 
 async function handleNotify(rawArgs) {
-  const args = normalizeArgs(rawArgs);
-  const message = firstNonEmpty(args.message);
-  if (!message) return toolError("message is required.");
-
+  const input = normalizeArgs(rawArgs);
+  if (!firstNonEmpty(input.message)) return toolError("message is required.");
   const config = readConfig();
+  const args = mcpNotificationArgs(config, input, process.cwd());
+  const message = firstNonEmpty(args.message);
   const title = firstNonEmpty(args.title) ?? "Codex notification";
   const priority = Number.isInteger(args.priority) && args.priority >= -2 && args.priority <= 1 ? args.priority : 0;
   await sendPushover(config, title, message, {
@@ -192,9 +202,11 @@ function formatDecisionMessage(args) {
 }
 
 async function handleRequestDecision(rawArgs) {
-  const args = normalizeArgs(rawArgs);
+  const input = normalizeArgs(rawArgs);
+  if (!firstNonEmpty(input.question)) return toolError("question is required.");
+  const config = readConfig();
+  const args = mcpNotificationArgs(config, input, process.cwd());
   const question = firstNonEmpty(args.question);
-  if (!question) return toolError("question is required.");
 
   const urgency = ["normal", "high", "emergency"].includes(args.urgency) ? args.urgency : "high";
   const priority = urgency === "emergency" ? 2 : urgency === "high" ? 1 : 0;
@@ -208,7 +220,6 @@ async function handleRequestDecision(rawArgs) {
     options.expire = clamp(parsePositiveInt(args.emergency_expire_seconds, 3600), 30, 10800);
   }
 
-  const config = readConfig();
   const title = firstNonEmpty(args.title) ?? "Codex needs a decision";
   await sendPushover(config, title, formatDecisionMessage({ ...args, question }), options);
   const sent = config.dryRun ? "Dry run completed; no decision notification was sent." : "Decision notification sent.";

@@ -1,7 +1,8 @@
+import { realpathSync } from "node:fs";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { request } from "node:https";
 import { homedir } from "node:os";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, isAbsolute, join } from "node:path";
 
 const PUSHOVER_API_HOST = "api.pushover.net";
 const PUSHOVER_API_PATH = "/1/messages.json";
@@ -51,7 +52,9 @@ export function readConfig() {
     minDurationMs: parseNonNegativeInt(process.env.CODEX_PUSHOVER_MIN_MS, 0),
     debounceMs: parseNonNegativeInt(process.env.CODEX_PUSHOVER_DEBOUNCE_MS, DEFAULT_DEBOUNCE_MS),
     timeoutMs: parsePositiveInt(process.env.CODEX_PUSHOVER_TIMEOUT_MS, DEFAULT_TIMEOUT_MS),
-    includeCwd: process.env.CODEX_PUSHOVER_INCLUDE_CWD !== "0",
+    nonEngagementDir: firstNonEmpty(process.env.CODEX_PUSHOVER_NON_ENGAGEMENT_DIR),
+    includeCwd: process.env.CODEX_PUSHOVER_INCLUDE_CWD === "1",
+    includePreview: process.env.CODEX_PUSHOVER_INCLUDE_PREVIEW === "1",
     dryRun: process.env.CODEX_PUSHOVER_DRY_RUN === "1",
     verbose: process.env.CODEX_PUSHOVER_VERBOSE === "1",
   };
@@ -81,8 +84,9 @@ export async function readState() {
   const state = await readJsonFile(stateFilePath(), {});
   return {
     enabled: state.enabled === false ? false : true,
-    turns: isRecord(state.turns) ? state.turns : {},
-    lastNotificationKey: typeof state.lastNotificationKey === "string" ? state.lastNotificationKey : "",
+    turns: isRecord(state.turns) ? pruneTurns(state.turns) : {},
+    // Previous versions appended the title and reply after a newline.
+    lastNotificationKey: typeof state.lastNotificationKey === "string" ? state.lastNotificationKey.split("\n", 1)[0] : "",
     lastNotificationAt: typeof state.lastNotificationAt === "number" ? state.lastNotificationAt : 0,
   };
 }
@@ -116,17 +120,37 @@ export function formatDuration(ms) {
   return `${minutes}m ${seconds}s`;
 }
 
-export function formatTitle(config, input) {
-  const cwd = typeof input.cwd === "string" ? basename(input.cwd) : "";
-  const title = config.includeCwd && cwd ? `${config.title} - ${cwd}` : config.title;
-  return trimSummary(title, PUSHOVER_TITLE_MAX_LENGTH);
+function allowDetails(directory, cwd) {
+  // Consent is for this exact workspace. It does not extend to child folders.
+  if (!directory || cwd !== directory || !isAbsolute(directory)) return false;
+  try {
+    const audit = /(?:^|[\\/])audit(?:[\\/]|$)/i;
+    return !audit.test(cwd) && !audit.test(realpathSync(cwd));
+  } catch {
+    return false;
+  }
 }
 
-export function completionMessage(config, input, durationMs) {
+export function mcpNotificationArgs(config, args, cwd) {
+  if (args.non_engagement === true && allowDetails(config.nonEngagementDir, cwd)) return args;
+  // The two handlers validate priority and timing. No caller-supplied text,
+  // link, sound or device override belongs in a fixed alert.
+  const { priority, urgency, emergency_retry_seconds, emergency_expire_seconds } = args;
+  return {
+    message: "Check the Codex thread for an update.",
+    question: "Your input is needed.",
+    priority, urgency, emergency_retry_seconds, emergency_expire_seconds,
+  };
+}
+
+export function completionNotification(config, input, durationMs) {
+  if (!allowDetails(config.nonEngagementDir, input.cwd)) {
+    return { title: DEFAULT_TITLE, message: DEFAULT_MESSAGE };
+  }
+  const title = config.includeCwd ? `${config.title} - ${basename(input.cwd)}` : config.title;
   const base = durationMs >= 1000 ? `${config.message} (took ${formatDuration(durationMs)})` : config.message;
-  const assistant = typeof input.last_assistant_message === "string" ? input.last_assistant_message : "";
-  if (!assistant.trim()) return base;
-  return trimMessageBody(`${base}\n\n${trimSummary(assistant, ASSISTANT_PREVIEW_MAX_LENGTH)}`);
+  const preview = config.includePreview ? trimSummary(input.last_assistant_message, ASSISTANT_PREVIEW_MAX_LENGTH) : "";
+  return { title, message: preview ? `${base}\n\n${preview}` : base };
 }
 
 export function pruneTurns(turns) {
@@ -134,7 +158,7 @@ export function pruneTurns(turns) {
     .filter(([, value]) => isRecord(value) && typeof value.startedAt === "number")
     .sort((a, b) => b[1].startedAt - a[1].startedAt)
     .slice(0, MAX_STORED_TURNS);
-  return Object.fromEntries(entries);
+  return Object.fromEntries(entries.map(([key, value]) => [key, { startedAt: value.startedAt }]));
 }
 
 export function isConfigured(config) {

@@ -13,22 +13,22 @@ normal final answer in the conversation; it never replaces it.
 
 - Send once, after the requested work, its checks, and the final wrap-up are
   done, immediately before the closing message.
-- If the work stops early because it needs the user's decision, approval, or
-  sign-in, send then instead, saying what is needed. The user stepped away, so
-  a silent stop is the failure this skill exists to prevent.
+- If a decision, approval or sign-in blocks progress, send an attention
+  alert then. Explain what is needed in the conversation.
 - Do not send progress updates, and do not send for later tasks in the session
   unless the user asks again.
 
 ## What to send
 
-Pushover is a third-party service, so the text leaves the machine.
+Pushover is a third party. Keep engagement details in the conversation,
+including when the working folder has an ordinary name. For client work or
+uncertain scope, send **only** a fixed status. Never include a folder or
+client name, a preview, an amount, a file path or a link. Use `완료`,
+`"확인 필요"` or `실패` in Korean and `done`, `attention` or `failed` in English.
 
-- Title: the project or folder name and the state, for example
-  `agent-scripts: 완료` or `KT: 확인 필요`.
-- Message: one to three short lines in the user's language with the outcome,
-  anything that failed or was not verified, and what the user needs to do.
-- Never include secrets, credentials, personal data, client names beyond the
-  folder name, or engagement figures. Say the work is done and where to look.
+For clearly non-engagement work, use `--non-engagement` for a short summary
+in the user's language. Give the outcome, any failed or unverified check,
+and any action needed. Omit secrets, personal information and client data.
 
 Use priority `0` by default. Use `1` when the user is blocked on a decision.
 Use `2` (emergency: repeats every minute for up to 30 minutes until
@@ -36,15 +36,20 @@ acknowledged) only when the user asks for a loud, urgent, or wake-me-up alert.
 
 ## Send it
 
-Run `scripts/send.mjs` from this skill's directory with Node.js:
+Run `scripts/send.mjs` with Node.js from the task's working directory.
+Use the skill's absolute path. Choose one command for the requested alert.
 
 ```sh
-node <skill-dir>/scripts/send.mjs --title "agent-scripts: 완료" --message "pushover skill 추가, 검증 통과. 커밋 전 검토 필요."
+node "<skill-dir>/scripts/send.mjs" --status 완료
+node "<skill-dir>/scripts/send.mjs" --status "확인 필요" --priority 1
+node "<skill-dir>/scripts/send.mjs" --non-engagement --title "agent-scripts: 완료" --message "pushover skill 추가, 검증 통과. 커밋 전 검토 필요."
 ```
 
-Options: `--priority -2..2`, `--url` with `--url-title` for a link such as a
-PR, `--sound <name>`, `--dry-run` to print the masked payload, and `--check` to
-confirm the credentials resolve without sending.
+Use `--url` and `--url-title` only with `--non-engagement`. A fixed status
+ignores all custom text and links. Custom messages are refused under
+`Audit`. Both modes support `--priority -2..2` and `--sound <name>`.
+Use `--dry-run` for an offline payload preview or `--check` separately
+to verify credentials without sending.
 
 The script reads `PUSHOVER_APP_TOKEN` and `PUSHOVER_USER_KEY`; optional
 `PUSHOVER_DEVICE` and `PUSHOVER_SOUND` set defaults. Each credential may be the

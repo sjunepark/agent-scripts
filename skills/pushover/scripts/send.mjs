@@ -3,7 +3,7 @@
 // PUSHOVER_USER_KEY; either may hold the secret itself or an op:// reference,
 // which is resolved through op-agent so the secret never touches the command line.
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { parseArgs } from "node:util";
 
@@ -16,8 +16,10 @@ const EMERGENCY_EXPIRE_S = 1800;
 
 function usage() {
   return [
-    "Usage: node send.mjs --message <text> [--title <text>] [--priority -2..2]",
-    "                     [--url <url>] [--url-title <text>] [--sound <name>]",
+    "Usage: node send.mjs --status <done|attention|failed|완료|확인 필요|실패>",
+    "       node send.mjs --non-engagement --message <text> [--title <text>]",
+    "                     [--url <url>] [--url-title <text>]",
+    "Both accept --priority -2..2 and --sound <name>.",
     "       node send.mjs --check       verify credentials resolve, send nothing",
     "Add --dry-run to print the payload (secrets masked) instead of sending.",
   ].join("\n");
@@ -88,11 +90,33 @@ function parsePriority(value) {
   return priority;
 }
 
+function notification(args) {
+  // A status selects fixed text even if a caller also supplied a title, link or preview.
+  if (args.status !== undefined) {
+    const english = { done: "Task complete", attention: "Input needed", failed: "Task failed" };
+    if (Object.hasOwn(english, args.status)) {
+      return { title: english[args.status], message: "See the conversation for details." };
+    }
+    if (["완료", "확인 필요", "실패"].includes(args.status)) {
+      return { title: args.status, message: "자세한 내용은 대화에서 확인해 주세요." };
+    }
+    fail(`Unknown status.\n${usage()}`, 2);
+  }
+  const audit = /(?:^|[\\/])audit(?:[\\/]|$)/i;
+  if (!args["non-engagement"] || audit.test(process.cwd()) || audit.test(realpathSync("."))) {
+    fail("Use --status for engagement work or uncertain scope.", 2);
+  }
+  if (!args.message?.trim()) fail(`--message is required\n${usage()}`, 2);
+  return args;
+}
+
 async function main() {
   let args;
   try {
     ({ values: args } = parseArgs({
       options: {
+        status: { type: "string" },
+        "non-engagement": { type: "boolean" },
         message: { type: "string", short: "m" },
         title: { type: "string", short: "t" },
         priority: { type: "string", short: "p" },
@@ -113,27 +137,27 @@ async function main() {
     return;
   }
 
-  let token;
-  let user;
-  try {
-    token = resolveCredential("PUSHOVER_APP_TOKEN");
-    user = resolveCredential("PUSHOVER_USER_KEY");
-  } catch (error) {
-    fail(`not configured: ${error.message}. Set PUSHOVER_APP_TOKEN and PUSHOVER_USER_KEY to the values or to op:// references.`);
+  const content = args.check ? undefined : notification(args);
+  let token = "***";
+  let user = "***";
+  if (args.check || !args["dry-run"]) {
+    try {
+      token = resolveCredential("PUSHOVER_APP_TOKEN");
+      user = resolveCredential("PUSHOVER_USER_KEY");
+    } catch (error) {
+      fail(`not configured: ${error.message}. Set PUSHOVER_APP_TOKEN and PUSHOVER_USER_KEY to the values or to op:// references.`);
+    }
   }
   if (args.check) {
     process.stdout.write("pushover: credentials resolved; nothing sent\n");
     return;
   }
 
-  const message = (args.message ?? "").trim();
-  if (!message) fail(`--message is required\n${usage()}`, 2);
   const priority = parsePriority(args.priority);
-
-  const body = new URLSearchParams({ token, user, message: truncate(message, MESSAGE_MAX), priority: String(priority) });
-  if (args.title?.trim()) body.set("title", truncate(args.title, TITLE_MAX));
-  if (args.url) body.set("url", args.url);
-  if (args["url-title"]) body.set("url_title", truncate(args["url-title"], 100));
+  const body = new URLSearchParams({ token, user, message: truncate(content.message, MESSAGE_MAX), priority: String(priority) });
+  if (content.title?.trim()) body.set("title", truncate(content.title, TITLE_MAX));
+  if (content.url) body.set("url", content.url);
+  if (content["url-title"]) body.set("url_title", truncate(content["url-title"], 100));
   const sound = args.sound?.trim() || process.env.PUSHOVER_SOUND?.trim();
   if (sound) body.set("sound", sound);
   const device = process.env.PUSHOVER_DEVICE?.trim();
@@ -144,10 +168,7 @@ async function main() {
   }
 
   if (args["dry-run"]) {
-    const shown = new URLSearchParams(body);
-    shown.set("token", "***");
-    shown.set("user", "***");
-    process.stdout.write(`pushover: dry run, would POST ${JSON.stringify(Object.fromEntries(shown))}\n`);
+    process.stdout.write(`pushover: dry run, would POST ${JSON.stringify(Object.fromEntries(body))}\n`);
     return;
   }
 

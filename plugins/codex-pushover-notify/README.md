@@ -2,7 +2,7 @@
 
 Codex Pushover Notify sends a Pushover notification when a Codex turn stops.
 The `UserPromptSubmit` hook records a start timestamp, and the `Stop` hook
-sends the duration plus a preview of the latest assistant message.
+sends a fixed completion notice by default.
 Both hooks need Node.js on PATH. The Windows commands use the installed
 plugin directory supplied by Codex. This plugin is Codex-only.
 
@@ -36,17 +36,33 @@ Optional settings:
 ```sh
 export PUSHOVER_DEVICE="iphone"
 export PUSHOVER_SOUND="pushover"
-export CODEX_PUSHOVER_TITLE="Codex finished"
-export CODEX_PUSHOVER_MESSAGE="Ready for your next prompt"
 export CODEX_PUSHOVER_MIN_MS="0"
 export CODEX_PUSHOVER_DEBOUNCE_MS="3000"
 export CODEX_PUSHOVER_TIMEOUT_MS="8000"
-export CODEX_PUSHOVER_INCLUDE_CWD="0"
 ```
 
-The working-directory name is included in completion titles by default; set
-`CODEX_PUSHOVER_INCLUDE_CWD=0` to omit it. The other values above show their
-defaults except for the optional device and sound overrides.
+By default the phone receives "Codex finished" and "Ready for your next
+prompt". Leave this default for client work, mixed-use directories and
+uncertain scope. The hook keeps only turn identifiers and timing for
+duration and duplicate checks.
+
+For a directory used **exclusively** for non-engagement work, you can
+opt into a custom title, message and duration. The directory must exactly
+match the absolute working directory in the Stop event. Child folders,
+missing paths and paths under `Audit` keep the fixed notice. Folder names
+and assistant previews each require a separate opt-in. A preview can
+include anything from the reply, so enable it only where every reply is
+safe to send to Pushover.
+
+```sh
+export CODEX_PUSHOVER_NON_ENGAGEMENT_DIR="/absolute/path/to/personal-project"
+export CODEX_PUSHOVER_TITLE="Codex finished"
+export CODEX_PUSHOVER_MESSAGE="Ready for your next prompt"
+export CODEX_PUSHOVER_INCLUDE_CWD="0"
+export CODEX_PUSHOVER_INCLUDE_PREVIEW="0"
+```
+
+Set either inclusion flag to `1` to enable it for that directory.
 
 Runtime state is written to `$PLUGIN_DATA/state.json` when Codex provides the
 plugin data directory. Outside an installed plugin, it defaults to
@@ -59,6 +75,13 @@ sending a notification. Set `CODEX_PUSHOVER_VERBOSE=1` to surface hook errors
 as Codex system messages.
 
 ## MCP Tools
+
+The two sending tools default to fixed notices. Keep questions, client
+details and links in Codex. Custom content requires both `non_engagement: true`
+on the call and a server working directory that exactly matches the configured
+non-engagement directory. An unavailable or different directory keeps the
+notice neutral. The server uses its own working directory, which can differ
+from the conversation's project. Never opt in for client or mixed-use work.
 
 The bundled MCP server exposes:
 
