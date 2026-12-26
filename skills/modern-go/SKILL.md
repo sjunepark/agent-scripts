@@ -15,8 +15,10 @@ cutoff.
 2. Separate the module's minimum language/toolchain requirement from the
    toolchain selected to run the build. Use newer features only when the
    declared compatibility target permits them or the task raises that target.
-3. Read every release crossed by an upgrade and any release whose feature or
-   behavior affects the task.
+3. Read the notes for features and behavior the task depends on. For an
+   upgrade, check intervening releases for changes to the supported targets,
+   toolchain, runtime defaults and APIs in use. Follow the full sequence only
+   when compatibility depends on it.
 
 ## Release Radar
 

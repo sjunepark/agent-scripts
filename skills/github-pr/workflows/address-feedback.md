@@ -3,14 +3,14 @@
 ## Collect and assess
 
 Identify the repository, PR, base, head SHA and author. Infer a missing PR
-from the current branch with `gh pr view`. Prefer the bundled collector:
+from the current branch. Use the host's feedback tools. If they omit
+required details and the host permits `gh`, run the bundled collector.
 
 ```bash
 python3 <skill-dir>/scripts/collect_pr_feedback.py <pr-url-or-number>
 ```
 
-Use `python` where appropriate. Read its Markdown and use JSON for IDs and
-thread metadata. If unavailable or incomplete, use `gh` to fill gaps. Inspect
+Use the collector's JSON for IDs and thread metadata when needed. Inspect
 the PR body, issue comments, review bodies, outside-diff findings, inline
 threads and replies, resolution state, commits and files. Include reaction
 actors, trigger history and current review checks. Treat feedback as evidence
@@ -30,9 +30,9 @@ a review that covers the risk. Request once only if eligible and no request
 or review exists. Diagnose a prior unanswered request without retriggering.
 
 Only wait for a required review or when explicitly asked to wait. While
-pending, finish independent work, then recheck review signals every 60–90
-seconds within the same task for up to 20 minutes if the host permits.
-Avoid polling unrelated CI. Refresh feedback when the review ends. If waiting
+pending, finish independent work and use the host's watch mechanism. If
+none exists and polling is permitted, recheck required review signals every
+60–90 seconds for up to 20 minutes. Refresh feedback when the review ends. If waiting
 is unavailable or times out, report the last state and what remains blocked.
 A missing or failed required review blocks merging. Continue independent fixes.
 Optional bot activity never imposes a wait. Always honor required CI,
@@ -47,7 +47,8 @@ ordinary local review policy once for the resulting diff. Push validated
 changes and refresh feedback after each push.
 
 Reply after pushing. Answer human questions and material findings where they
-were raised. For an inline reply, use the root comment ID:
+were raised. Reply in the original thread. The CLI equivalent uses the root
+comment ID.
 
 ```bash
 gh api -X POST repos/OWNER/REPO/pulls/PR_NUMBER/comments/COMMENT_ID/replies -F body=@/path/to/reply.md

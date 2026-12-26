@@ -22,42 +22,24 @@ them.
    official installation method for the host platform and use applicable user
    approval, requesting it only when absent. Do not run an install script,
    package manager, or model download prewarming beyond that approval.
-   On Windows the wrapper runs the native `xberg.exe` behind npm's `xberg.cmd`.
-   A direct fallback must do the same: `cmd.exe` misreads `<`, `&` and `%`
-   in options and file names.
-4. Resolve `scripts/convert_pdf.py` relative to this `SKILL.md` and run:
+4. Run `scripts/convert_pdf.py` from the loaded skill, using absolute input
+   and output paths. The default output is the Markdown sibling.
 
    ```bash
-   python3 scripts/convert_pdf.py /absolute/path/report.pdf
+   python3 "<skill-dir>/scripts/convert_pdf.py" /absolute/path/report.pdf
    ```
 
-   The wrapper writes `report.md` atomically, preserves the PDF, rejects empty
-   or structurally inconsistent output, and never invokes a shell. It asks
-   Xberg for JSON so it can validate every physical page, but publishes only
-   Xberg's whole-document Markdown and retains no parser JSON.
-
-   When page markers are enabled, the wrapper also supplies a randomized
-   private marker through `--config-json`; it later converts only those private
-   markers to `<!-- PAGE n -->`. A direct fallback must use an equivalently
-   collision-resistant private marker rather than public page comments during
-   validation.
-
-   The wrapper validates that Xberg's page records form a contiguous 1-based
-   sequence and agree with its declared page count. If Xberg omits markers for
-   pages it classifies as blank, the wrapper restores those markers from page
-   metadata. Each page comment stands on its own line, separated by blank
-   lines. The rest of Xberg's Markdown body is unchanged.
-   It refuses publication when marker and page metadata cannot be reconciled.
-   Do not rebuild the document by concatenating per-page Markdown because that
-   can reset lists and damage structures spanning page boundaries. Do not
-   replace the wrapper with a direct shell redirect when creating the final
-   artifact.
+   Keep the wrapper's whole-document Markdown and atomic publication.
+   Never join per-page text or redirect parser output into the destination.
+   If Python is unavailable, read the [fallback and diagnostics](references/conversion.md)
+   before choosing a runner. Stop if it cannot protect the original and
+   destination or validate every physical page.
 5. For a PDF that contains scanned Korean pages, add `--korean-ocr`. This uses
    PaddleOCR with explicit Korean selection and OCRs only pages classified as
    scans while retaining native text elsewhere:
 
    ```bash
-   python3 scripts/convert_pdf.py /absolute/path/report.pdf --korean-ocr
+   python3 "<skill-dir>/scripts/convert_pdf.py" /absolute/path/report.pdf --korean-ocr
    ```
 
    The first PaddleOCR use may download models as part of the requested
@@ -67,12 +49,6 @@ them.
 Do not OCR a born-digital PDF merely because its language is Korean. Use
 `--force-ocr` only when the entire document is image-only or its text layer is
 demonstrably broken; combine it with `--korean-ocr` for Korean documents.
-
-If Python is unavailable but Xberg is present, inspect `scripts/convert_pdf.py`
-and reproduce its command construction and validation with the available runner,
-preserving the same non-overwrite, temporary
-output, nonempty-result, and atomic-finalization guarantees. If those guarantees
-cannot be preserved, stop and report the missing capability.
 
 ## Validate and escalate
 
@@ -87,31 +63,20 @@ After every conversion:
    capability is available. A blank page can legitimately contain no text, but
    it must still have a marker in the final Markdown unless `--no-page-markers`
    was requested.
-   Repeated `pdf_oxide` dictionary-as-stream warnings are summarized rather than
-   dumped; they mean malformed or unusual PDF objects were treated as empty
-   streams, so inspect nearby visual content when fidelity is uncertain. The
-   wrapper also reports Xberg's structured processing warnings with bounded
-   output; treat them as page or pipeline-specific fidelity risks to inspect.
+   Check pages affected by parser warnings against the rendered PDF. See
+   the diagnostic reference above for malformed objects and layout failures.
 3. If ordinary extraction loses reading order, headings, tables, lists, or
    figure placement, rerun to a temporary comparison file with `--layout`:
 
    ```bash
-   python3 scripts/convert_pdf.py /absolute/path/report.pdf \
+   python3 "<skill-dir>/scripts/convert_pdf.py" /absolute/path/report.pdf \
      --output /absolute/path/report.layout.md \
      --layout
    ```
 
-   This adds `--layout --layout-strategy auto
-   --use-layout-for-markdown` to the ordinary Xberg command.
-
-   Compare content fidelity, then replace the intended output only with the
-   user's overwrite authority. Do not assume that the larger output is better.
-   If layout extraction reports an ONNX Runtime API mismatch, treat that as the
-   cause even if a later worker message says `Mutex poisoned`. On Windows, check
-   whether an older `C:\Windows\System32\onnxruntime.dll` was loaded. Point
-   `ORT_DYLIB_PATH` at a compatible runtime only with user authority; do not
-   silently install or replace a system library. The wrapper publishes no
-   partial layout output after this failure.
+   Compare with the rendered pages. Replace an existing result only with
+   the user's overwrite authority. Do not install or replace a runtime
+   library as part of troubleshooting without authorization.
 4. If Korean OCR still omits or corrupts content, retry with `--force-ocr` only
    when the native text layer is the cause. For complex visual pages that remain
    unreliable, report the failing pages and offer a Docling or document-VLM

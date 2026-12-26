@@ -1,13 +1,15 @@
 ---
 name: github-pr
-description: "Create and update GitHub PRs, address their review feedback, and land PR stacks with gh and CodeRabbit, Codex, or Greptile review controls. Use when asked to open, raise, or submit a PR, change a PR's base, title, or body, address, fix, or reply to review comments or bot findings, run monthly dependency PR maintenance, merge a PR, or land a PR stack."
+description: "Create and update GitHub PRs, address their review feedback, and land PR stacks with CodeRabbit, Codex, or Greptile review controls. Use when asked to open, raise, or submit a PR, change a PR's base, title, or body, address, fix, or reply to review comments or bot findings, run monthly dependency PR maintenance, merge a PR, or land a PR stack."
 ---
 
 # GitHub PR
 
 Carry a GitHub PR from creation through review feedback and, when authorized,
-landing. Requires Git and authenticated `gh`; the feedback collector also
-requires Python 3.
+landing. Use the host's PR, check and watch tools when available and follow
+its transport rules. The `gh` commands in these workflows are examples for
+missing operations where the host permits an authenticated CLI. Never
+substitute a less restrictive operation for a required check.
 
 ## Choose the route
 
@@ -18,8 +20,8 @@ Read only the routes the request needs:
 - [Address feedback](workflows/address-feedback.md) when handling review
   comments, requested changes or bot findings, and before an authorized merge.
   Read [Review bots](references/review-bots.md) for the state signals its
-  required-review check depends on. Prefer `scripts/collect_pr_feedback.py` to
-  collect the complete feedback surface.
+  required-review check depends on. If the host lacks feedback details and
+  permits `gh`, use `scripts/collect_pr_feedback.py` with Python 3.
 - [Monthly dependency maintenance](workflows/dependencies.md) for a sweep of
   Renovate and Dependabot PRs. Use the feedback and review-bot routes before
   each authorized merge.
@@ -38,11 +40,12 @@ a PR authorizes scoped commits and a push needed to publish its intended
 changes. Addressing feedback authorizes fixes, pushes and replies on that PR.
 Retargeting, history rewrites and merging need separate authority. Landing
 a stack needs an explicit request, and promoting an integration branch
-to the default branch is a separate request. A request to merge a single PR
-means `gh pr merge` once required reviews, feedback handling, approvals and
-checks are complete. For each merge use the repository's merge method and
-`--match-head-commit <verified-sha>`. If the tip moves, reassess the changed
-diff and checks. Preserve unrelated work.
+to the default branch is a separate request. Before each authorized merge,
+confirm required reviews, feedback handling, approvals and checks. Use the
+repository's merge method and require the server to match the reviewed SHA
+(e.g. `expectedHeadSha` or `gh pr merge --match-head-commit <verified-sha>`).
+If no permitted tool can enforce that condition, leave the merge pending.
+If the tip moves, reassess the changed diff and checks. Preserve unrelated work.
 
 ## Review policy
 

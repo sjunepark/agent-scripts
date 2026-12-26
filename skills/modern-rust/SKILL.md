@@ -24,8 +24,9 @@ training cutoff.
 3. Use syntax, standard-library APIs, Cargo features, and lints available at
    the declared MSRV and edition. If the MSRV is unstated, infer it
    conservatively from project policy and CI rather than raising it silently.
-4. Read every release crossed by a toolchain or MSRV upgrade and any release
-   whose feature affects the task. For an edition migration, run
+4. For a toolchain or MSRV upgrade, check intervening changes that affect
+   the project's features, dependencies, targets or build. Follow the full
+   sequence only when compatibility depends on it. For an edition migration, run
    `cargo fix --edition` before changing `edition`, audit its safety-related
    edits, and test the supported toolchain range.
 5. Use the latest patch in a selected `1.N` family. Point releases can fix
@@ -39,7 +40,7 @@ and Clippy preferences.
 
 ## Release Index
 
-Read a file when its feature affects the task or an upgrade crosses it.
+Read the entries relevant to the task or its compatibility risks.
 
 - **2023-2026:** [1.72-1.93](references/rust1.72-1.93.md) idioms to prefer,
   Edition 2024 and resolver 3, lint, linker, target, and patch-release
