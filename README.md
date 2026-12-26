@@ -49,8 +49,9 @@ Specify which updates to merge when requesting delivery.
 
 ## Shared Commands
 
-Expose stable cross-repo commands from `bin/`, not `scripts/`. Prefer skills for
-agent workflows that do not need a stable executable.
+Only `bin/` belongs on PATH. Give its stable cross-repository commands
+extensionless names. Keep maintenance helpers in `scripts/`. Prefer skills
+for agent workflows that do not need a stable executable.
 
 `bin/op-agent` provides non-interactive 1Password CLI access for any agent
 harness. It keeps the service-account token in the host's secret store rather
@@ -109,7 +110,7 @@ from runtime-pointer checks. Runtime Markdown pointers use inline links; wrap
 destinations containing whitespace or parentheses in angle brackets.
 
 Run the portable CI checks from the repository root with Git, Node, npm,
-Go (for hook fixtures) and Python 3.12. Install the locked tokenizer once
+Go (for manifest checks and hook fixtures) and Python 3.12. Install the locked tokenizer once
 and repeat the install when its lockfile changes.
 
 ```bash
@@ -122,9 +123,12 @@ On Windows use `py -3.12` or a later installed version in place of
 
 Use `HEAD` for working changes, pass a base commit for a branch diff or
 omit the argument for the full inventory. The runner checks document
-structure, the registry, audit wrapper and plugin
-hooks, then validates the catalog and runs the offline GitHub feedback
-collector and PDF conversion tests.
+structure, the registry, consumer manifests, audit wrapper, plugin hooks
+and catalog. It exercises branch and tag safety in disposable Git repositories
+and runs the offline GitHub feedback, storage cleanup and PDF conversion tests.
+For registry changes, add each affected checkout with
+`--consumer ../project/sjskills.toml`. See
+[consumer validation](docs/skill-registry.md#validation-and-consumers).
 Those suites use synthetic inputs and stand-ins for GitHub and the converter.
 The hook tests need local loopback access.
 

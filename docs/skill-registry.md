@@ -548,7 +548,16 @@ CLI integration tests build a native fake `bunx` and fake `git` in a temporary
 directory so they do not fall through to a real Skills CLI or network on
 Windows. They build the binary with the `sjskillstest` tag, which alone lets it
 read a local fixture registry server; release builds never set it. Go tests use
-the frozen `internal/sjskills/testdata/registry-v5.json`, not the live registry. Unix permission-bit
+the frozen `internal/sjskills/testdata/registry-v5.json` for contract tests.
+The consumer check uses the candidate `skill-registry.json`, this checkout's
+manifest and common profile combinations. For a registry change, include
+affected projects locally, for example
+`python3.12 scripts/quick-check.py HEAD --consumer ../one/sjskills.toml --consumer ../two/sjskills.toml`.
+The check uses the project resolver and rejects missing direct names from
+this catalog. It never scans sibling folders or contacts remote sources.
+Use a fresh plan after publication to verify materialization and ownership.
+
+Unix permission-bit
 assertions apply only on Unix; Windows uses native ACLs and synthesized mode
 bits. All global mutation tests use isolated temporary homes.
 

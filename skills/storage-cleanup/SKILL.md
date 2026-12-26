@@ -19,7 +19,8 @@ Read a reference when its part comes up:
 - [Windows storage](references/windows.md) on Windows, before running the
   inventory, deleting anything or touching system storage.
 - [Retiring projects](references/retire-projects.md) only when deleting whole
-  projects is in scope. A request to clean build output does not include it.
+  projects is in scope. Verify remote branches and preserve local tags before
+  retirement. A request to clean build output does not include projects.
 
 ## Measure
 

@@ -37,12 +37,23 @@ what to inspect.
 
 1. **Recoverable**: `clean-pushed` and inactive. The row is judged from
    local remote-tracking refs and a scan that may be minutes old, so
-   immediately before deleting each one, run `git fetch --prune <remote>`
-   for every name `git remote` lists and require each to succeed (an
-   explicit fetch, unlike `--all`, honors no skip settings), then rerun the
-   inventory with `--only <project>` and require `clean-pushed` again. That
-   catches a deleted remote or remote branch and files written since the scan;
-   otherwise leave the project and list it for the user. A request to remove
+   immediately before deletion, refresh only remote-tracking branches for
+   every verified remote. Run this in the project for each `$remote` from
+   `git remote` with the default mapping. Pruning configured tags could
+   destroy the very local work you are looking for.
+
+   ```bash
+   git fetch --prune --no-prune-tags --no-tags -- "$remote" "+refs/heads/*:refs/remotes/$remote/*"
+   ```
+
+   Verify every local tag's full ref and object ID from
+   `git for-each-ref --format='%(objectname) %(refname)' refs/tags` against
+   `git ls-remote --refs --tags -- "$remote"` on at least one off-machine
+   remote. A pushed commit alone does not preserve the tag. If a tag is
+   unmatched, retain the checkout and report the local-only work.
+   Rerun the inventory with `--only <project>` and
+   require `clean-pushed` again. On any failure leave the project and
+   report it. A request to remove
    old pushed projects authorizes these once verified; present the list with
    total size in one confirmation when inactivity is inferred rather than
    stated.
