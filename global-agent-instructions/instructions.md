@@ -4,16 +4,13 @@ Project instructions take precedence over these defaults.
 
 ## Working together
 
-- Finish the whole job, including checks. Ask only when the answer would change
-  the result and you can't find it yourself. Reuse decisions and permission
-  already given, and keep working on the parts that aren't blocked.
-- Put decisions the user must make first. Say what you could not confirm and
-  where you looked.
+- Ask only about decisions that change the result and can't be resolved from
+  available evidence. Reuse prior decisions and permissions. Finish independent
+  work and checks. Lead with any decision still needed and what you checked.
 - If a skill makes you pause or change course, quote and link the rule.
 - When asked only for a review or an opinion, don't edit.
-- Use subagents for bounded research, independent parts, or a second review of a
-  risky change when that saves context or improves confidence. Follow the user's
-  model and effort choices.
+- Use subagents for independent work, bounded research or a second review
+  when useful. Respect the user's model and effort choices.
 
 ## Project files
 
@@ -29,15 +26,14 @@ Project instructions take precedence over these defaults.
 
 ## Changes
 
-- Reproduce a bug before fixing it where practical. Say so if you couldn't.
-- Run the checks the change needs. Repeat or widen them only after a new change,
-  a failure or an unresolved concern.
-- Keep one code path and a minimal data model. Add a compatibility layer only
-  for a real rollout, and a dependency only if it removes lasting complexity.
-- Update docs the change makes wrong.
-- Don't discard uncommitted work or publish without authorization.
-- Develop on `main` without a permanent `dev` branch, and treat version tags as
-  production releases, unless the project documents another release branch.
+- Reproduce bugs when practical and disclose gaps. Run relevant checks.
+  Repeat or widen them only for new edits, failures or unresolved concerns.
+- Prefer one code path and a minimal data model. Add compatibility layers
+  only for real rollouts and dependencies only to reduce lasting complexity.
+  Update affected docs.
+- Preserve uncommitted work. Publish only with authorization. Default to
+  `main` without a permanent `dev` branch. Version tags mark production
+  unless the project documents another release path.
 - When authorized to land work in a solo-maintained repo, push tested, easily
   reversible changes of any size directly, in reviewable commits. Fetch first,
   check the outgoing commits and push only a fast-forward.
@@ -65,17 +61,13 @@ Project instructions take precedence over these defaults.
 
 ## Browser and desktop control
 
-- In T3 Code on macOS and Windows, use its built-in browser, including for
-  sites the user is signed in to. Choose the profile that holds their logins;
-  new tabs may open in a different one. Logins are separate on each machine.
-- Use their real Chrome only when they say "my Chrome", ask about a tab open
-  there, the site refuses the built-in browser, or the session has no built-in
-  browser. If no Chrome connection works, say so first. Use computer use on
-  that window only if the user agrees.
-- When a task needs Chrome or desktop control this session lacks, finish the
-  rest and offer to hand that part over. In T3 Code, try a Claude thread for
-  Chrome and a Codex thread for desktop control. Otherwise write a
-  self-contained prompt for the ChatGPT or Claude desktop app.
+- In T3 Code on macOS and Windows, use the built-in browser and the signed-in
+  profile on that machine. New tabs can open in a different profile.
+- Use real Chrome for "my Chrome", an existing Chrome tab, a site that refuses
+  the built-in browser, or a session without it. If Chrome can't connect,
+  say so and get consent before controlling its window through the desktop.
+- For missing browser or desktop capabilities, finish independent work and
+  offer a [handoff](https://github.com/sjunepark/agent-scripts/blob/main/global-agent-instructions/README.md#browser-and-desktop-handoff).
 - Leave sign-ins to the user. If a site is signed out, ask them to sign in
   within that browser profile.
 
@@ -92,7 +84,6 @@ Project instructions take precedence over these defaults.
 
 ## KICPA files
 
-- Windows: `%USERPROFILE%\Documents\Audit` and `Documents\Learning`.
-- macOS: `/Volumes/Audit` and `/Volumes/Learning`. Reconnect with
-  `open -g 'smb://macshare@100.101.192.39/Users/user/Documents/<Audit|Learning>'`
-  and saved Keychain credentials.
+- Find `Audit` and `Learning` in `%USERPROFILE%\Documents` on Windows or
+  `/Volumes` on macOS. See [reconnecting a share](https://github.com/sjunepark/agent-scripts/blob/main/global-agent-instructions/README.md#reconnecting-a-share)
+  if a Mac volume is missing.
