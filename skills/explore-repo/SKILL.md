@@ -24,21 +24,24 @@ git -C <cache-path> remote -v
 ```
 
 For a dirty clone, inspect read-only or use an isolated worktree; do not reset,
-clean, pull, check out, or overwrite it without explicit authorization. Update
-a clean clone with `git -C <cache-path> fetch --prune --tags` when fresh refs are
-needed. For a new clone, prefer `git clone --filter=blob:none <url> <cache-path>`.
+clean, pull, check out, or overwrite it without explicit authorization.
+For a new clone, prefer `git clone --filter=blob:none <url> <cache-path>`.
 Use `--depth=1` only when history and older refs are unnecessary.
 
-Fetch and inspect the named branch, tag, commit, release, or dependency version.
-For a remote branch use the freshly fetched `refs/remotes/<remote>/<branch>`
-or the exact fetched commit. The cache's local branch and `HEAD` may lag.
-Resolve tags and other requested refs to commits too:
+For fresh evidence in a clean cache, fetch only the verified remote ref
+(`refs/heads/…`, `refs/tags/…` or a full commit ID). Run in the cache and
+capture the commit immediately. The empty refmap avoids updating local
+tracking refs. Disable pruning explicitly because Git settings can otherwise
+delete local tags during inspection.
 
 ```bash
-git -C <cache-path> rev-parse --verify --end-of-options "<ref>^{commit}"
+git fetch --no-prune --no-prune-tags --no-tags --refmap= -- "$remote" "$ref" &&
+git rev-parse --verify --end-of-options "FETCH_HEAD^{commit}"
 ```
 
-Use each resolved commit for file reads, history and any experiment.
+On failure, do not use a previous fetch or a stale local branch as current
+evidence. For a local-only ref, resolve `<ref>^{commit}` directly. Use the
+resolved commit for file reads, history and experiments.
 
 ## Inspection and experiments
 

@@ -242,7 +242,8 @@ are not updated by editing global instruction sources.
 5. Run `scripts/validate-skills`.
 6. Register the remote-backed repo Codex marketplace and install the desired
    repo plugins. Configure Pushover credentials locally if installing
-   `codex-pushover-notify`.
+   `codex-pushover-notify`. Keep its [fixed status](../plugins/codex-pushover-notify/README.md#configuration)
+   for engagement work. Never enable reply previews in a mixed-use directory.
 7. Run `bin/sjskills plan --global` to inspect managed-root state without
    changing it. Use [the global procedure](../skills/sjskills/references/global-rollout.md)
    for requested global reconciliation; inspection alone does not authorize apply.

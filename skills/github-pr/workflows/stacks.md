@@ -88,9 +88,11 @@ branch:
 
 1. Reuse a user-specified staging branch. Otherwise choose a collision-resistant
    name such as `staging/pr-stack-<upstream-pr-number>`.
-2. Create the staging ref at the upstream PR's original base SHA. If that name
-   already exists, reuse it only when its purpose and current SHA are compatible;
-   otherwise choose a new name. For a new ref, use:
+2. If the name exists, reuse it only when its purpose and SHA match the
+   recorded base. If the user specified an incompatible branch, ask them to
+   resolve the conflict before retargeting. For an automatically chosen name,
+   select a free one. Create a new ref at the original base SHA when needed.
+   Where the CLI is permitted, the equivalent is
 
    ```bash
    gh api --method POST repos/{owner}/{repo}/git/refs \
@@ -98,8 +100,7 @@ branch:
      -f sha="$original_base_sha"
    ```
 
-3. Retarget only the upstream PR to staging with
-   `gh pr edit <pr> --base <staging-branch>`.
+3. Change only the upstream PR's base to the staging branch.
 4. Verify that staging still points at the recorded original base SHA and that
    the upstream PR's effective patch is unchanged.
 

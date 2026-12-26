@@ -6,6 +6,10 @@ disable-model-invocation: true
 
 # sjskills
 
+Reading this procedure as a reference does not start a sync. Keep the skill
+manual in both hosts. Establish the requested scope and authority below
+before changing a manifest, applying a plan or restoring a quarantine.
+
 Use `sjskills` to reconcile the exact skill state selected by a project's
 committed `sjskills.toml` or by the tool's fixed global baseline. The tool owns
 verified placement, provenance, quarantine, and restore; it does not publish

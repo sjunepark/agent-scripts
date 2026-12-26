@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 import {
-  completionMessage,
-  formatTitle,
+  completionNotification,
   isConfigured,
   isRecord,
   pruneTurns,
@@ -15,10 +14,7 @@ import {
 
 async function handleUserPromptSubmit(input) {
   const state = await readState();
-  state.turns[turnKey(input)] = {
-    startedAt: Date.now(),
-    cwd: typeof input.cwd === "string" ? input.cwd : undefined,
-  };
+  state.turns[turnKey(input)] = { startedAt: Date.now() };
   state.turns = pruneTurns(state.turns);
   await writeState(state);
 }
@@ -33,14 +29,12 @@ async function handleStop(input, config) {
   const durationMs = typeof turn?.startedAt === "number" ? Math.max(0, Date.now() - turn.startedAt) : 0;
   if (durationMs < config.minDurationMs) return;
 
-  const title = formatTitle(config, input);
-  const message = completionMessage(config, input, durationMs);
-  const notificationKey = `${key}\n${title}\n${message}`;
+  const { title, message } = completionNotification(config, input, durationMs);
   const now = Date.now();
-  if (notificationKey === state.lastNotificationKey && now - state.lastNotificationAt < config.debounceMs) return;
+  if (key === state.lastNotificationKey && now - state.lastNotificationAt < config.debounceMs) return;
 
   await sendPushover(config, title, message);
-  state.lastNotificationKey = notificationKey;
+  state.lastNotificationKey = key;
   state.lastNotificationAt = now;
   delete state.turns[key];
   state.turns = pruneTurns(state.turns);
@@ -104,7 +98,7 @@ async function handleCli(args) {
   }
 
   if (action === "test") {
-    await sendPushover(config, formatTitle(config, { cwd: process.cwd() }), "Test notification from Codex Pushover Notify");
+    await sendPushover(config, "Codex", "Test notification from Codex Pushover Notify");
     console.log(config.dryRun ? "Dry run completed." : "Sent Pushover test notification.");
     return;
   }

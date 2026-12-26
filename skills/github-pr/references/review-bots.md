@@ -11,10 +11,8 @@ requirements.
 
 - When CodeRabbit is selected and the repository uses the `coderabbit-review`
   label, first check eligibility. For an excluded draft, defer the label and
-  report it as pending. For an eligible PR, pass `--label coderabbit-review`
-  during creation or use
-  `gh pr edit --add-label coderabbit-review` on an existing PR. Use one
-  trigger only. Omit the opt-in label when no review is needed.
+  report it as pending. Apply the label once, during creation or on the
+  existing PR. Omit the opt-in label when no review is needed.
 - Disable CodeRabbit for one PR by placing `@coderabbitai ignore` in the PR
   description before creation.
 - Trigger after creation with `@coderabbitai review` for an incremental review

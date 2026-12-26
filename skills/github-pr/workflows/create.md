@@ -37,25 +37,22 @@ choice prompt; ask only about a material gap existing instructions leave open.
   Check `.github/`, the root and `docs/`, including template directories.
   Keep project-specific checklists and release fields. Use the base repository
   even when the head is a fork.
-- If a `cpaikr` project has no template, load the shared one with
-  `gh api repos/cpaikr/.github/contents/PULL_REQUEST_TEMPLATE.md -H 'Accept: application/vnd.github.raw+json'`.
+- If a `cpaikr` project has no template, load the
+  [shared template](https://github.com/cpaikr/.github/blob/main/PULL_REQUEST_TEMPLATE.md).
   If unavailable, describe what changed, why, and how it was verified.
   State skipped checks plainly. Remove unused prompts. Preserve an existing
   PR body on updates except for the requested edits.
 - Use issue-closing keywords only when the user clearly wants the issue closed
   on merge.
-- Supply the completed body with
+- Supply the completed body and verify it after publication. Where allowed, use
   `gh pr create --base <base> --head <branch> --title <title> --body-file <file>`.
-  Verify the published body against the intended content.
 - Honor explicit draft or ready instructions and repository requirements.
-  Otherwise follow the host's default. Pass `--draft` for drafts, including
-  work in progress. With no default, open finished work ready for review.
+  Otherwise follow the host's default. Mark work in progress as draft.
+  With no default, open finished work ready for review.
 - Add reviewers, labels, assignees, or milestones only when requested or
   established by repository convention.
-- Verify with
-  `gh pr view --json url,number,title,body,state,baseRefName,headRefName,isDraft,labels`.
-- Post requested bot trigger comments with
-  `gh pr comment <number-or-url> --body '<command>'` only after the PR exists.
+- Verify the published URL, number, title, body, state, base, head, draft
+  status and labels. Post requested bot trigger comments only after the PR exists.
 
 ## Report
 

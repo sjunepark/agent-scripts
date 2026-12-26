@@ -1,7 +1,15 @@
 import json, os, pathlib, subprocess, tempfile
 results=[]
 # The lock-file check below needs the files ref backend, not reftable.
-env=dict(os.environ, GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull, GIT_TERMINAL_PROMPT='0', GIT_DEFAULT_REF_FORMAT='files')
+env={k:v for k,v in os.environ.items() if not k.startswith('GIT_')}
+env.update(GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull, GIT_TERMINAL_PROMPT='0', GIT_DEFAULT_REF_FORMAT='files')
+catalog = pathlib.Path(__file__).resolve().parents[2]
+def documented_fetch(document, command, **variables):
+    # Match a fixed command to the published recipe. Never execute Markdown as shell code.
+    assert command in (catalog / document).read_text(encoding='utf-8'), document
+    from string import Template
+    import shlex
+    return [Template(arg).substitute(variables) for arg in shlex.split(command)[1:]]
 def git(cwd,*args,ok=True):
     p=subprocess.run(['git',*args],cwd=cwd,env=env,text=True,capture_output=True)
     if ok and p.returncode: raise AssertionError((args,p.stdout,p.stderr))
@@ -74,7 +82,25 @@ with tempfile.TemporaryDirectory(prefix='cleanup-branches-smoke-') as tmp:
     assert 'remotes/origin/stale-a' in listing and ' stale-a\n' in listing
     results.append('plain fetch without prune kept stale tracking ref and local head after verified server absence')
     git(repo,'tag','local-only-tag'); git(repo,'config','fetch.pruneTags','true'); git(repo,'config','remote.origin.pruneTags','true')
-    git(repo,'fetch','origin','--prune','--no-prune-tags','+refs/heads/*:refs/remotes/origin/*')
+    git(repo,'config','fetch.prune','true')
+    git(other,'tag','upstream-only','origin/main')
+    git(other,'push','origin','refs/tags/upstream-only')
+    inspect = 'git fetch --no-prune --no-prune-tags --no-tags --refmap= -- "$remote" "$ref"'
+    def inspect_ref(ref, ok=True):
+        args = documented_fetch('explore-repo/SKILL.md', inspect, remote='origin', ref=ref)
+        return git(repo, *args, ok=ok)
+    for ref in ('refs/heads/main', 'refs/tags/upstream-only'):
+        inspect_ref(ref)
+        assert git(repo,'rev-parse','FETCH_HEAD^{commit}').stdout == git(other,'rev-parse','origin/main').stdout
+        assert has('refs/tags/local-only-tag') and has('refs/remotes/origin/stale-a')
+        assert not has('refs/tags/upstream-only')
+    assert inspect_ref('refs/heads/stale-a', ok=False).returncode
+    results.append('inspection resolved live branch and tag, rejected stale head and did not prune local refs')
+    retire = 'git fetch --prune --no-prune-tags --no-tags -- "$remote" "+refs/heads/*:refs/remotes/$remote/*"'
+    git(repo, *documented_fetch('storage-cleanup/references/retire-projects.md', retire, remote='origin'))
+    assert not has('refs/tags/upstream-only')
+    assert git(repo,'status','--porcelain').stdout==before and (repo/'draft.txt').read_text()=='preserve me\n'
+    assert git(repo,'branch','--show-current').stdout.strip()=='main'
     assert not has('refs/remotes/origin/stale-a') and not has('refs/remotes/origin/stale-b')
     assert has('refs/tags/local-only-tag') and has('refs/tags/keep-local')
     assert has('refs/remotes/origin/main')
