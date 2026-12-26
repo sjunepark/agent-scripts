@@ -68,6 +68,10 @@ When migrating from `dev`, sync the global baseline first so the skill remains
 available when project sync quarantines the old project copies. Remove any
 `[[direct]]` declaration for `impeccable` before syncing that project.
 
+The baseline also installs [aitasks](https://github.com/cpaikr/aitasks), which
+reads figures from a Windows tray app. The set stays the same on every machine,
+so other systems receive the skill too, but its command works only on Windows.
+
 Each profile has `access: public` or `access: github-authenticated`; omission
 means public. `kicpa` retains its public members, while `kicpa-private` selects
 the enrolled private catalog. Select both to combine them. A direct declaration

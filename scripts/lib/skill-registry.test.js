@@ -49,6 +49,7 @@ test("version 5 resolves one fixed global baseline with target exceptions", () =
   assert.deepEqual(
     entries.map((entry) => entry.name),
     [
+      "aitasks",
       "codex-cleanup",
       "impeccable",
       "pdf-to-markdown",

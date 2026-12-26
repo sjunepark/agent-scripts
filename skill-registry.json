@@ -9,6 +9,7 @@
   },
   "global": {
     "baseline": [
+      "aitasks",
       "codex-cleanup",
       "impeccable",
       "pdf-to-markdown",
@@ -92,6 +93,10 @@
       "kind": "repository",
       "location": "https://github.com/sjunepark/agent-scripts/tree/main/skills",
       "catalogPath": "skills"
+    },
+    "aitasks": {
+      "kind": "external",
+      "location": "https://github.com/cpaikr/aitasks/tree/main/skills/aitasks"
     },
     "bizbox": {
       "kind": "external",
@@ -196,6 +201,12 @@
     ]
   },
   "skills": [
+    {
+      "name": "aitasks",
+      "source": "aitasks",
+      "manager": "skills-cli",
+      "mode": "copy"
+    },
     {
       "name": "bizbox-mail",
       "source": "bizbox",
