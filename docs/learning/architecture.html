@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agent-scripts | Why would a perfect copy be blocked?</title>
+<style>
+:root{--ink:#172737;--sub:#45596b;--rule:#bfccd2;--paper:#fdfefd;--wash:#f0f4f5;--accent:#654090;--soft:#f1ebf8;--deep:#102b3a;--gold:#ffe194;font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--paper);scroll-padding-top:1.5rem;scrollbar-color:var(--accent) var(--wash)}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,ul,ol,dl,dd,fieldset{margin:0}
+body{line-height:1.65;font-size:clamp(1rem,.96rem + .22vw,1.14rem);overflow-wrap:anywhere}
+a,summary{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:.2em}
+a:hover{text-decoration-thickness:2px}
+summary{font-size:.92rem;font-weight:650;cursor:pointer;padding-block:.55rem}
+summary:hover{text-decoration:underline}
+a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+::selection{background:var(--gold);color:var(--ink)}
+button,code,kbd,samp,pre,select,input,table,svg,text,output{font:inherit;font-variant-numeric:inherit}
+button,select,input{accent-color:var(--accent);caret-color:var(--accent)}
+code,kbd,samp{font-weight:600;font-size:.95em}
+b,strong{font-weight:690}
+h1,h2,h3{line-height:1.15;font-weight:720;text-wrap:balance}
+h1{font-size:clamp(2.18rem,5.2vw,4.4rem);max-width:22ch;letter-spacing:-.033em;margin:.31em 0 .38em}
+h2{font-size:clamp(1.68rem,3.2vw,2.52rem);letter-spacing:-.029em;max-width:29ch}
+h3{font-size:1.27em;letter-spacing:-.016em;margin:2rem 0 .6rem}
+p{max-width:68ch;text-wrap:pretty}
+p+p,ul+p,ol+p,p+ul,p+ol,details+p{margin-top:.94em}
+.frame{max-width:1140px;margin:auto;padding:0 clamp(1.125rem,4.7vw,3.75rem)}
+.mast{display:flex;align-items:baseline;gap:1rem;justify-content:space-between;border-block-end:2px solid var(--ink);font-size:.92rem;padding:1.1rem 0 .89rem}
+.mast b{color:var(--accent);font-weight:750;letter-spacing:-.012em}
+header{padding:clamp(1.6rem,4.5vw,4rem) 0 2.1rem}
+.mast b{display:flex;gap:.65rem;align-items:center}.mast b svg{width:1.65rem;height:1.65rem}.lead{font-size:clamp(1.14rem,1rem + .7vw,1.47rem);line-height:1.45;max-width:63ch}
+.opening{display:grid;grid-template-columns:1.18fr 1fr;align-items:center;gap:clamp(1.6rem,4vw,3.8rem)}
+.opening h1{font-size:clamp(2.1rem,4.3vw,3.65rem);margin-top:0}
+.opening .lead{font-size:clamp(1.11rem,.97rem + .5vw,1.34rem)}
+.opening figure{margin:0;min-width:0;justify-self:stretch}
+.opening figure>svg{width:100%;height:auto;max-height:320px;display:block;background:var(--soft)}
+.opening figcaption{font-size:.89rem;line-height:1.48}
+@media(max-width:780px){.opening{display:block}.opening figure{max-width:480px;margin:1.4rem auto 0}.opening h1{font-size:clamp(2.1rem,6.1vw,2.8rem)}}
+.edition{display:flex;flex-wrap:wrap;gap:.24rem .8rem;align-items:baseline;margin-top:1.65rem;font-size:.88rem;color:var(--sub);line-height:1.5}
+.edition time{font-weight:670}
+.scope{margin-top:.27rem;line-height:1.58;color:var(--sub);font-size:.89rem;max-width:96ch}
+.layout{display:grid;grid-template-columns:minmax(11.3rem,1fr) minmax(0,3.72fr);align-items:start;gap:clamp(1.75rem,4vw,4rem);padding-bottom:2.5rem}
+nav{position:sticky;top:1.3rem;border-top:1px solid var(--rule);padding-top:.85rem;line-height:1.35;font-size:.94rem}
+nav strong{font-size:1.02rem}
+nav ol{list-style:none;padding:0;margin-top:.47rem}
+nav a{display:block;padding:.5rem 0;text-decoration:none;color:var(--sub)}
+nav a:hover,nav a[aria-current]{color:var(--accent);text-decoration:underline;text-decoration-thickness:2px}
+nav a[aria-current]{font-weight:680}
+article{min-width:0}
+section{border-top:1px solid var(--rule);padding:clamp(2rem,4vw,3.6rem) 0}
+section:first-child{padding-top:.7rem}
+section>h2{margin-bottom:1.06rem}
+section>ol,section>ul{padding-inline-start:1.35em;max-width:68ch}
+section>ol li,section>ul li{margin-block:.42em;padding-left:.25em}
+li::marker{color:var(--accent);font-weight:650}
+figure{margin:1.5rem 0}
+figcaption{font-size:.91rem;line-height:1.52;margin-top:.65rem;max-width:78ch;color:var(--sub)}
+.flow{background:var(--wash);padding:1.12rem clamp(.85rem,2.9vw,1.65rem)}
+.flow ol{list-style:none;padding:0}
+.flow li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.85fr);gap:0 1.3rem;align-items:center;font-size:.94rem;line-height:1.48}
+.flow li>strong{padding:.6rem .65rem;background:var(--paper);border:1px solid var(--accent);color:var(--accent);text-align:center}
+.flow .via{display:flex;align-items:center;gap:.65rem;font-size:.82rem;color:var(--sub);grid-column:1/-1;padding:.06rem 0 .17rem calc(17.54% - .46rem);font-weight:590}
+.via svg{flex:none;width:.92rem;height:2rem;color:var(--accent)}
+.matrix{width:100%;border-collapse:collapse;text-align:left;line-height:1.45;font-size:.95rem}
+.matrix td,.matrix th{vertical-align:top;padding:.72rem .67rem;border-bottom:1px solid var(--rule)}
+.matrix th[scope=col]{border-top:2px solid var(--accent);background:var(--soft);color:var(--accent)}
+.matrix th[scope=row]{font-weight:670}
+.matrix .emph{background:var(--wash)}
+.answer{margin:1.4rem 0;background:var(--soft);padding:.45rem 1.24rem .55rem}
+.answer summary{font-size:1em}
+.answer p{padding:.35rem 0 .64rem;font-size:.97em}
+.sources{margin-top:1.5rem;border-top:1px dashed var(--rule)}
+.sources summary{font-size:.89rem;font-weight:590}
+.sources ul{list-style:none;padding:0 0 .4rem}
+.sources li{line-height:1.48;font-size:.91rem;padding:.4rem 0;color:var(--sub)}
+.sources a{display:block;font-weight:640}
+.lab{margin-top:1.6rem;background:var(--wash);padding:clamp(1rem,2.8vw,1.6rem);border-top:3px solid var(--accent)}
+.lab h3{margin:0 0 .8rem;font-size:1.14em}
+.lab p{line-height:1.54}
+.controls{display:flex;flex-wrap:wrap;gap:.55rem .45rem;margin:1.05rem 0}
+button,select{border:1px solid var(--sub);background:var(--paper);color:var(--ink);padding:.64rem .83rem;font-size:.94rem;font-weight:620;cursor:pointer;min-height:44px;line-height:1.35;border-radius:5px;max-width:100%}
+button:hover:not(:disabled),select:hover{color:var(--accent);background:var(--soft);border-color:var(--accent)}
+button[aria-pressed=true],button[aria-pressed=true]:hover:not(:disabled){background:var(--accent);color:white;border-color:var(--accent)}
+button[aria-pressed=true]::before{content:"";display:inline-block;border:1px solid currentColor;width:.48em;height:.48em;vertical-align:.07em;margin-right:.49em;border-radius:50%;background:currentColor}
+button:disabled{opacity:.58;cursor:default}
+.readout{background:var(--paper);padding:1.06rem 1.12rem}
+.readout dl{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:.6rem;margin-bottom:.88rem;padding-bottom:.95rem;border-bottom:1px solid var(--rule)}
+dt{font-weight:540;color:var(--sub);font-size:.86rem}
+dd{font-weight:710;color:var(--accent);line-height:1.3;font-size:1.06em;margin-top:.18rem}
+.readout p{font-size:.98rem}
+.readout p+p{margin-top:.5rem}
+.jsOnly{display:none}
+html.ready .jsOnly{display:block}
+.facts{display:grid;grid-template-columns:minmax(7rem,1fr) minmax(0,2.8fr);border-top:2px solid var(--accent);margin:1.35rem 0}
+.facts dt,.facts dd{font-size:.95rem;margin:0;padding:.78rem .5rem;color:var(--ink);border-bottom:1px solid var(--rule);line-height:1.52}
+.facts dt{font-weight:670;color:var(--accent)}
+.facts dd{font-weight:400}
+footer{border-top:2px solid var(--ink);padding:1.35rem 0 3.25rem;display:flex;gap:1rem;justify-content:space-between;color:var(--sub);font-size:.92rem}
+@media(max-width:880px){
+.layout{display:block}nav{position:static;padding-bottom:1.3rem}nav ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.2rem}section:first-child{padding-top:2rem}
+}
+@media(max-width:610px){
+.mast{font-size:.86rem}.mast span{text-align:right}nav{font-size:.9rem}nav a{padding:.62rem 0}
+.flow li{display:block;font-size:.94rem}.flow li>strong{display:block;text-align:left;padding:.5rem .65rem}.flow .via{padding-left:.9rem}.flow li>span:not(.via){display:block;margin:.42rem .23rem 0}
+.matrix,.matrix tbody,.matrix tr{display:block}
+.matrix thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+.matrix td,.matrix th[scope=row]{display:block;border:0;padding:.35rem .6rem}
+.matrix th[scope=row]{background:var(--soft);color:var(--accent);border-top:1px solid var(--accent);padding:.55rem .6rem}
+.matrix td::before{display:block;content:attr(data-k);font-weight:660;color:var(--sub);font-size:.83rem;margin-bottom:.11rem}
+.matrix tr{padding-bottom:.7rem}
+.readout dl{display:flex;flex-direction:column;gap:.55rem}.readout dl div{display:flex;justify-content:space-between;gap:.8rem}.readout dd{margin:0;text-align:right;font-size:1rem}
+.facts{display:block}.facts dt{border:0;padding-bottom:.1rem}.facts dd{padding-top:.1rem}
+}
+@media(max-width:365px){nav ol{grid-template-columns:auto}.mast{flex-wrap:wrap;gap:.18rem}.readout dl div{display:block}.readout dd{text-align:left}}
+@media print{.mast,section,footer{break-inside:auto}nav,.jsOnly,footer a{display:none!important}.layout{display:block}.frame{width:auto;padding:0}body{font-size:11pt}h1{font-size:26pt}h2{font-size:19pt}section{padding:1.6rem 0}h1,h2,h3,summary{break-after:avoid}tr,.answer,.flow li,.readout{break-inside:avoid}header{padding:1.2rem 0}a{color:inherit}}
+
+.branches .list{display:flex;flex-wrap:wrap;align-items:baseline;gap:.6rem 1.2rem;padding:.9rem 1.15rem;background:var(--wash);font-size:.95rem;border-top:1px solid var(--rule)}
+.branches .list strong{color:var(--accent);width:100%;font-size:1.07rem}
+.branches .list b{border-bottom:2px solid var(--accent)}
+.spread{display:grid;justify-items:center;color:var(--sub);font-size:.88rem;text-align:center;gap:.24rem}
+.spread:before,.spread:after{content:'';height:1.1rem;width:1px;background:var(--accent)}
+.ends{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.ends div{background:var(--soft);text-align:center;padding:.85rem .4rem;border-top:2px solid var(--accent);color:var(--accent);display:grid;gap:.35rem;font-size:.98rem}
+.ends span{color:var(--ink);font-size:.91rem}
+#matrix fieldset{border:0;padding:0;margin:1.2rem 0;display:flex;flex-wrap:wrap;column-gap:1.1rem;min-width:0}
+#matrix legend{font-size:.96rem;font-weight:650;line-height:1.3;margin-bottom:.3rem;padding:0}
+#matrix label{cursor:pointer;font-size:.97rem;display:flex;align-items:center;gap:.45rem;padding:.55rem 0;line-height:1.3}
+#matrix input{width:1.06rem;height:1.06rem;margin:0}
+@media(max-width:440px){.ends{grid-template-columns:1fr;gap:.45rem}.lab .readout dl div{display:block}.lab .readout dd{text-align:left}}
+</style></head>
+<body><div class="frame" id="top">
+<div class="mast"><b><svg aria-hidden="true" viewBox="0 0 28 28"><path d="M4 4h13v4M4 4v16h4 M10 9h14v16H10z M14 14h6M14 18h6M14 22h3" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" /></svg>agent-scripts</b><span>Architecture lesson</span></div>
+<header><div class="opening"><div><h1>Why would a perfect copy be blocked?</h1>
+<p class="lead">Suppose you copy teach-project into a repository by hand. Its files match the published skill exactly. A minute later, sjskills proposes an install for Claude and blocks the identical copy for Codex. What evidence is missing?</p></div><figure><svg viewBox="0 0 440 256" role="img" aria-label="An unmanaged Codex copy is blocked, while the missing Claude copy is eligible for installation."><text x="22" y="31" style="font-size:17px;font-weight:690" text-anchor="start" fill="var(--accent)">One skill, two target folders</text><rect x="22" y="48" width="396" height="55" rx="3" fill="#fff" stroke="var(--accent)" stroke-width="1.4"/><path d="M39 60h18l7 7v23H39z M56 60v9h8M45 75h13 M45 81h11" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" /><text x="80" y="71" style="font-size:18px;font-weight:700" text-anchor="start" fill="var(--ink)">teach-project</text><text x="80" y="91" style="font-size:15px;font-weight:525" text-anchor="start" fill="var(--sub)">Published tree B</text><path d="M220 104v16H116v15m-5-5 5 5 5-5 M220 120h103v15m-5-5 5 5 5-5" stroke="var(--accent)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none" /><rect x="22" y="143" width="187" height="93" rx="3" fill="#fff" stroke="none" stroke-width="1.4"/><text x="35" y="167" style="font-size:17px;font-weight:670" text-anchor="start" fill="var(--ink)">.agents</text><text x="35" y="190" style="font-size:15px;font-weight:555" text-anchor="start" fill="var(--sub)">B, no record</text><text x="35" y="220" style="font-size:18px;font-weight:715" text-anchor="start" fill="var(--accent)">Blocked</text><rect x="231" y="143" width="187" height="93" rx="3" fill="#fff" stroke="none" stroke-width="1.4"/><text x="244" y="167" style="font-size:17px;font-weight:670" text-anchor="start" fill="var(--ink)">.claude</text><text x="244" y="190" style="font-size:15px;font-weight:555" text-anchor="start" fill="var(--sub)">Empty</text><text x="244" y="220" style="font-size:18px;font-weight:715" text-anchor="start" fill="var(--accent)">Install proposed</text></svg><figcaption>Each target gets a decision. One blocked placement prevents application of the project plan.</figcaption></figure></div>
+<div class="edition"><time datetime="2026-12-26">2026-12-26</time><a href="https://github.com/sjunepark/agent-scripts/commit/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2">92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2</a></div>
+<p class="scope">The skill catalogue, the Go reconciler, desktop integration and recovery for both Codex and Claude Code. This snapshot excludes later changes.</p></header>
+<main class="layout"><nav aria-label="Chapters"><strong>In this lesson</strong><ol><li><a href="#map">From source to session</a></li><li><a href="#selection">Nine names, eighteen places</a></li><li><a href="#evidence">Three kinds of evidence</a></li><li><a href="#classify">Try the classifier</a></li><li><a href="#apply">An interrupted update</a></li><li><a href="#session">What runs at startup</a></li></ol></nav>
+<article><section id="map"><h2>Follow the skill that teaches this page</h2>
+<p>This repository has two jobs. It stores things agents can use, and it ships a program that decides which things belong in each project. Read the following path from top to bottom for one skill. The last decision belongs to the agent that loads it.</p><figure><div class="flow"><ol><li><strong>Author</strong><span>The editable package lives in <code>skills/teach-project/</code>. Its entry explains the workflow. Its Codex metadata lives beside it.</span><span class="via"><svg viewBox="0 0 16 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M8 1v32M2 26l6 7 6-7"/></svg>A published directory and a registry declaration</span></li><li><strong>Project</strong><span><code>sjskills.toml</code> asks for the dev and go profiles. The published registry maps each profile to names, sources and targets.</span><span class="via"><svg viewBox="0 0 16 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M8 1v32M2 26l6 7 6-7"/></svg>A DesiredState with nine selected skills</span></li><li><strong>Go reconciler</strong><span>The CLI prepares verified snapshots. It inventories the two local roots and reads earlier ownership records.</span><span class="via"><svg viewBox="0 0 16 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M8 1v32M2 26l6 7 6-7"/></svg>A proposed operation for each placement</span></li><li><strong>Local filesystem</strong><span>An approved apply writes generated copies and records what it verified in <code>.sjskills/state.json</code>.</span><span class="via"><svg viewBox="0 0 16 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M8 1v32M2 26l6 7 6-7"/></svg>A discoverable SKILL.md in each selected root</span></li><li><strong>Agent session</strong><span>Codex and Claude Code interpret their own activation controls. This skill waits for an explicit request.</span></li></ol></div><figcaption>A package can be published, selected, installed and still idle. Each transition answers a different question.</figcaption></figure><p>The checkout wrapper <code>bin/sjskills</code> builds a temporary native executable and passes it the original arguments. A released executable can enter the same Go command directly. Kong parses the commands. The command layer in <code>cmd/sjskills</code> coordinates files and processes. The package in <code>internal/sjskills</code> owns resolution, comparison and the transaction rules.</p><p>A developer changing the lesson instructions edits the package under <code>skills/</code>. Editing either generated copy would create local drift and leave the published package unchanged.</p>
+<details class="sources"><summary>Check the source on GitHub</summary><ul><li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/README.md#L6-L32">README.md, lines 6-32</a>Locate the catalogue, plugin and hook sources.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/bin/sjskills#L13-L22">bin/sjskills, lines 13-22</a>Follow the checkout wrapper into the Go program.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/go.mod">go.mod</a>Find the TOML decoder, Kong and supporting dependencies.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/cmd/sjskills/main.go#L24-L36">cmd/sjskills/main.go, lines 24-36</a>See the command boundary and the default status operation.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/cmd/sjskills/main.go#L1359-L1378">cmd/sjskills/main.go, lines 1359-1378</a>See where Kong takes over argument parsing.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/internal/sjskills/layout.go#L9-L58">internal/sjskills/layout.go, lines 9-58</a>Verify the paths for the two roots and local state.</li>
+</ul></details></section>
+<section id="selection"><h2>What does a two-line manifest buy you?</h2>
+<p>The manifest in this very checkout has <code>version = 1</code> and <code>profiles = ["dev", "go"]</code>. The JSON registry is version 5. Those numbers describe different formats. The manifest selects. The registry defines the choices.</p><figure class="branches">
+<div class="list"><strong>dev</strong><span>cleanup-branches</span><span>consult-mytech</span><span>context7-cli</span><span>explore-repo</span><span>github-pr</span><span>harmonize-docs</span><span>merge-branch</span><b>teach-project</b></div>
+<div class="list"><strong>go</strong><span>modern-go</span></div>
+<div class="spread"><span>Each selected name expands to both default targets</span></div>
+<div class="ends"><div><b>.agents/skills/</b><span>9 Codex placements</span></div><div><b>.claude/skills/</b><span>9 Claude placements</span></div></div>
+<figcaption>A placement is one name in one target. Eighteen desired placements need not mean eighteen downloads or eighteen changes.</figcaption></figure><p>The resolver first builds a map from name to <code>SkillDeclaration</code>. As it walks the profiles it also records which selection supplied each name. A second selection of the same name is an error. A direct entry cannot silently replace a profile entry. Sorting the result keeps later comparisons independent of map iteration order.</p><dl class="facts"><dt>Name</dt><dd><code>teach-project</code></dd><dt>Origin</dt><dd><code>profile:dev</code> explains why this project selected it.</dd><dt>Source</dt><dd><code>agent-scripts</code> expands to the published GitHub <code>skills</code> directory.</dd><dt>Manager and mode</dt><dd><code>skills-cli</code> and <code>copy</code> request an ordinary managed copy.</dd><dt>Targets</dt><dd>The default list contains <code>.agents</code> and <code>.claude</code>. There is no exception for this skill.</dd></dl><details class="answer"><summary>If you removed go from the manifest, would teach-project disappear?</summary><p>No. The dev profile still selects it. The desired set would lose modern-go and its two placements. An existing modern-go folder would be considered separately when the inventory is compared.</p></details><p>Global selection follows another path. The baseline at this commit has seven names. Six target both agents. The exception for <code>codex-cleanup</code> selects only <code>.agents</code>, making thirteen placements. Publishing a new project skill does not add it to that baseline.</p>
+<details class="sources"><summary>Check the source on GitHub</summary><ul><li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/sjskills.toml">sjskills.toml</a>Both of this project’s selections fit in two lines.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/skill-registry.json#L1-L40">skill-registry.json, lines 1-40</a>Count the baseline, dev and go entries.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/skill-registry.json#L90-L96">skill-registry.json, lines 90-96</a>Find the catalogue source.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/skill-registry.json#L193-L198">skill-registry.json, lines 193-198</a>Check the one-target exception.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/skill-registry.json#L449-L454">skill-registry.json, lines 449-454</a>Read the teach-project declaration.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/internal/sjskills/parse.go#L14-L81">internal/sjskills/parse.go, lines 14-81</a>Compare strict JSON and TOML parsing.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/internal/sjskills/resolve.go#L53-L145">internal/sjskills/resolve.go, lines 53-145</a>Walk the two resolution paths and the duplicate checks.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/internal/sjskills/types.go#L138-L174">internal/sjskills/types.go, lines 138-174</a>Inspect the DesiredSkill fields and the scope boundary.</li>
+</ul></details></section>
+<section id="evidence"><h2>Where do the expected bytes come from?</h2>
+<p>Start a plan inside a nested folder. Project discovery walks up to the nearest <code>sjskills.toml</code>. It can cross a Git boundary and record that fact for a warning. The CLI separately resolves the published registry on GitHub. A change to the registry in your working tree alone cannot alter the production resolver’s policy.</p><p>The materializer prepares the selected sources away from the live roots. Remote skills with the same source and discovery settings can share a fetch. The pinned Skills CLI runs through <code>bunx</code> with an isolated home. Its staging command uses a global install flag inside that temporary home. The plan still has to decide where anything belongs in your actual project. Local direct sources go through a separate copy path into staging.</p><figure><table class="matrix"><thead><tr><th scope="col">Evidence</th><th scope="col">Where it comes from</th><th scope="col">Question it answers</th></tr></thead><tbody><tr><th scope="row">Expected B</th><td data-k="Where it comes from">A verified snapshot of the selected skill</td><td data-k="Question it answers">What should the files look like now?</td></tr><tr><th scope="row">Recorded A</th><td data-k="Where it comes from">An earlier ProvenanceRecord for this target and skill</td><td data-k="Question it answers">Which source and tree did this program last verify here?</td></tr><tr><th scope="row">Current C</th><td data-k="Where it comes from">A fresh walk of the folder that actually exists</td><td data-k="Question it answers">What would change if the plan ran?</td></tr></tbody></table><figcaption>A, B and C stand for distinct tree digests. A real comparison also includes the algorithm name.</figcaption></figure><p>The current <code>tree-sha256-v3</code> walk records entry kinds, portable relative paths and file contents. It sorts directory entries by UTF-16 order. A renamed file changes the tree even if its contents stay identical. The old v2 representation included the host’s executable bit. The current one omits that bit, so a file permission difference alone does not change the new digest.</p><p>At this commit the complete teach-project tree produces a v3 digest beginning <code>5e63be2c0aa2</code>. A single expected digest can serve both targets. The local evidence is keyed separately for each target, because either copy can have its own history.</p><details class="answer"><summary>Where does sjskills remember ownership?</summary><p>A ProvenanceRecord holds scope, skill, target, source identity, tree hash algorithm, digest and the recording time. The project keeps these records under .sjskills. Removing one record loses evidence. Copying matching bytes into place cannot reconstruct that history.</p></details>
+<details class="sources"><summary>Check the source on GitHub</summary><ul><li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/internal/sjskills/discover.go#L33-L59">internal/sjskills/discover.go, lines 33-59</a>See the upward walk and its starting point.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/internal/sjskills/registry_source.go#L21-L48">internal/sjskills/registry_source.go, lines 21-48</a>The binary knows the published location.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/internal/sjskills/registry_source.go#L127-L164">internal/sjskills/registry_source.go, lines 127-164</a>Compare a fresh plan with a pinned review and cached status.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/cmd/sjskills/main.go#L347-L398">cmd/sjskills/main.go, lines 347-398</a>Trace the manifest and registry into planning.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/internal/sjskills/materialize.go#L30-L43">internal/sjskills/materialize.go, lines 30-43</a>Find the pinned adapter version and resource bounds.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/internal/sjskills/materialize.go#L321-L365">internal/sjskills/materialize.go, lines 321-365</a>See how sources are collected, including the local branch.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/internal/sjskills/remote_stage.go#L14-L51">internal/sjskills/remote_stage.go, lines 14-51</a>Compare reuse of a checkout with per-skill content identity.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/internal/sjskills/materialize.go#L1132-L1228">internal/sjskills/materialize.go, lines 1132-1228</a>Follow the current and legacy tree walks together.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/internal/sjskills/provenance.go#L5-L25">internal/sjskills/provenance.go, lines 5-25</a>Inspect the durable fields.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/cmd/sjskills/main.go#L426-L498">cmd/sjskills/main.go, lines 426-498</a>See where the verified snapshots and observed directories meet.</li>
+</ul></details></section>
+<section id="classify"><h2>What can the planner safely propose?</h2>
+<p>Freeze the expected content at B and assume the selected project root is safe, its state file is trusted, and the target is a copy. For the opening question, Codex has B but no ownership record. Claude has no folder. The classifier runs once for each of those placements.</p><figure><table class="matrix"><thead><tr><th scope="col">Observed folder</th><th scope="col">Recorded tree</th><th scope="col">State and action</th></tr></thead><tbody><tr><th scope="row">Missing</th><td data-k="Recorded tree">None</td><td data-k="State and action">Missing. Propose install.</td></tr><tr><th scope="row">B</th><td data-k="Recorded tree">None</td><td data-k="State and action">Unmanaged. Block the desired path.</td></tr><tr><th scope="row">B</th><td data-k="Recorded tree">B, expected source</td><td data-k="State and action">Exact. Leave unchanged.</td></tr><tr><th scope="row">A</th><td data-k="Recorded tree">A, expected source</td><td data-k="State and action">Outdated. Propose an update.</td></tr><tr class="emph"><th scope="row">B</th><td data-k="Recorded tree">A, expected source</td><td data-k="State and action">Modified. Propose an update with local changes preserved.</td></tr><tr><th scope="row">B</th><td data-k="Recorded tree">B, other source</td><td data-k="State and action">Protected. Block the source mismatch.</td></tr><tr><th scope="row">Symlink</th><td data-k="Recorded tree">Any</td><td data-k="State and action">Misplaced. Block the copy operation.</td></tr></tbody></table><figcaption>In the fifth row, the current files already equal B. The mismatch with A means something outside the last verified placement changed them.</figcaption></figure><div class="lab jsOnly" id="matrix"><h3>Classify a single desired copy</h3><p>The selected source offers B. Try making the files match B before changing anything in the record.</p>
+<fieldset><legend>What is on disk?</legend><label><input type="radio" name="tree" value="A">Tree A</label><label><input type="radio" name="tree" value="B" checked>Tree B</label><label><input type="radio" name="tree" value="C">Tree C</label><label><input type="radio" name="tree" value="missing">Missing</label><label><input type="radio" name="tree" value="link">Symlink</label></fieldset>
+<fieldset><legend>What does the record say?</legend><label><input type="radio" name="record" value="A">Source verified A</label><label><input type="radio" name="record" value="B">Source verified B</label><label><input type="radio" name="record" value="none" checked>No record</label><label><input type="radio" name="record" value="other">Other owner</label></fieldset>
+<div class="readout" aria-live="polite" aria-atomic="true"><dl><div><dt>State</dt><dd></dd></div><div><dt>Plan action</dt><dd></dd></div><div><dt>Reason</dt><dd></dd></div></dl><p id="logic"></p></div></div><p>Order matters. A missing path or an unexpected object is recognized before the owner lookup. For a real directory, the classifier requires a record for this target and skill, checks source identity, then compares the live tree with the record. Only a verified match makes it meaningful to call identical expected bytes <code>unchanged</code>.</p><p>There are two distinctions outside the exercise. A declared former source can qualify for an identity migration. Also, an entry no longer selected is an extra. A verifiable ordinary extra in the project can lead to a quarantine proposal even without evidence of ownership. That cannot confer ownership on the saved copy. An unverifiable entry is blocked.</p><details class="answer"><summary>Will the Claude install still run if the Codex operation is blocked?</summary><p>No. Each placement gets a decision, but apply rejects the blocked plan for that scope before taking the lock. The install is a proposal. It has not touched the missing folder.</p></details>
+<details class="sources"><summary>Check the source on GitHub</summary><ul><li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/internal/sjskills/classify.go#L102-L145">internal/sjskills/classify.go, lines 102-145</a>See how an untrusted state file contributes its own blocker.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/internal/sjskills/classify.go#L210-L282">internal/sjskills/classify.go, lines 210-282</a>Compare the exercise with the actual branch order.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/internal/sjskills/classify.go#L284-L316">internal/sjskills/classify.go, lines 284-316</a>Follow a no-longer-selected entry.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/internal/sjskills/classify.go#L461-L478">internal/sjskills/classify.go, lines 461-478</a>Target and name form the placement key.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/internal/sjskills/project_plan.go#L45-L101">internal/sjskills/project_plan.go, lines 45-101</a>See how states turn into stable ordered operations.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/internal/sjskills/classify_test.go#L76-L145">internal/sjskills/classify_test.go, lines 76-145</a>The test constructs exact, outdated, missing, modified and blocked cases.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/internal/sjskills/project_apply_test.go#L17-L53">internal/sjskills/project_apply_test.go, lines 17-53</a>Verify the scope-wide stop before locking.</li>
+</ul></details></section>
+<section id="apply"><h2>What if the second write fails?</h2>
+<p>Now assume both targets have valid records. Codex has a locally edited copy C, Claude still has its original A, and both updates have been reviewed. Either target can change while a person is looking at the plan. A list of filenames alone would be a poor authorization to replace them.</p><figure><div class="flow"><ol><li><strong>Take the lock</strong><span>Check for interrupted work. Recompute the plan under the lock and compare it to the reviewed operations.</span><span class="via"><svg viewBox="0 0 16 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M8 1v32M2 26l6 7 6-7"/></svg>The same current and expected evidence</span></li><li><strong>Record the intent</strong><span>Prepare a quarantine and a transaction journal that describe the previous state and the intended result.</span><span class="via"><svg viewBox="0 0 16 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M8 1v32M2 26l6 7 6-7"/></svg>Recoverable operations for both targets</span></li><li><strong>Publish each copy</strong><span>Save the actual previous directory, verify the staged tree again and publish only into a vacant destination.</span><span class="via"><svg viewBox="0 0 16 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M8 1v32M2 26l6 7 6-7"/></svg>Verified placements, including directory identities</span></li><li><strong>Commit the records</strong><span>Write the new provenance, commit the quarantine and clear the journal.</span></li></ol></div><figcaption>The lock coordinates cooperating writers. Directory and hash checks also handle unexpected edits by another program.</figcaption></figure><p>Suppose the second publication fails after the first succeeds. Rollback has to recover C, the actual edit. Fetching A from the last known source would lose work. The backup records C’s digest without pretending that the source supplied those edits. If another directory appears where a new copy was expected, the no-replace operation stops instead of overwriting it.</p><p>A killed process cannot run ordinary cleanup. On the next apply, the journal lets recovery compare the present state with the saved before and candidate states. If neither matches, recovery refuses to guess. Otherwise the apply recovery path checks entries in reverse order and can put the earlier records back. After successful recovery, this invocation asks for a rerun.</p><details class="answer"><summary>Can restore put an old directory back over the replacement?</summary><p>No. A restore checks its destinations before it starts moving entries. The test leaves just one of two destinations occupied and verifies that the other one also stays untouched. A committed quarantine is a recovery source, not permission to overwrite an active placement.</p></details>
+<details class="sources"><summary>Check the source on GitHub</summary><ul><li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/internal/sjskills/project_apply.go#L340-L400">internal/sjskills/project_apply.go, lines 340-400</a>Locate the lock, recovery check and plan comparison.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/internal/sjskills/project_apply.go#L443-L503">internal/sjskills/project_apply.go, lines 443-503</a>Track the journal, quarantine and rollback sequence.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/internal/sjskills/project_apply.go#L1340-L1389">internal/sjskills/project_apply.go, lines 1340-1389</a>Read the last tree check and no-replace publication.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/internal/sjskills/modified_recovery_test.go#L13-L74">internal/sjskills/modified_recovery_test.go, lines 13-74</a>The test preserves edited bytes and refuses a later change.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/internal/sjskills/project_apply_test.go#L170-L233">internal/sjskills/project_apply_test.go, lines 170-233</a>Check the failure on a later target and a collision.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/internal/sjskills/project_recovery.go#L714-L767">internal/sjskills/project_recovery.go, lines 714-767</a>Trace recovery when a process cannot clean up.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/internal/sjskills/project_restore_test.go#L146-L178">internal/sjskills/project_restore_test.go, lines 146-178</a>Verify that every restore destination must be clear.</li>
+</ul></details></section>
+<section id="session"><h2>Which parts can change a session?</h2>
+<p>A skill copy is one of several ways this repository reaches an agent. The others have different lifetimes. This explains why a fresh session can report a problem without repairing it.</p><figure><table class="matrix"><thead><tr><th scope="col">Mechanism</th><th scope="col">Trigger</th><th scope="col">Result</th></tr></thead><tbody><tr><th scope="row">Shared instructions</th><td data-k="Trigger">A host follows its configured instruction pointer</td><td data-k="Result">Both hosts can read the same working file. An edit can affect the next session before publication.</td></tr><tr><th scope="row">Maintenance plugin</th><td data-k="Trigger">Session startup or resume</td><td data-k="Result">A Node hook reads JSON status. In Codex it can also observe plugin configuration. Findings become a report.</td></tr><tr><th scope="row">Explicit skill</th><td data-k="Trigger">A user requests teach-project</td><td data-k="Result">Codex sees implicit invocation disabled in its YAML metadata. Claude Code sees disable-model-invocation in the skill header.</td></tr><tr><th scope="row">Reconciliation</th><td data-k="Trigger">An operator reviews and authorizes changes</td><td data-k="Result">The executable can change verified project or global placements under the appropriate rules.</td></tr></tbody></table><figcaption>The maintenance check can recommend a sync. Running a sync is a different operation.</figcaption></figure><p>Status may use a recent cached registry or mark the last verified data stale when a refresh fails. A plan resolves published policy. A global apply needs the reviewed JSON artifact and its SHA-256 digest. It loads the recorded registry commit and compares stable evidence again. A later push to main cannot quietly substitute a different selection.</p><p>A multi-project sync plans separate scopes before applying eligible ones. A failure in one scope can coexist with success in another. The program checks again after applying. For a project, it can retry once after a completed rollback and must revalidate the original preview. This is why the report has scope-level results even when the overall command fails.</p><details class="answer"><summary>What would you inspect if a published skill did not start?</summary><p>First check the manifest and registry. Then check the target’s plan and provenance. Finally inspect the host’s activation policy. For teach-project, an installed, unchanged copy that stays idle until requested is the expected outcome.</p></details>
+<details class="sources"><summary>Check the source on GitHub</summary><ul><li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/docs/settings-sync.md#L31-L42">docs/settings-sync.md, lines 31-42</a>See which file both hosts should read.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/plugins/sjskills-maintenance/hooks/hooks.json#L1-L12">plugins/sjskills-maintenance/hooks/hooks.json, lines 1-12</a>Find the session trigger.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/plugins/sjskills-maintenance/scripts/session-start.cjs#L14-L40">plugins/sjskills-maintenance/scripts/session-start.cjs, lines 14-40</a>Trace the CLI report and additional plugin observation.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/skills/teach-project/agents/openai.yaml#L1-L6">skills/teach-project/agents/openai.yaml, lines 1-6</a>Read the Codex activation policy.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/skills/teach-project/SKILL.md#L1-L5">skills/teach-project/SKILL.md, lines 1-5</a>Read the Claude Code frontmatter.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/cmd/sjskills/main.go#L542-L579">cmd/sjskills/main.go, lines 542-579</a>Follow the reviewed global artifact back to its registry commit.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/internal/sjskills/reviewed_plan.go#L113-L146">internal/sjskills/reviewed_plan.go, lines 113-146</a>See what must still match after review.</li>
+<li><a href="https://github.com/sjunepark/agent-scripts/blob/92ae56a8f09f1e0580640a1eecc97d82ca5b6fd2/cmd/sjskills/sync.go#L101-L173">cmd/sjskills/sync.go, lines 101-173</a>Study per-scope planning, retry and verification.</li>
+</ul></details></section></article></main>
+<footer><strong>agent-scripts</strong><a href="#top">Back to the beginning</a></footer>
+</div>
+<script>
+document.querySelectorAll('[data-cases]').forEach(box=>{
+  const data=JSON.parse(box.dataset.cases), out=box.querySelector('.readout'), btns=[...box.querySelectorAll('button')];
+  function pick(i){
+    const [label,vals,title,note]=data[i];
+    btns.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+    out.querySelectorAll('dd').forEach((d,j)=>d.textContent=vals[j]);
+    out.querySelector('strong').textContent=title;
+    out.querySelector('p:last-child').textContent=note;
+  }
+  btns.forEach((b,j)=>b.addEventListener('click',()=>pick(j)));
+  pick(Number(box.dataset.start||0));
+});
+document.documentElement.classList.add('ready');
+const chapters=[...document.querySelectorAll('article section')],links=[...document.querySelectorAll('nav a')];
+function mark(){const current=chapters.filter(s=>s.getBoundingClientRect().top<innerHeight*.34).pop()||chapters[0];links.forEach(a=>a.hash==='#'+current.id?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'))}
+mark();addEventListener('scroll',mark,{passive:true});addEventListener('resize',mark);
+
+function classify(){
+ const tree=document.querySelector('input[name=tree]:checked').value,record=document.querySelector('input[name=record]:checked').value;
+ let result;
+ if(tree==='missing')result=['missing','install','expected-entry-absent','No folder is in the way. The operation would create a verified copy and record it.'];
+ else if(tree==='link')result=['misplaced','blocked','expected-copy-is-symlink','A copy was requested. The classifier stops at the link instead of examining its contents.'];
+ else if(record==='none')result=['unmanaged','blocked','desired-path-unmanaged','No record establishes that this target belongs to the reconciler. Even an exact B cannot prove ownership.'];
+ else if(record==='other')result=['protected','blocked','provenance-source-mismatch','This owner is unrelated to the expected source and has no declared migration. File equality cannot settle that conflict.'];
+ else if(tree!==record)result=['modified','update','local-modification','The live tree differs from the recorded one. An approved update must preserve the actual edited tree in quarantine.'];
+ else if(tree==='B')result=['exact','unchanged','verified-exact','The source, the last recorded tree, the live tree and the expected snapshot agree.'];
+ else result=['outdated','update','verified-update','The recorded tree still matches the live copy. A verified update can move it from A to B.'];
+ document.querySelectorAll('#matrix dd').forEach((d,j)=>d.textContent=result[j]);
+ document.getElementById('logic').textContent=result[3];
+}
+document.querySelectorAll('#matrix input').forEach(e=>e.addEventListener('change',classify));classify();
+</script></body></html>
