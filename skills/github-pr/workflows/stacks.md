@@ -88,9 +88,10 @@ branch:
 
 1. Reuse a user-specified staging branch. Otherwise choose a collision-resistant
    name such as `staging/pr-stack-<upstream-pr-number>`.
-2. Create the staging ref at the upstream PR's original base SHA. If that name
-   already exists, reuse it only when its purpose and current SHA are compatible;
-   otherwise choose a new name. Create the ref at the recorded SHA.
+2. If the name exists, reuse it only when its purpose and SHA match the
+   recorded base. If the user specified an incompatible branch, ask them to
+   resolve the conflict before retargeting. For an automatically chosen name,
+   select a free one. Create a new ref at the original base SHA when needed.
    Where the CLI is permitted, the equivalent is
 
    ```bash

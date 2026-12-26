@@ -61,13 +61,15 @@ Project instructions take precedence over these defaults.
 
 ## Browser and desktop control
 
+Resolve local links beside this file after following the home symlink.
+
 - In T3 Code on macOS and Windows, use the built-in browser and the signed-in
   profile on that machine. New tabs can open in a different profile.
 - Use real Chrome for "my Chrome", an existing Chrome tab, a site that refuses
   the built-in browser, or a session without it. If Chrome can't connect,
   say so and get consent before controlling its window through the desktop.
 - For missing browser or desktop capabilities, finish independent work and
-  offer a [handoff](https://github.com/sjunepark/agent-scripts/blob/main/global-agent-instructions/README.md#browser-and-desktop-handoff).
+  offer a [handoff](README.md#browser-and-desktop-handoff).
 - Leave sign-ins to the user. If a site is signed out, ask them to sign in
   within that browser profile.
 
@@ -85,5 +87,5 @@ Project instructions take precedence over these defaults.
 ## KICPA files
 
 - Find `Audit` and `Learning` in `%USERPROFILE%\Documents` on Windows or
-  `/Volumes` on macOS. See [reconnecting a share](https://github.com/sjunepark/agent-scripts/blob/main/global-agent-instructions/README.md#reconnecting-a-share)
+  `/Volumes` on macOS. See [reconnecting a share](README.md#reconnecting-a-share)
   if a Mac volume is missing.

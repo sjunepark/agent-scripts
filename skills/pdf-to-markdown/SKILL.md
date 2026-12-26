@@ -22,7 +22,7 @@ them.
    official installation method for the host platform and use applicable user
    approval, requesting it only when absent. Do not run an install script,
    package manager, or model download prewarming beyond that approval.
-4. Run `scripts/convert_pdf.py` from the loaded skill, using absolute input
+4. Run the [wrapper](scripts/convert_pdf.py) from the loaded skill, using absolute input
    and output paths. The default output is the Markdown sibling.
 
    ```bash

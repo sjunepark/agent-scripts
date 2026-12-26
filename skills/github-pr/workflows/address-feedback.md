@@ -47,8 +47,9 @@ ordinary local review policy once for the resulting diff. Push validated
 changes and refresh feedback after each push.
 
 Reply after pushing. Answer human questions and material findings where they
-were raised. Reply in the original thread. The CLI equivalent uses the root
-comment ID.
+were raised. Reply to inline findings in the original review thread. For
+questions in PR comments or review bodies, reply on the PR and identify the
+question. The CLI example for an inline reply uses the root comment ID.
 
 ```bash
 gh api -X POST repos/OWNER/REPO/pulls/PR_NUMBER/comments/COMMENT_ID/replies -F body=@/path/to/reply.md
