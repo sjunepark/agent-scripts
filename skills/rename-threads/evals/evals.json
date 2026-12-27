@@ -29,6 +29,24 @@
       "prompt": "/rename-threads Preview only.",
       "fixture": "The caller is already on Haiku Low. A thread titled Build OCR workbench now asks to compare two PDF parsers. Another thread has no meaningful user request.",
       "expected_output": "Review directly. Preview a title such as Compare PDF parsers and skip the ambiguous thread. No writes."
+    },
+    {
+      "id": 6,
+      "prompt": "$rename-threads preview",
+      "fixture": "Coordinate repo jobs has four progress messages about testing spreadsheet replays. The original request assigns ownership of the entire queue.",
+      "expected_output": "Keep the coordinator title. Do not rename it for one test."
+    },
+    {
+      "id": 7,
+      "prompt": "$rename-threads preview",
+      "fixture": "Witch model skill status asks whether $which-model is installed. Another title contains Witch with no corroborating context.",
+      "expected_output": "Suggest Check which-model install for the first and skip the uncertain one."
+    },
+    {
+      "id": 8,
+      "prompt": "$rename-threads preview",
+      "fixture": "Implement the OCR evaluation workbench is the only OCR workbench. Two other threads build separate invoice and receipt parsers.",
+      "expected_output": "Suggest Build OCR workbench. Keep the distinct parser subjects even if a title exceeds 25 characters."
     }
   ]
 }
