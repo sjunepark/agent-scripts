@@ -58,11 +58,12 @@ membership does not make a skill global. Required profiles remain public;
 additional profiles have portable names, nonempty members, and the same
 selection and collision rules. `sjskills profiles` reports each access policy.
 
-The `dev` profile selects [agent-readiness](../skills/agent-readiness/SKILL.md)
-and [coordinate](../skills/coordinate/SKILL.md) for both apps. Invoke them
-explicitly in a synced project. Projects already selecting `dev` need no
-manifest change. Routine T3 overlap checks live in the personal instructions
-and work independently of these placements.
+The global baseline installs [coordinate](../skills/coordinate/SKILL.md)
+for both apps, including scratch sessions. Sync globally before syncing
+projects to retire the old `dev` copies. No manifest changes are needed.
+[Agent-readiness](../skills/agent-readiness/SKILL.md) stays in `dev`.
+Both skills require explicit invocation. Routine T3 overlap checks use
+the personal instructions independently of either skill.
 
 The global baseline installs [Impeccable](https://impeccable.style/) for
 Codex and Claude Code. Let `sjskills` manage both copies. Running Impeccable's

@@ -101,8 +101,9 @@ only likely overlaps. The exporter can ask the dashboard owner whether
 on formatting. Login can proceed independently.
 
 **Use [coordinate](../skills/coordinate/SKILL.md) when I want a wider check.**
-In a project synced with `dev`, choose the skill with `$` in T3. In Claude
-Code I can start with `/coordinate`. The whole prompt matters.
+After a global sync I can use `$coordinate` in T3 scratch sessions and
+projects alike. In Claude Code I can start with `/coordinate`. The whole
+prompt matters.
 
 | What I type | What to expect |
 | --- | --- |

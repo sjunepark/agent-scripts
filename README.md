@@ -74,7 +74,7 @@ owner thread if nothing else needs it. Use `$catch-up preview` or
 for both apps.
 
 For concurrent T3 development, the [global instructions](global-agent-instructions/instructions.md)
-cover routine overlap checks. In projects synced with `dev`, use
+cover routine overlap checks. After a global sync, even in scratch sessions, use
 [`$coordinate`](skills/coordinate/SKILL.md) or `/coordinate` for a wider
 [coordination pass](docs/t3-code-playbook.md#when-threads-overlap).
 It can message affected owners. Add `preview` for read-only advice.
