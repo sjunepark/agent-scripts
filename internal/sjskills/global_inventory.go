@@ -59,6 +59,7 @@ const (
 // contain exactly the two managed targets. LegacyRoot is enumerated only for
 // migration reporting, while Protected is never enumerated.
 type GlobalInventory struct {
+	LocalPreserves    []GlobalPreserve             `json:"localPreserves,omitempty"`
 	Home              string                       `json:"home"`
 	Roots             []ProjectSkillsRootInventory `json:"roots"`
 	StatePath         string                       `json:"statePath"`
@@ -88,7 +89,16 @@ func InspectGlobal(layout GlobalLayout) (GlobalInventory, error) {
 	if err != nil {
 		return GlobalInventory{}, err
 	}
+	preserves, err := readGlobalPreserves(layout)
+	if err != nil {
+		return GlobalInventory{}, err
+	}
+	protectedPaths := []string{layout.ClaudeSyncedSkillsPath, layout.ClaudeSkillsTrashPath}
+	for _, placement := range preserves {
+		protectedPaths = append(protectedPaths, filepath.Join(home, string(placement.Target), ManagedSkillsDirectoryName, placement.Name))
+	}
 	inventory := GlobalInventory{
+		LocalPreserves:   preserves,
 		Home:             home,
 		Roots:            make([]ProjectSkillsRootInventory, 0, 2),
 		StatePath:        layout.ProvenanceStatePath,
@@ -105,7 +115,7 @@ func InspectGlobal(layout GlobalLayout) (GlobalInventory, error) {
 		{target: TargetAgents, path: layout.AgentsSkillsPath},
 		{target: TargetClaude, path: layout.ClaudeSkillsPath},
 	} {
-		root := inspectProjectSkillsRoot(home, modeled.target, modeled.path, layout.ClaudeSyncedSkillsPath, layout.ClaudeSkillsTrashPath)
+		root := inspectProjectSkillsRoot(home, modeled.target, modeled.path, protectedPaths...)
 		inventory.Roots = append(inventory.Roots, root)
 		inventory.Problems = append(inventory.Problems, root.Problems...)
 	}
@@ -151,6 +161,7 @@ func establishGlobalInspectionBoundary(layout GlobalLayout) (string, error) {
 		return "", err
 	}
 	if !sameInspectionPath(layout.Home, expected.Home) ||
+		!sameInspectionPath(layout.LocalConfigPath, expected.LocalConfigPath) ||
 		!sameInspectionPath(layout.AgentsSkillsPath, expected.AgentsSkillsPath) ||
 		!sameInspectionPath(layout.ClaudeSkillsPath, expected.ClaudeSkillsPath) ||
 		!sameInspectionPath(layout.ProvenanceStatePath, expected.ProvenanceStatePath) ||
@@ -378,6 +389,7 @@ func sortedProvenanceRecords(records []ProvenanceRecord) []ProvenanceRecord {
 }
 
 func detachGlobalInventory(inventory GlobalInventory) GlobalInventory {
+	inventory.LocalPreserves = append([]GlobalPreserve(nil), inventory.LocalPreserves...)
 	inventory.Roots = cloneInventoryRoots(inventory.Roots)
 	for index := range inventory.Roots {
 		inventory.Roots[index].Entries = cloneInventoryEntries(inventory.Roots[index].Entries)

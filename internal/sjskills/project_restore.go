@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -495,10 +496,20 @@ func (tx *restoreTransaction) preflight(ctx context.Context) error {
 		}
 	}
 	tx.statePreimage = state
+	var preserves []GlobalPreserve
+	if tx.global != nil {
+		preserves, err = readGlobalPreserves(tx.global.layout)
+		if err != nil {
+			return restoreConflict("local preservation settings are unavailable")
+		}
+	}
 	tx.entries = make([]restoreEntry, 0, len(tx.quarantine.manifest.Entries))
 	for _, manifestEntry := range tx.quarantine.manifest.Entries {
 		if err := contextErr(ctx); err != nil {
 			return restoreUnavailable("context cancelled")
+		}
+		if manifestEntry.OldSourceIdentity != "" && slices.Contains(preserves, GlobalPreserve{Target: manifestEntry.Target, Name: manifestEntry.Skill}) {
+			return restoreConflict("owned backup conflicts with a local preservation setting")
 		}
 		managedRoot, err := tx.layout.ManagedSkillsPath(manifestEntry.Target)
 		if err != nil || filepath.Clean(managedRoot) != filepath.Join(tx.root, string(manifestEntry.Target), ManagedSkillsDirectoryName) {
@@ -526,11 +537,11 @@ func (tx *restoreTransaction) preflight(ctx context.Context) error {
 			quarantined: quarantined, quarantineDir: filepath.Dir(quarantined), oldHash: oldHash,
 		}
 		if tx.quarantine.manifest.Status == ProjectQuarantineCommitted {
-			info, statErr := os.Lstat(quarantined)
-			if statErr != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
+			info, statErr := lstatIdentity(quarantined)
+			if statErr != nil || !placementModeMatches(info, oldHash.Algorithm) {
 				return restoreConflict("quarantined placement is unavailable")
 			}
-			hash, hashErr := hashSkillTreeAs(quarantined, oldHash.Algorithm)
+			hash, hashErr := hashPlacementAs(quarantined, oldHash.Algorithm)
 			if hashErr != nil || hash != oldHash {
 				return restoreConflict("quarantined placement content changed")
 			}
@@ -547,10 +558,10 @@ func (tx *restoreTransaction) preflight(ctx context.Context) error {
 				return restoreConflict("quarantined placement is unavailable")
 			}
 			info, statErr := os.Lstat(destination)
-			if statErr != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
+			if statErr != nil || !placementModeMatches(info, oldHash.Algorithm) {
 				return restoreConflict("restored destination is unavailable")
 			}
-			hash, hashErr := hashSkillTreeAs(destination, oldHash.Algorithm)
+			hash, hashErr := hashPlacementAs(destination, oldHash.Algorithm)
 			if hashErr != nil || hash != oldHash {
 				return restoreConflict("restored destination content changed")
 			}
@@ -595,7 +606,7 @@ func validateRestoreProvenance(state ProvenanceState, entry ProjectQuarantineMan
 			return nil
 		}
 		if !exists || record.Scope != scope || record.Target != entry.Target || record.Skill != entry.Skill ||
-			record.SourceIdentity != entry.NewSourceIdentity || record.TreeHashAlgorithm != entry.TreeHashAlgorithm || record.TreeHash != entry.NewTreeHash ||
+			record.SourceIdentity != entry.NewSourceIdentity || record.TreeHashAlgorithm != replacementHashAlgorithm(entry.TreeHashAlgorithm) || record.TreeHash != entry.NewTreeHash ||
 			!isCanonicalSourceIdentityForScope(scope, record.SourceIdentity) {
 			return restoreConflict("update provenance does not match the manifest")
 		}
@@ -711,10 +722,10 @@ func (tx *restoreTransaction) reproveRestoreEntry(index int) error {
 		return restoreConflict("provenance state changed during restore")
 	}
 	info, statErr := os.Lstat(entry.quarantined)
-	if statErr != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 || entry.quarantineInfo == nil || !os.SameFile(entry.quarantineInfo, info) {
+	if statErr != nil || !placementModeMatches(info, entry.oldHash.Algorithm) || entry.quarantineInfo == nil || !os.SameFile(entry.quarantineInfo, info) {
 		return restoreConflict("quarantined placement changed during restore")
 	}
-	hash, hashErr := hashSkillTreeAs(entry.quarantined, entry.oldHash.Algorithm)
+	hash, hashErr := hashPlacementAs(entry.quarantined, entry.oldHash.Algorithm)
 	if hashErr != nil || hash != entry.oldHash {
 		return restoreConflict("quarantined placement content changed during restore")
 	}
@@ -769,14 +780,14 @@ func (tx *restoreTransaction) proveMovedEntry(index int) (os.FileInfo, bool) {
 		return nil, false
 	}
 	entry := tx.entries[index]
-	info, err := os.Lstat(entry.destination)
-	if err != nil || info.Mode()&os.ModeSymlink != 0 || !info.IsDir() || entry.quarantineInfo == nil || !os.SameFile(entry.quarantineInfo, info) {
+	info, err := lstatIdentity(entry.destination)
+	if err != nil || !placementModeMatches(info, entry.oldHash.Algorithm) || entry.quarantineInfo == nil || !os.SameFile(entry.quarantineInfo, info) {
 		return info, false
 	}
 	if _, err := os.Lstat(entry.quarantined); !errors.Is(err, os.ErrNotExist) {
 		return info, false
 	}
-	hash, err := hashSkillTreeAs(entry.destination, entry.oldHash.Algorithm)
+	hash, err := hashPlacementAs(entry.destination, entry.oldHash.Algorithm)
 	if err != nil || hash != entry.oldHash {
 		return info, false
 	}
@@ -795,10 +806,10 @@ func (tx *restoreTransaction) verifyMovedPlacements() error {
 			return err
 		}
 		info, statErr := os.Lstat(moved.destination)
-		if statErr != nil || moved.info == nil || !os.SameFile(moved.info, info) || info.Mode()&os.ModeSymlink != 0 || !info.IsDir() {
+		if statErr != nil || moved.info == nil || !os.SameFile(moved.info, info) || !placementModeMatches(info, moved.oldHash.Algorithm) {
 			return restoreConflict("restored placement ownership changed during restore")
 		}
-		hash, hashErr := hashSkillTreeAs(moved.destination, moved.oldHash.Algorithm)
+		hash, hashErr := hashPlacementAs(moved.destination, moved.oldHash.Algorithm)
 		if hashErr != nil || hash != moved.oldHash {
 			return restoreConflict("restored placement content changed during restore")
 		}
@@ -1108,12 +1119,12 @@ func (tx *restoreTransaction) verifyCommittedPreimage() error {
 	failed := false
 	for index, entry := range tx.entries {
 		info, statErr := os.Lstat(entry.quarantined)
-		if statErr != nil || info.Mode()&os.ModeSymlink != 0 || !info.IsDir() || entry.quarantineInfo == nil || !os.SameFile(entry.quarantineInfo, info) {
+		if statErr != nil || !placementModeMatches(info, entry.oldHash.Algorithm) || entry.quarantineInfo == nil || !os.SameFile(entry.quarantineInfo, info) {
 			tx.ambiguous[index] = true
 			failed = true
 			continue
 		}
-		hash, hashErr := hashSkillTreeAs(entry.quarantined, entry.oldHash.Algorithm)
+		hash, hashErr := hashPlacementAs(entry.quarantined, entry.oldHash.Algorithm)
 		if hashErr != nil || hash != entry.oldHash {
 			tx.ambiguous[index] = true
 			failed = true
@@ -1155,10 +1166,10 @@ func (tx *restoreTransaction) rollbackMovedPlacement(moved restoredPlacement) er
 		return err
 	}
 	info, err := os.Lstat(moved.destination)
-	if err != nil || info.Mode()&os.ModeSymlink != 0 || !info.IsDir() || !os.SameFile(moved.info, info) {
+	if err != nil || !placementModeMatches(info, moved.oldHash.Algorithm) || !os.SameFile(moved.info, info) {
 		return restoreConflict("restore destination ownership changed during rollback")
 	}
-	hash, err := hashSkillTreeAs(moved.destination, moved.oldHash.Algorithm)
+	hash, err := hashPlacementAs(moved.destination, moved.oldHash.Algorithm)
 	if err != nil || hash != moved.oldHash {
 		return restoreConflict("restore destination content changed during rollback")
 	}
@@ -1184,10 +1195,10 @@ func (tx *restoreTransaction) rollbackMovedPlacement(moved restoredPlacement) er
 
 func (tx *restoreTransaction) proveRolledBackPlacement(moved restoredPlacement) bool {
 	info, err := os.Lstat(moved.source)
-	if err != nil || info.Mode()&os.ModeSymlink != 0 || !info.IsDir() || !os.SameFile(moved.info, info) {
+	if err != nil || !placementModeMatches(info, moved.oldHash.Algorithm) || !os.SameFile(moved.info, info) {
 		return false
 	}
-	hash, err := hashSkillTreeAs(moved.source, moved.oldHash.Algorithm)
+	hash, err := hashPlacementAs(moved.source, moved.oldHash.Algorithm)
 	if err != nil || hash != moved.oldHash {
 		return false
 	}

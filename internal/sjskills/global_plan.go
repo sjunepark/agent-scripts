@@ -9,6 +9,7 @@ import (
 )
 
 type GlobalClassification struct {
+	LocalPreserves    []GlobalPreserve          `json:"localPreserves,omitempty"`
 	Managed           ProjectClassification     `json:"managed"`
 	LegacyRoot        GlobalLegacyRootInventory `json:"legacyRoot"`
 	Protected         []GlobalProtectedLocation `json:"protected"`
@@ -33,6 +34,17 @@ func ClassifyGlobal(registry Registry, desired DesiredState, expected map[string
 	for _, skill := range desiredByName {
 		for _, target := range skill.Targets {
 			desiredPlacements[projectPlacementKey(target, skill.Name)] = struct{}{}
+		}
+	}
+	for _, placement := range inventory.LocalPreserves {
+		key := projectPlacementKey(placement.Target, placement.Name)
+		_, wanted := desiredPlacements[key]
+		_, owned := recordsByKey[key]
+		if wanted || owned {
+			return GlobalClassification{}, &Issue{
+				Code: IssueCollision, Path: globalLocalConfigRelativePath,
+				Message: fmt.Sprintf("cannot preserve %s/%s because it is declared or has trusted provenance", placement.Target, placement.Name),
+			}
 		}
 	}
 	stateKeys := make(map[string]struct{}, len(managed.States))
@@ -78,6 +90,7 @@ func ClassifyGlobal(registry Registry, desired DesiredState, expected map[string
 	})
 
 	return GlobalClassification{
+		LocalPreserves:    append([]GlobalPreserve(nil), inventory.LocalPreserves...),
 		Managed:           detachProjectClassification(managed),
 		LegacyRoot:        inventory.LegacyRoot,
 		Protected:         append([]GlobalProtectedLocation(nil), inventory.Protected...),
@@ -272,6 +285,12 @@ func TranslateGlobalClassification(plan Plan, classification GlobalClassificatio
 	result.Evidence = append(result.Evidence, Evidence{Kind: "global-inventory", Detail: "fixed managed and migration roots inspected read-only"})
 	if classification.MigrationRequired {
 		result.Evidence = append(result.Evidence, Evidence{Kind: "provenance-migration", Detail: "trusted legacy version 1 provenance requires version 2 migration"})
+	}
+	for _, placement := range classification.LocalPreserves {
+		result.Warnings = append(result.Warnings, Warning{
+			Code:    "global-protected",
+			Message: fmt.Sprintf("excluded %s/%s from global management by local.toml", placement.Target, placement.Name),
+		})
 	}
 	for _, entry := range classification.LegacyRoot.Entries {
 		result.Warnings = append(result.Warnings, Warning{

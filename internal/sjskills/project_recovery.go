@@ -33,11 +33,14 @@ type projectJournalEntry struct {
 	Target               Target     `json:"target"`
 	ManagedParentExisted bool       `json:"managedParentExisted"`
 	ManagedRootExisted   bool       `json:"managedRootExisted"`
-	OldSourceIdentity    string     `json:"oldSourceIdentity,omitempty"`
-	NewSourceIdentity    string     `json:"newSourceIdentity,omitempty"`
-	TreeHashAlgorithm    string     `json:"treeHashAlgorithm"`
-	OldTreeHash          string     `json:"oldTreeHash,omitempty"`
-	NewTreeHash          string     `json:"newTreeHash,omitempty"`
+	// UnmanagedUpdate distinguishes an explicit override from an edited
+	// managed placement, which must still have a matching source record.
+	UnmanagedUpdate   bool   `json:"unmanagedUpdate,omitempty"`
+	OldSourceIdentity string `json:"oldSourceIdentity,omitempty"`
+	NewSourceIdentity string `json:"newSourceIdentity,omitempty"`
+	TreeHashAlgorithm string `json:"treeHashAlgorithm"`
+	OldTreeHash       string `json:"oldTreeHash,omitempty"`
+	NewTreeHash       string `json:"newTreeHash,omitempty"`
 }
 
 // projectTransactionJournal is private crash-recovery evidence. It contains
@@ -92,7 +95,10 @@ func newApplyJournal(preimage *applyStatePreimage, session *ProjectApplySession,
 		journal.SourceMigrations = migrations
 	}
 	for _, operation := range reviewedMutationOperations(session) {
-		entry := projectJournalEntry{Action: operation.Action, Skill: operation.Skill, Target: operation.Target}
+		entry := projectJournalEntry{
+			Action: operation.Action, Skill: operation.Skill, Target: operation.Target,
+			UnmanagedUpdate: session.Override && operation.Action == PlanActionUpdate && operation.Reason == string(ProjectStateReasonOverrideUnmanaged),
+		}
 		key := projectPlacementKey(operation.Target, operation.Skill)
 		if oldHash, ok := treeHashFromPlanEvidence(operation.Current); ok && operation.Action != PlanActionInstall {
 			entry.TreeHashAlgorithm = oldHash.Algorithm
@@ -291,7 +297,17 @@ func validProjectTransactionJournal(journal projectTransactionJournal) bool {
 		if !isPortableName(entry.Skill) {
 			return false
 		}
-		if _, ok := supportedTargets[entry.Target]; !ok || !isRecordedTreeHashAlgorithm(entry.TreeHashAlgorithm) {
+		if _, ok := supportedTargets[entry.Target]; !ok {
+			return false
+		}
+		if entry.TreeHashAlgorithm == symlinkHashAlgorithm {
+			if entry.Action == PlanActionInstall || entry.OldSourceIdentity != "" {
+				return false
+			}
+		} else if !isRecordedTreeHashAlgorithm(entry.TreeHashAlgorithm) {
+			return false
+		}
+		if entry.UnmanagedUpdate && (journal.Kind != projectTransactionKindApply || entry.Action != PlanActionUpdate || entry.OldSourceIdentity != "") {
 			return false
 		}
 		if entry.ManagedRootExisted && !entry.ManagedParentExisted {
@@ -388,6 +404,9 @@ func journalStateTransitionMatches(journal projectTransactionJournal, preState, 
 		candidate, candidateExists := candidateRecords[key]
 		newMatches := candidateExists && recoveryRecordMatches(candidate, entry, true, scope)
 		if journal.Kind == projectTransactionKindApply {
+			if entry.TreeHashAlgorithm == symlinkHashAlgorithm && preExists {
+				return false
+			}
 			switch entry.Action {
 			case PlanActionInstall:
 				// A committed record can outlive its placement, for example when
@@ -400,6 +419,12 @@ func journalStateTransitionMatches(journal projectTransactionJournal, preState, 
 					return false
 				}
 			case PlanActionUpdate:
+				if entry.UnmanagedUpdate {
+					if preExists || !newMatches {
+						return false
+					}
+					continue
+				}
 				// Require an existing installation from the desired source; the
 				// observed backup hash may differ from its last verified record.
 				if !preExists || pre.Scope != scope || pre.SourceIdentity != entry.NewSourceIdentity || !newMatches ||
@@ -415,7 +440,7 @@ func journalStateTransitionMatches(journal projectTransactionJournal, preState, 
 		}
 		switch entry.Action {
 		case PlanActionUpdate:
-			if !preExists || pre.SourceIdentity != entry.NewSourceIdentity || pre.TreeHashAlgorithm != entry.TreeHashAlgorithm || pre.TreeHash != entry.NewTreeHash || !oldRecoveryRecordMatches(candidate, candidateExists, entry, scope) {
+			if !preExists || !recoveryRecordMatches(pre, entry, true, scope) || !oldRecoveryRecordMatches(candidate, candidateExists, entry, scope) {
 				return false
 			}
 		case PlanActionQuarantine:
@@ -485,12 +510,12 @@ func validJournalSourceMigrations(journal projectTransactionJournal) bool {
 }
 
 func recoveryRecordMatches(record ProvenanceRecord, entry projectJournalEntry, useNew bool, scope Scope) bool {
-	source, hash := entry.OldSourceIdentity, entry.OldTreeHash
+	source, hash, algorithm := entry.OldSourceIdentity, entry.OldTreeHash, entry.TreeHashAlgorithm
 	if useNew {
-		source, hash = entry.NewSourceIdentity, entry.NewTreeHash
+		source, hash, algorithm = entry.NewSourceIdentity, entry.NewTreeHash, replacementHashAlgorithm(entry.TreeHashAlgorithm)
 	}
 	return record.Scope == scope && record.Skill == entry.Skill && record.Target == entry.Target &&
-		record.SourceIdentity == source && record.TreeHashAlgorithm == entry.TreeHashAlgorithm && record.TreeHash == hash
+		record.SourceIdentity == source && record.TreeHashAlgorithm == algorithm && record.TreeHash == hash
 }
 
 func oldRecoveryRecordMatches(record ProvenanceRecord, exists bool, entry projectJournalEntry, scope Scope) bool {
@@ -1064,32 +1089,35 @@ func (tx *applyTransaction) recoverApplyEntry(journal projectTransactionJournal,
 	if !pathWithin(tx.layout.DerivedDirectoryPath, recoveryPath) {
 		return applyConflict("interrupted recovery path is invalid")
 	}
+	oldHash := TreeHash{Algorithm: entry.TreeHashAlgorithm, Digest: entry.OldTreeHash}
+	quarantined := filepath.Join(tx.layout.QuarantinePath, journal.QuarantineID, filepath.FromSlash(projectQuarantinedPlacement(entry.Target, entry.Skill)))
 	if entry.Action != PlanActionQuarantine {
-		newHash := TreeHash{Algorithm: entry.TreeHashAlgorithm, Digest: entry.NewTreeHash}
-		destinationHash, destinationExists, inspectErr := inspectRecoveryTree(tx.root, destination, newHash.Algorithm)
-		if inspectErr != nil {
-			return inspectErr
-		}
+		newHash := TreeHash{Algorithm: replacementHashAlgorithm(entry.TreeHashAlgorithm), Digest: entry.NewTreeHash}
 		recoveryHash, recoveryExists, recoveryErr := inspectRecoveryTree(tx.layout.DerivedDirectoryPath, recoveryPath, newHash.Algorithm)
 		if recoveryErr != nil {
 			return recoveryErr
 		}
-		if destinationExists && destinationHash == newHash {
-			if entry.Action == PlanActionUpdate && entry.OldTreeHash == entry.NewTreeHash {
-				quarantined := filepath.Join(tx.layout.QuarantinePath, journal.QuarantineID, filepath.FromSlash(projectQuarantinedPlacement(entry.Target, entry.Skill)))
-				_, quarantineExists, quarantineErr := inspectRecoveryTree(tx.layout.QuarantinePath, quarantined, newHash.Algorithm)
-				if quarantineErr != nil {
-					return quarantineErr
-				}
-				// Before the backup move (or after recovery restored it), equal
-				// bytes at the destination are the original, not a publication.
-				if !quarantineExists {
-					if recoveryExists && recoveryHash != newHash {
-						return applyConflict("interrupted recovery content changed")
-					}
-					return nil
-				}
+		// Before the backup move (or after rollback) the original may be
+		// a link, or byte-identical to the publication. Use the backup's
+		// presence to choose which identity to verify at the destination.
+		if entry.Action == PlanActionUpdate && (oldHash == newHash || oldHash.Algorithm != newHash.Algorithm) {
+			_, quarantineExists, err := inspectRecoveryTree(tx.layout.QuarantinePath, quarantined, oldHash.Algorithm)
+			if err != nil {
+				return err
 			}
+			if !quarantineExists {
+				hash, exists, err := inspectRecoveryTree(tx.root, destination, oldHash.Algorithm)
+				if err != nil || !exists || hash != oldHash || (recoveryExists && recoveryHash != newHash) {
+					return applyConflict("interrupted original placement changed")
+				}
+				return nil
+			}
+		}
+		destinationHash, destinationExists, inspectErr := inspectRecoveryTree(tx.root, destination, newHash.Algorithm)
+		if inspectErr != nil {
+			return inspectErr
+		}
+		if destinationExists && destinationHash == newHash {
 			if recoveryExists {
 				return applyConflict("interrupted recovery destination is occupied")
 			}
@@ -1109,8 +1137,6 @@ func (tx *applyTransaction) recoverApplyEntry(journal projectTransactionJournal,
 	if entry.Action == PlanActionInstall {
 		return nil
 	}
-	oldHash := TreeHash{Algorithm: entry.TreeHashAlgorithm, Digest: entry.OldTreeHash}
-	quarantined := filepath.Join(tx.layout.QuarantinePath, journal.QuarantineID, filepath.FromSlash(projectQuarantinedPlacement(entry.Target, entry.Skill)))
 	destinationHash, destinationExists, inspectErr := inspectRecoveryTree(tx.root, destination, oldHash.Algorithm)
 	if inspectErr != nil {
 		return inspectErr
@@ -1146,7 +1172,11 @@ func inspectRecoveryTreeIdentity(boundary, path, algorithm string, afterHash fun
 		return TreeHash{}, nil, false, applyConflict("interrupted recovery path escapes its boundary")
 	}
 	probe := proveInspectionPath(boundary, path)
-	if probe.unsafe {
+	// Inspection stops at the first link. Only an explicitly recorded
+	// leaf link is movable. A linked parent is always unsafe.
+	leafLink := algorithm == symlinkHashAlgorithm && probe.reason == InventoryProblemRootUnsafeAncestor &&
+		probe.exists && probe.info != nil && probe.info.Mode()&os.ModeSymlink != 0
+	if probe.unsafe && !leafLink {
 		return TreeHash{}, nil, false, applyConflict("interrupted recovery path is unsafe")
 	}
 	if !probe.exists {
@@ -1159,10 +1189,10 @@ func inspectRecoveryTreeIdentity(boundary, path, algorithm string, afterHash fun
 		return TreeHash{}, nil, true, applyConflict("interrupted recovery identity could not be captured")
 	}
 	probe.info = identity
-	if probe.info == nil || probe.info.Mode()&os.ModeSymlink != 0 || !probe.info.IsDir() {
-		return TreeHash{}, probe.info, true, applyConflict("interrupted recovery entry is not a real directory")
+	if probe.info == nil || !placementModeMatches(probe.info, algorithm) {
+		return TreeHash{}, probe.info, true, applyConflict("interrupted recovery entry type changed")
 	}
-	hash, err := hashSkillTreeAs(path, algorithm)
+	hash, err := hashPlacementAs(path, algorithm)
 	if err != nil {
 		return TreeHash{}, probe.info, true, applyConflict("interrupted recovery content could not be verified")
 	}
@@ -1170,7 +1200,7 @@ func inspectRecoveryTreeIdentity(boundary, path, algorithm string, afterHash fun
 		afterHash()
 	}
 	current, err := os.Lstat(path)
-	if err != nil || !os.SameFile(probe.info, current) || current.Mode()&os.ModeSymlink != 0 || !current.IsDir() {
+	if err != nil || !os.SameFile(probe.info, current) || !placementModeMatches(current, algorithm) {
 		return TreeHash{}, probe.info, true, applyConflict("interrupted recovery entry changed during verification")
 	}
 	return hash, probe.info, true, nil

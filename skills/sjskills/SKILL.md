@@ -27,7 +27,7 @@ Previously managed desired copies with local edits are also preserved in
 quarantine, then replaced with verified published content. Plans report these
 as updates with reason `local-modification`. This requires trusted provenance
 for the same source and a verifiable current tree; an unknown desired copy
-still blocks reconciliation. Restoring edited bytes does not grant ownership.
+blocks ordinary reconciliation. Restoring edited bytes does not grant ownership.
 A source the registry declares renamed (its `formerIdentities`) counts as the
 same source: identical copies show as `unchanged` with reason
 `former-source-identity`, and apply re-records their provenance under the
@@ -104,12 +104,39 @@ paths: stop the affected scope if its plan would replace or quarantine them.
 Ordinary sync already authorizes preserving local edits in quarantine before
 replacement; no override flag or additional confirmation is needed.
 
-"Override and sync" does not resolve unmanaged desired copies, source mismatch,
-corrupt provenance, unsafe boundaries, or failed materialization.
-Stop the affected scope on those conflicts and explain
-the concrete resolution needed. Do not force-adopt, manually replace roots,
-change profiles, or include another machine to make a plan pass. Complete an
-independent unblocked scope unless the user required an all-or-nothing result.
+### Local exceptions and override
+
+Check `sjskills plan --help` for `--override` support before relying on either
+feature. Older binaries ignore local exceptions. If a local configuration
+exists and the binary lacks support, stop before global apply.
+
+When asked to keep an unmanaged global skill on this machine, add its exact
+placement to `~/.config/sjskills/local.toml`. Preserve other entries. For
+example, to exclude a local tool from both apps, use
+
+```toml
+[[preserve]]
+name = "my-local-tool"
+targets = [".agents", ".claude"]
+```
+
+Verify a `global-protected` warning per target and no operations on those
+paths. This neither creates missing skills nor changes the registry or project
+manifest. Baseline placements and trusted installation records cannot be
+excluded. Configuration alone does not authorize a sync.
+
+Only on explicit override, add `--override` to the selected scope's `plan`
+and `apply`, including the reviewed global JSON plan. Review every affected
+path. If the user limits the override to specific skills, stop if additional
+overrides would run. The flag applies once and never edits configuration.
+It quarantines verifiable unowned desired copies and top-level unowned
+symlinks, then installs verified copies at desired paths. Only the link
+moves. Report the quarantine ID and verify with an ordinary final plan.
+
+Stop on remaining blockers, including source mismatch, unsafe boundaries,
+untrusted provenance or failed materialization. Never adopt a copy or
+manually replace roots. Complete any independent unblocked scope unless the
+user required an all-or-nothing result.
 
 ## Sync all projects
 
@@ -143,9 +170,7 @@ verification. An ordinary single-project request keeps the project workflow.
    including when the current tree already matches the published tree but
    differs from its recorded installation. Placements listed as `unchanged`
    with reason `former-source-identity` still need `apply` to rewrite their
-   provenance; no bytes change. Stop before apply for an unmanaged
-   desired copy, source mismatch, malformed or untrusted provenance, an unsafe filesystem
-   boundary, an unverifiable extra, failed materialization, or another conflict.
+   provenance; no bytes change. Stop before apply for any remaining blocked operation or failed materialization.
 5. For authorized project reconciliation, run `sjskills apply --yes` after the
    plan passes review. Honor any explicit request to stop at a preview or keep
    interactive confirmation.

@@ -265,12 +265,13 @@ placement itself. Skills with the same source, effective access, and
 `fullDepth` option share one fetch; every requested tree must still be present and verified. Materializer
 process groups on Unix and jobs on Windows stop descendants before staging
 cleanup, including after a parent exits. Byte equality and Skills CLI lock
-metadata do not grant ownership. A desired placement is updated only when trusted
+metadata do not grant ownership. By default, a desired placement is updated only when trusted
 reconciler provenance identifies a previous installation from the desired source
 and the current tree can be verified.
 
 Both scopes strictly reconcile their `.agents/skills` and `.claude/skills`
-roots to the selected desired set. Every verifiable undeclared directory moves
+roots to the selected desired set. Outside protected paths and local
+exceptions, every verifiable undeclared directory moves
 into recoverable quarantine, including unknown, former-profile, and locally
 modified copies. Previously managed desired copies with local edits use the same
 preservation policy: quarantine the actual current tree, install verified
@@ -297,9 +298,9 @@ rename can incorrectly report a conflict or resolve a reused path. Identity
 checks remain separate from content hashes; identical bytes do not establish
 ownership of a replacement directory.
 
-An unknown copy at a desired path, source mismatch, malformed or untrusted
-provenance, an unsafe root, or an unverifiable extra blocks apply. Extras are not silently
-preserved as exact state. Declared manual and workflow entries retain their
+By default, unknown desired copies and top-level links block apply. Source
+mismatches, malformed or untrusted provenance, unsafe roots and unverifiable
+entries always block it. Declared manual and workflow entries retain their
 external provisioning boundaries. Built-in skills, plugin caches, legacy Pi
 copies, and legacy provenance outside the managed roots remain outside strict
 sync. So do `~/.claude/skills/synced`, where Claude keeps its own copies of
@@ -308,6 +309,48 @@ replaces: global plans report them as the protected locations `claude-synced`
 and `claude-trash` and never hash, block on, or quarantine them. The exceptions
 are those exact global paths; the same names in any other managed root are
 ordinary entries.
+
+### Local exceptions and one-time overrides
+
+For a global skill maintained on this machine, create
+`~/.config/sjskills/local.toml` with one entry per name and target set.
+For example, to keep a development link in both apps, use
+
+```toml
+[[preserve]]
+name = "my-local-tool"
+targets = [".agents", ".claude"]
+```
+
+Use a regular file of up to 64 KiB under real directories. Each placement
+needs a portable skill name and an explicit target. Duplicate placements,
+unknown fields and overlap with a baseline placement or trusted installation
+record fail planning. The exception leaves the exact global path outside
+inventory even with `--override`. It neither installs missing skills nor
+follows links. The plan lists each exception under `global-protected`.
+Removing an entry puts that path back in scope for the next plan. Project
+manifests and the published registry stay unchanged. Older binaries ignore
+this file. Check for `--override` in `sjskills plan --help` before syncing.
+
+Use `sjskills plan --override` and `sjskills apply --override` for one
+explicitly authorized reconciliation. For global sync, add `--override` to
+both the reviewed JSON plan and the matching apply command. The digest and
+fresh-plan checks still apply. Batch sync does not accept this flag.
+
+- `override-unmanaged` moves a verifiable unowned directory or readable
+  top-level symlink at a desired path to quarantine, then installs a verified
+  copy. Even a byte-identical original stays unowned.
+- `override-extra-symlink` quarantines an undeclared, unowned link without
+  installing anything. A digest of its literal target text
+  (`symlink-sha256-v1`) binds the move and restore. Neither operation
+  reads or modifies the destination.
+- A link with an installation record stays blocked. The flag never relaxes
+  ancestor checks, source identity, trusted state or restoration requirements.
+  Restore with a compatible binary only when every destination is absent.
+  Restoring an unowned copy or link grants no ownership. Restoring ownership
+  to a locally preserved path requires removing the exception first.
+
+### Global state and migration
 
 Global provenance is stored at
 `~/.agents/.global-skill-state.json`. Private global locks, journals,
@@ -526,8 +569,8 @@ perform no status work.
   filesystem checks; those flags bind evidence rather than expanding scope.
 - Byte equality does not grant ownership. A first-run copy without trusted
   reconciler provenance is not an ordinary update; resolve unmanaged desired
-  paths explicitly, because `sjskills` has no force-adopt or force-replace
-  interface.
+  paths with an explicitly authorized [one-time override](#local-exceptions-and-one-time-overrides)
+  or keep the conflict unresolved. Never adopt a copy in place.
 - Restore project or global quarantines only with the identifier `sjskills`
   reported; restoration refuses to overwrite an active path. State and
   quarantine locations are in `docs/skill-registry.md`.

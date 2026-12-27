@@ -137,7 +137,7 @@ func projectTreeHashEvidence(hash *TreeHash, emptyKind string) PlanEvidence {
 	if hash == nil {
 		return PlanEvidence{Kind: emptyKind, Detail: emptyKind}
 	}
-	if !isRecordedTreeHashAlgorithm(hash.Algorithm) || !lowercaseDigestPattern.MatchString(hash.Digest) {
+	if (!isRecordedTreeHashAlgorithm(hash.Algorithm) && hash.Algorithm != symlinkHashAlgorithm) || !lowercaseDigestPattern.MatchString(hash.Digest) {
 		return PlanEvidence{Kind: projectEvidenceUnavailable, Detail: projectEvidenceUnavailable}
 	}
 	return PlanEvidence{Kind: projectEvidenceTreeHash, Detail: hash.Algorithm + ":" + hash.Digest}
@@ -172,7 +172,7 @@ func projectStableSkillName(name string) string {
 
 func projectStableReason(reason ProjectStateReason) string {
 	switch reason {
-	case ProjectStateReasonNotDesired,
+	case ProjectStateReasonNotDesired, ProjectStateReasonOverrideLink, ProjectStateReasonOverrideUnmanaged,
 		ProjectStateReasonRootUnavailable,
 		ProjectStateReasonExpectedEntryAbsent,
 		ProjectStateReasonCurrentEntryUnverifiable,
