@@ -64,10 +64,19 @@ change set. Invoke it explicitly in the `dev` profile.
 
 In T3 Code, run [`$rename-threads`](skills/rename-threads/SKILL.md) in Codex
 or `/rename-threads` in Claude Code from a project with the `dev` profile.
-It reads recent messages across projects and gives unclear or outdated
-Working and Waiting threads short English titles. Settled threads stay
-untouched. It uses Haiku 5.5 Low by default. Ask for a preview or specify
-Sonnet Low, Opus Low or Astra Low with the same command.
+It uses Haiku 5.5 Low to give Working and Waiting threads short English
+titles across projects. Settled threads stay untouched.
+
+| Command | Threads read | Clear titles |
+| --- | --- | --- |
+| `$rename-threads` or `$rename-threads changed` | New or updated since review | Keep |
+| `$rename-threads review` | All eligible | Keep |
+| `$rename-threads rewrite` | All eligible | Draft again |
+
+Add `preview` to any command to leave titles and history untouched.
+The first pass reviews all eligible threads. Python 3.8+ stores only
+metadata fingerprints in `~/.local/state/t3-rename-threads/reviews.sqlite3`
+on this machine. Specify Sonnet Low, Opus Low or Astra Low to switch models.
 
 Use [`$teach-project`](skills/teach-project/SKILL.md) in Codex or
 `/teach-project` in Claude Code for an English HTML guide to a project.

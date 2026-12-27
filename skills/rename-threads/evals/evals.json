@@ -47,6 +47,24 @@
       "prompt": "$rename-threads preview",
       "fixture": "Implement the OCR evaluation workbench is the only OCR workbench. Two other threads build separate invoice and receipt parsers.",
       "expected_output": "Suggest Build OCR workbench. Keep the distinct parser subjects even if a title exceeds 25 characters."
+    },
+    {
+      "id": 9,
+      "prompt": "$rename-threads changed",
+      "fixture": "Two eligible threads with clear current titles have saved records. Only the second gained messages within the same run.",
+      "expected_output": "Only read the changed thread. Save successful reviews only."
+    },
+    {
+      "id": 10,
+      "prompt": "/rename-threads review",
+      "fixture": "Two eligible threads with clear current titles have saved records. Only the second gained messages within the same run.",
+      "expected_output": "Read both, keep both clear titles and refresh their records."
+    },
+    {
+      "id": 11,
+      "prompt": "$rename-threads rewrite preview",
+      "fixture": "Two eligible threads with clear current titles have saved records. Only the second gained messages within the same run.",
+      "expected_output": "Draft both from scratch, including the clear one. No writes to titles or history."
     }
   ]
 }

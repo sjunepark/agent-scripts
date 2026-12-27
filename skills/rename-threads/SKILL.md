@@ -1,13 +1,20 @@
 ---
 name: rename-threads
-description: "Rename unclear or outdated T3 Code Working and Waiting threads across projects on demand. Excludes settled threads and sidebar styling. Explicit invocation only."
+description: "Review or rewrite T3 Code Working and Waiting titles across projects on demand. Excludes settled threads and sidebar styling. Explicit invocation only."
 disable-model-invocation: true
 ---
 
 # Rename T3 Code threads
 
-Run one pass on explicit invocation. Apply title changes without a confirmation
-round unless the user asks for a preview. Leave everything else alone.
+Run one pass on explicit invocation. Choose one mode.
+
+- `changed` (default) reads only new or changed threads. On first use
+  there is no history, so it reviews all eligible threads.
+- `review` rereads all eligible threads and keeps good titles.
+- `rewrite` rereads all eligible threads and drafts every title from scratch.
+
+Apply without confirmation. Adding `preview` to any mode only shows proposals.
+Never rename or record reviews in a preview. Leave all other thread state alone.
 
 ## Scope
 
@@ -18,6 +25,24 @@ Deduplicate by thread ID. Skip moved copies, read-only entries and subagents.
 Include ordinary forks, pinned threads and the invoking thread if eligible.
 Working and Waiting include completed runs awaiting attention. Filtering by
 run status alone misses them. The list can omit false flags.
+
+## Select before reading
+
+Run `python3 scripts/history.py MODE` relative to this skill directory
+(Python 3.8+, or `py -3` on Windows). Append `--preview` for previews.
+Send a JSON array of eligible list rows on stdin, using safe JSON serialization
+without interpolating titles into shell code. Supply only `threadId`, `link`,
+`title`, `latestRunId`, `itemCount` and `updatedAt`. Keep the input snapshots.
+
+Only read or delegate the returned IDs. Never read the conversations of
+filtered-out threads. If none remain, report that and stop. A missing link
+forces a review. On helper failure report the error instead of silently
+expanding a changed pass to all threads.
+
+The helper compares run, title, item count and update time so activity in
+the same run counts. Both hosts share fingerprints across projects under
+`~/.local/state/t3-rename-threads/reviews.sqlite3`, keyed by environment
+and thread. No message text or readable titles go into history.
 
 ## Use Low for the reading and naming
 
@@ -35,7 +60,7 @@ Otherwise use one read-only T3 `delegate_task` for the batch. Set
 Check the returned model, executed model when available and effort before
 applying any proposals. Keep title decisions with the Low model.
 
-The child has no parent history. Supply the candidate IDs, the invoking ID
+The child has no parent history. Supply the selected mode, candidate IDs, invoking ID
 and the full review instructions below in its task. Ask for each thread's verbatim
 link, observed title, latest run ID and either a proposed title, keep or skip.
 Pass no transcripts. The child may only read threads and propose changes.
@@ -55,9 +80,11 @@ It must never delegate again, send messages or write titles.
 3. Check suspected typos against the conversation. Correct a name when
    the intended spelling is clear from a command, path or user wording.
    Preserve exact technical names. Skip guesses based on sound alone.
-4. KEEP clear, concise, current English titles before drafting alternatives.
+4. In `changed` and `review`, KEEP clear, concise, current English titles.
    Keep “Fix auth migration” during debugging. Avoid cosmetic rewrites.
-   Shorten a long title when filler can be removed without losing meaning.
+   Shorten long titles when filler can be removed without losing meaning.
+   In `rewrite`, draft a title from the objective even if the existing
+   title is good. Return the draft, even if identical. Still skip ambiguity.
 5. For titles needing a change, use an English action phrase of 3–5 words.
    Aim for 25 characters where practical. For example, shorten “Implement
    the OCR evaluation workbench” to “Build OCR workbench” when there is
@@ -66,7 +93,8 @@ It must never delegate again, send messages or write titles.
 
 ## Apply and verify
 
-Match proposals to the original candidates by link and ID. Count an identical
+Match proposals to the original candidates by link and ID. Reject a changed
+title or run since selection. In preview, report and stop before writes. Count an identical
 proposed title as unchanged without writing. Immediately before
 each write, use `t3_thread_read` with `limit: 1` and `maxCharsPerItem: 1` to verify the
 same title and latest run, explicit unsettled, unarchived and unsnoozed state,
@@ -78,6 +106,16 @@ the proposed `title`. Regeneration would bypass the selected model. Verify
 the returned ID and title. If the result is uncertain, read back once and
 report any mismatch without retrying the write.
 
+## Remember successful reviews
+
+After a non-preview pass in any mode, run the same helper with `MODE --record`
+and a JSON array of successful rows only. For KEEP or identical proposals use
+the original list snapshots. For verified renames refresh the list and use
+the new row only when still eligible with the expected title, same run and
+item count, and update time matching the rename response. If activity raced
+the rename, leave it for the next pass. Never record skips, conflicts, failures
+or unreviewed rows. Report history errors separately without repeating writes.
+
 Give a compact before-and-after list using T3's returned thread links and
-counts for unchanged, skipped and failed items. Refresh links after renaming.
+separate counts for filtered out, kept, skipped and failed items. Refresh links after renaming.
 Label a preview clearly. If nothing changed, say so briefly.
