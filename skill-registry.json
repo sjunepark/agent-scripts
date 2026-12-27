@@ -29,6 +29,7 @@
         "cleanup-branches",
         "consult-mytech",
         "context7-cli",
+        "coordinate",
         "explore-repo",
         "github-pr",
         "harmonize-docs",
@@ -269,6 +270,12 @@
       "name": "context7-mcp",
       "source": "context7-mcp-manual",
       "manager": "manual"
+    },
+    {
+      "name": "coordinate",
+      "source": "agent-scripts",
+      "manager": "skills-cli",
+      "mode": "copy"
     },
     {
       "name": "crowe-design",

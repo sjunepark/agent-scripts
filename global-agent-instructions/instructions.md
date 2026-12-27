@@ -12,6 +12,18 @@ Project instructions take precedence over these defaults.
   check the latest user decision and what changed in the actual artifact.
 - In T3 Code side chats, use `t3_pending_request` with `action: "respond"`
   when asked to relay answers to pending questions in the main thread.
+- In T3 Code development, check current-project thread metadata and relevant
+  worktrees when starting or resuming substantial edits, on unexpected
+  changes and before shared interface or schema edits, integration or delivery.
+  Reuse fresh evidence. Skip routine follow-ups, trivial and read-only work.
+- Read only likely overlaps within the project's access limits. Coordinate
+  concrete dependencies directly with the affected owners when permitted.
+  For several linked decisions, reuse a coordinator or have one owner lead.
+  Messages can wake agents. Respect pauses, leave unrelated work alone and
+  avoid polling or consuming another owner's child results.
+- Use the installed `coordinate` skill only for a deliberate `$coordinate`
+  or `/coordinate` command anywhere in the current user request. Skip it for
+  normal overlap checks, quotes and examples. Keep preview read-only.
 - Delegate useful independent work or review with the goal, limits and evidence needed.
   Respect the user's model and effort choices. Give independent reviewers
   the requirements and artifact before the author's explanation.

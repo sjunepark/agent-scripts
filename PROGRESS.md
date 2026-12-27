@@ -1,3 +1,27 @@
+# T3 project coordination (2026-12-27)
+
+- Added [automatic overlap checks](global-agent-instructions/instructions.md)
+  and [coordinate](skills/coordinate/SKILL.md) in `dev` for both hosts.
+  The [playbook](docs/t3-code-playbook.md#when-threads-overlap) covers
+  peer coordination, reusing a lead and read-only preview. No scheduler,
+  shared registry of threads or change to the global skill set.
+- Tested [nine offline scenarios](skills/coordinate/evals/evals.json) per
+  host on macOS with Codex CLI 0.180.0 (default GPT-6.3 Astra) and Claude
+  Code 2.1.358 (Sonnet 5.6), medium effort, entry SHA-256 prefix
+  `ddf1a5ed1b19`. Disposable Git roots used synthetic project instructions,
+  the linked personal defaults and identical `dev` plus `go` selections.
+  Codex discovery and Claude's command list included all 11 project skills.
+- Claude's manual-only switch blocked a trailing command during development.
+  The explicit inline route now allows the Skill tool. In final trials,
+  Claude used it for both middle and trailing commands. Both hosts handled
+  ordinary overlap, quoted examples, preview, missing access and delivery
+  holds as intended. All 18 checkouts stayed unchanged. CLI responses
+  establish behavior, not every selection or instruction load event.
+  Live T3 delivery, simultaneous launches and desktop pickers remain untested.
+- Catalog, portable checks with 58 local manifests, Go vet and tests passed.
+  After authorization, publish and verify the source before refreshing
+  `dev` placements. Check linked personal instructions separately on each host.
+
 # Agent readiness (2026-12-27)
 
 - Added manual [agent-readiness](skills/agent-readiness/SKILL.md) to

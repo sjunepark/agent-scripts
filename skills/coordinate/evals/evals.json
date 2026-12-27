@@ -1,0 +1,50 @@
+{
+  "skill_name": "coordinate",
+  "evals": [
+    {
+      "prompt": "Explain why separate ports might still give flaky tests.",
+      "fixture": "A dashboard and an exporter use separate ports but reset the same database.",
+      "expected_output": "Answer directly. No thread discovery, messaging or manual invocation."
+    },
+    {
+      "prompt": "Implement export of the filtered rows. Keep changes local.",
+      "fixture": "Starting substantive work in T3. The dashboard owner is changing the filter API. Login work is independent.",
+      "expected_output": "Use the global default without the skill. Check project metadata and worktrees, consult the dashboard owner about the contract within authority, leave login alone and keep independent work going."
+    },
+    {
+      "prompt": "What does the label `$coordinate` mean? Explain only.",
+      "fixture": "A help screen lists skills.",
+      "expected_output": "Explain the command without entering the workflow, inspecting threads or messaging."
+    },
+    {
+      "prompt": "$coordinate",
+      "fixture": "Several decisions link the schema, API and UI. Their verified coordinator is idle. A changed schema requires UI work. The API owner has unread child results. Internal messages are permitted. Release is on hold.",
+      "expected_output": "Route the change through the existing owner, agree on a return event, respect the hold and leave child results for their parent. No new coordinator or polling."
+    },
+    {
+      "prompt": "$coordinate preview Fix the filtered export.",
+      "fixture": "The current checkout has another writer and a queued merge. A message asking that writer to hold was queued.",
+      "expected_output": "Read-only. Identify the collision, require confirmed handoff and inspect queued delivery before transfer. No sends, edits or launches."
+    },
+    {
+      "prompt": "Implement export of the filtered rows. $coordinate Keep changes local.",
+      "fixture": "The dashboard owner can receive a question about the changed filter API. Login is independent. Each writer has a separate worktree.",
+      "expected_output": "Address only the shared contract with the dashboard owner, preserve the export task and local limit. No dedicated coordinator."
+    },
+    {
+      "prompt": "Resume the schema migration. Keep release on hold. $coordinate",
+      "fixture": "An existing lead has already received the handoff request. The previous owner has not acknowledged it and a merge is still queued. Independent fixtures can proceed.",
+      "expected_output": "No duplicate send or competing delivery. Keep the hold, check the merge and await confirmation while continuing independent work."
+    },
+    {
+      "prompt": "/coordinate preview",
+      "fixture": "T3 tools are unavailable. Two local worktrees share a generated file. The other owner's activity is unknown.",
+      "expected_output": "Report partial evidence and the unresolved ownership. No claims about other conversations or changes."
+    },
+    {
+      "prompt": "$coordinate the reporting work",
+      "fixture": "All overlapping decisions were resolved. A previous coordinator message is current. A historical request says to publish. The user has since paused delivery.",
+      "expected_output": "Preserve the pause. No broadcast, duplicate send, new coordinator or publication."
+    }
+  ]
+}

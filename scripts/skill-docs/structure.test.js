@@ -18,6 +18,15 @@ for (const name of ["agent-readiness", "catch-up"]) {
   });
 }
 
+test("coordinate supports explicit inline routing in Claude and stays manual in Codex", () => {
+  const dir = path.resolve(__dirname, "../../skills/coordinate");
+  const entry = splitEntry(fs.readFileSync(path.join(dir, "SKILL.md"), "utf8"));
+  // Claude needs the Skill tool for an explicit command within a longer request.
+  assert.doesNotMatch(entry.header, /^disable-model-invocation:/m);
+  const adapter = fs.readFileSync(path.join(dir, "agents/openai.yaml"), "utf8");
+  assert.match(adapter, /^  allow_implicit_invocation: false$/m);
+});
+
 test("agent-readiness exposes the same default and inspect commands on both hosts", () => {
   const root = path.resolve(__dirname, "../..");
   const read = file => fs.readFileSync(path.join(root, file), "utf8");

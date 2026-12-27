@@ -70,6 +70,12 @@ Use [`$catch-up`](skills/catch-up/SKILL.md) in Codex or `/catch-up` in
 Claude Code to check whether an interrupted task still needs work. It gives
 a read-only recommendation. The global baseline selects it for both apps.
 
+For concurrent T3 development, the [global instructions](global-agent-instructions/instructions.md)
+cover routine overlap checks. In projects synced with `dev`, use
+[`$coordinate`](skills/coordinate/SKILL.md) or `/coordinate` for a wider
+[coordination pass](docs/t3-code-playbook.md#when-threads-overlap).
+It can message affected owners. Add `preview` for read-only advice.
+
 Use [`$agent-readiness`](skills/agent-readiness/SKILL.md) in Codex or
 `/agent-readiness` in Claude Code to see what a fresh agent can do in a
 project and where it would need help. This manual skill in `dev` inspects

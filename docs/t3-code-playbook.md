@@ -11,6 +11,7 @@ reconnect to the mini by default.
 | [New task](#starting-work) | Say what should work, how to tell and where to stop. |
 | [Same outcome](#which-thread) | Continue the owner. Ask a side question with `/side`. Delegate a piece the owner should finish. |
 | [Two writers](#several-tasks-in-one-repo) | Separate worktrees and mutable resources. Pick who updates the destination next. |
+| [Possible overlap](#when-threads-overlap) | Let the agents check. Use `$coordinate preview` to see dependencies before anyone is contacted. |
 | [Several related outcomes](#when-a-coordinator-earns-its-place) | Give one owner the shared decisions and a finish line. |
 | [Ready for review](#reviewing-the-result) | Inspect the most consequential behavior and the gaps. |
 | [Ready to land](#how-far-should-it-go) | Authorize a tested direct push when safe. Use a PR for material risk, collaboration or required checks. |
@@ -82,6 +83,40 @@ and the index. A PR adds a review and delivery step.** Choose them separately.
 | Two independent edits need to progress now | One writer per worktree. Give one thread the next update to the destination. |
 | Both edits touch the same contract, generated output or plan | Sequence the shared edit. Parallelize investigation, fixtures or review. Have one owner update shared files. |
 | B requires A | Finish the smallest stable part of A first. Give B that exact commit, or keep both in one thread as ordered commits. |
+
+### When threads overlap
+
+**Start with the task.** I can ask one thread to change dashboard filters,
+another to export filtered rows and a third to fix login. Give each writer
+its own worktree. I don't need to register them or paste their conversations.
+If I know about a decision that might be hard to find, I can mention the
+owner with `@` and say what matters.
+
+With my global instructions, agents check project thread metadata and
+relevant worktrees when starting or resuming substantial changes, when
+unexpected edits appear and before changing shared interfaces, integrating
+or delivering. Routine follow-ups and explanations skip this. Agents read
+only likely overlaps. The exporter can ask the dashboard owner whether
+“filtered rows” includes every page, agree on an example and keep working
+on formatting. Login can proceed independently.
+
+**Use [coordinate](../skills/coordinate/SKILL.md) when I want a wider check.**
+In a project synced with `dev`, choose the skill with `$` in T3. In Claude
+Code I can start with `/coordinate`. The whole prompt matters.
+
+| What I type | What to expect |
+| --- | --- |
+| `$coordinate` | Review open work in this project. Contact affected owners as permitted. Report conflicts, handoffs and any decisions I need to make. |
+| `$coordinate preview` | Show likely conflicts and proposed actions. No messages, edits or launches, even if I describe a fix. |
+| `$coordinate the reporting changes` | Limit the pass to the relevant work. Reuse decisions and avoid duplicate requests. |
+| `Export filtered rows. $coordinate Keep it local.` | Check the filter dependency and continue the export. No push. |
+| `Add currency to reports. Keep release on hold. $coordinate` | Carry the changed requirement to affected owners. Preserve the hold. |
+
+If a message is queued, the old owner may still be delivering. Wait for
+confirmation and check the actual queue before switching owners. If a
+project, machine or provider can't see the other work, treat the answer
+as partial. A quiet check can't guarantee exclusive access. Keep separate
+worktrees even when the agents agree.
 
 ### A morning with three tasks
 
@@ -179,6 +214,14 @@ after checking the combined output.
 
 Keep the feature owner for ordinary work. If I'm relaying decisions between
 several related threads, one initiative owner can be useful for weeks.
+
+When schema, API and UI decisions keep affecting each other, let the agents
+reuse an existing lead or have one feature owner coordinate. An idle lead
+can wake for a changed decision. A paused task stays paused. If I want a
+dedicated thread, I can say “Create a coordinator thread for reporting if
+one doesn't exist.” Creating a new top-level thread requires my request.
+Keep the lead available between events. There's no automatic subscription
+to every new thread. Run `$coordinate` again if the picture has changed.
 
 > Own the learning experience until a learner can follow a path, understand
 > a missing prerequisite and resume after a break. Route my feedback to
@@ -453,6 +496,7 @@ install a skill.
 | Resume, choose a model, tidy the inbox | `catch-up`, `which-model` for a reusable prompt, `rename-threads preview` before an optional naming pass. All manual. |
 | Understand or change code | `explore-repo` for upstream source, `modern-go` or `modern-rust` for version constraints. Ask directly for a local comparison. |
 | Decide what to delegate | Manual [`agent-readiness`](#can-a-fresh-session-run-this-project) chooses useful isolated checks. Add `inspect` for a read-only review. |
+| Reconcile parallel work | Manual [`coordinate`](#when-threads-overlap) can message owners. Add `preview` for a read-only pass. Use `catch-up` for one interrupted outcome. |
 | Research a dependency or explore a design | `context7-cli` for current library syntax, `impeccable` for interface alternatives. Keep private details out of queries. |
 | Integrate or deliver | `merge-branch` for actual Git integration or a dry plan, `github-pr` for PRs and feedback. Explicit `cleanup-branches` can delete local and remote branches. Ask for inspection only to preview. |
 | Learn or reconcile documentation | Manual `teach-project` for a revision-specific lesson, `harmonize-docs changes` for affected docs. |
