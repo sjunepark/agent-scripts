@@ -46,6 +46,11 @@ func releaseJSON(values ...map[string]any) string {
 }
 
 func TestCLIReleaseSelection(t *testing.T) {
+	// Keep the 1.9 to 1.10 ordering case independent of the packaged version.
+	before := ToolVersion
+	defer func() { ToolVersion = before }()
+	ToolVersion = "1.9.0"
+
 	cases := []struct {
 		name, body string
 		want       CLIComparison
