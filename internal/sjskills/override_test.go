@@ -91,7 +91,7 @@ func TestOverrideLinkRollbackAndRetarget(t *testing.T) {
 		t.Run(mode, func(t *testing.T) {
 			s, _, skill, _ := newApplyFixture(t, []Target{TargetAgents})
 			dest := filepath.Join(s.Layout.AgentsSkillsPath, skill.Name)
-			target := "../missing"
+			target := filepath.Join("..", "missing")
 			linkFixture(t, dest, target)
 			overrideProjectPlan(t, s)
 			deps := updateTestDeps()
@@ -100,7 +100,7 @@ func TestOverrideLinkRollbackAndRetarget(t *testing.T) {
 					if err := os.Remove(dest); err != nil {
 						return err
 					}
-					target = "../other"
+					target = filepath.Join("..", "other")
 					return os.Symlink(target, dest)
 				}
 			} else {
