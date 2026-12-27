@@ -191,7 +191,7 @@ func globalApplySessionFingerprint(s *GlobalApplySession) (string, error) {
 }
 
 type globalApplyBoundary struct {
-	preserves []GlobalPreserve // Captured by the locked replan and verified before commit.
+	preserves []GlobalPreserve // Captured under lock during apply or restore and verified before commit.
 	layout    GlobalLayout
 	registry  Registry
 }

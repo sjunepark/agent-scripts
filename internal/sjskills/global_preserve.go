@@ -15,7 +15,7 @@ type GlobalPreserve struct {
 }
 
 func readGlobalPreserves(layout GlobalLayout) ([]GlobalPreserve, error) {
-	const path = globalLocalConfigRelativePath
+	const path = LocalConfigRelativePath
 	probe := proveInspectionPath(layout.Home, layout.LocalConfigPath)
 	if !probe.exists && !probe.unsafe {
 		return nil, nil

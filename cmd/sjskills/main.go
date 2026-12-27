@@ -1046,6 +1046,13 @@ func (a *application) restoreScoped(ctx context.Context, id string, global, yes 
 		}
 		inventory, inspectErr := sjskills.InspectGlobal(layout)
 		if inspectErr != nil {
+			issue := issueFromError(inspectErr, sjskills.IssueInvalidRoot)
+			if strings.HasPrefix(issue.Path, sjskills.LocalConfigRelativePath) {
+				if issue.Code == sjskills.IssueUnavailable {
+					return restoreErrorEnvelope(sjskills.ResultUnavailable, issue.Code, "cannot read sjskills local.toml for restore")
+				}
+				return restoreErrorEnvelope(sjskills.ResultInvalid, issue.Code, "check sjskills local.toml and its path before restore")
+			}
 			return restoreErrorEnvelope(sjskills.ResultInvalid, sjskills.IssueInvalidRoot, "canonical global home is required for restore")
 		}
 		globalLayout, layoutErr = sjskills.LayoutForGlobal(inventory.Home)

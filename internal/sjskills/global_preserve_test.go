@@ -198,7 +198,23 @@ func TestGlobalPreserveBlocksReinstatingOwnership(t *testing.T) {
 	if err != nil || result.Quarantine == nil {
 		t.Fatalf("apply failed: %v", err)
 	}
-	writeGlobalPreserves(t, s.Layout, "[[preserve]]\nname='former'\ntargets=['.agents']")
+	preserve := "[[preserve]]\nname='former'\ntargets=['.agents']"
+	for _, config := range []string{preserve, "[[preserve"} {
+		_, err = RestoreGlobalQuarantine(context.Background(), s.Layout, result.Quarantine.ID, ApplyDeps{beforeRestoreCommit: func() error {
+			writeGlobalPreserves(t, s.Layout, config)
+			return nil
+		}})
+		if err == nil || !strings.Contains(err.Error(), "local preservation settings changed") {
+			t.Fatalf("expected restore to detect changed settings: %v", err)
+		}
+		if _, err := os.Lstat(filepath.Join(s.Layout.AgentsSkillsPath, "former")); !os.IsNotExist(err) {
+			t.Fatalf("restore did not roll back: %v", err)
+		}
+		if err := os.Remove(s.Layout.LocalConfigPath); err != nil {
+			t.Fatal(err)
+		}
+	}
+	writeGlobalPreserves(t, s.Layout, preserve)
 	_, err = RestoreGlobalQuarantine(context.Background(), s.Layout, result.Quarantine.ID, ApplyDeps{})
 	if err == nil || !strings.Contains(err.Error(), "local preservation setting") {
 		t.Fatalf("expected ownership conflict: %v", err)

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -98,5 +99,24 @@ func TestExternalOverrideRequiresMatchingGlobalApprovalEvenWithoutConflict(t *te
 		if !reflect.DeepEqual(before, captureFixtureTree(t, env["HOME"])) {
 			t.Fatal("mismatched approval mutated home")
 		}
+	}
+}
+
+func TestGlobalRestoreReportsInvalidLocalConfig(t *testing.T) {
+	home := t.TempDir()
+	a := application{homeDirectory: func() (string, error) { return home, nil }}
+	layout, err := sjskills.LayoutForGlobal(home)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Dir(layout.LocalConfigPath), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(layout.LocalConfigPath, []byte("[[preserve"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	result := a.restoreScoped(context.Background(), strings.Repeat("a", 32), true, true)
+	if result.Error == nil || result.Error.Code != sjskills.IssueMalformedInput || !strings.Contains(result.Error.Message, "local.toml") || strings.Contains(result.Error.Message, home) {
+		t.Fatalf("wrong diagnostic: %v", result.Error)
 	}
 }

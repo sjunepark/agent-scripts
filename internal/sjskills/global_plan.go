@@ -42,7 +42,7 @@ func ClassifyGlobal(registry Registry, desired DesiredState, expected map[string
 		_, owned := recordsByKey[key]
 		if wanted || owned {
 			return GlobalClassification{}, &Issue{
-				Code: IssueCollision, Path: globalLocalConfigRelativePath,
+				Code: IssueCollision, Path: LocalConfigRelativePath,
 				Message: fmt.Sprintf("cannot preserve %s/%s because it is declared or has trusted provenance", placement.Target, placement.Name),
 			}
 		}
