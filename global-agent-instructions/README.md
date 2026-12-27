@@ -15,8 +15,8 @@ follow. Keep this repository's maintenance rules in its
 Do not assume an already-running session reloads changed instructions; verify
 its loaded instructions before relying on the new behavior.
 
-For machine-specific pointer ownership, verification and the settings that load
-project instruction files, see
+Run `python3 scripts/setup-agents.py` from the repository root to check both
+links and the Claude status line. For installation and project settings, see
 [settings synchronization](../docs/settings-sync.md#global-agent-instructions).
 
 ## Browser and desktop handoff

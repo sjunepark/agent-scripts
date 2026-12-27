@@ -2,8 +2,8 @@
 
 ## Decision
 
-Use this repo as the source for reusable agent assets, and use chezmoi for
-selected machine-level pointers and non-secret local config. Do not put live
+This repo owns reusable agent assets and their home links. Chezmoi manages
+the personal Zsh configuration. Do not put live
 runtime state, credentials, histories, caches, logs, or SQLite state into
 either this repo or public skill installs.
 
@@ -13,9 +13,9 @@ either this repo or public skill installs.
 | --- | --- | --- | --- |
 | Reusable agent assets | `agent-scripts` | `skills/`, `bin/`, docs, validation scripts, optional hooks | Git commit and push |
 | Desktop plugins | `agent-scripts` | `plugins/` and both marketplace manifests | Install and update per host from the remote marketplace |
-| Published skill installs | `bunx skills` from the GitHub `skills/` subpath | Selected Claude Code and Codex skill copies | Re-run explicit install commands |
-| Machine pointers | chezmoi or harness-specific setup | symlinks or scripts that point tools at this repo | Chezmoi source repo or explicit local setup |
-| Stable personal defaults | chezmoi, with care | selected model, reasoning effort, sandbox default | Template or idempotent update script |
+| Shared skill installs | `sjskills` | Global and project selections | Review the registry plan before applying |
+| Agent links | `agent-scripts` | Codex and Claude instructions, Claude status line | [Setup command](#global-agent-instructions) |
+| Personal shell | chezmoi | `~/.zshrc` | Review `chezmoi diff` |
 | Runtime state | local machine only | auth, sessions, logs, caches, memories, SQLite files | Do not sync |
 
 ## Machine Inspection
@@ -31,9 +31,8 @@ readlink ~/.claude/CLAUDE.md
 ```
 
 The intended instruction target for both agents is
-`global-agent-instructions/instructions.md` in this repository. Chezmoi may own a
-pointer, but it must not own the live harness runtime directory that contains
-it.
+`global-agent-instructions/instructions.md` in this repository. Keep both agents’ runtime
+directories outside chezmoi.
 
 ## Codex Settings
 
@@ -45,8 +44,7 @@ For `~/.codex/config.toml`, avoid blindly replacing the file because Codex also
 writes plugin, marketplace, trust, and UI state there. The safe path is:
 
 1. Keep an audited list of desired stable keys.
-2. Apply those keys with a small idempotent chezmoi script or a carefully
-   reviewed template.
+2. Edit only those keys in the local configuration.
 3. Preserve Codex-managed sections unless intentionally resetting the machine.
 
 Stable candidates:
@@ -213,12 +211,27 @@ for that plan; its former profile and mutation arguments are retired.
 
 ## Global Agent Instructions
 
-The [global instruction directory](../global-agent-instructions/README.md)
-owns the instruction file and editing policy. Point both agents' user-level
-symlinks at `instructions.md` in this checkout. Creating a symlink on Windows
-needs an elevated prompt unless Developer Mode is on.
-Pointer ownership may vary by machine; use the inspection commands above to
-identify whether chezmoi or explicit local setup owns each one before editing.
+From your personal checkout, check the links first. Run the second command
+only after reviewing any proposed changes.
+
+```sh
+python3 scripts/setup-agents.py
+python3 scripts/setup-agents.py --install
+```
+
+The [installer](../scripts/setup-agents.py) links both instruction files to
+[the shared instructions](../global-agent-instructions/instructions.md) and
+links `~/.claude/statusline-command.sh` to the
+[status line](../global-agent-instructions/statusline-command.sh). A missing
+link makes the check exit nonzero. Installation accepts identical regular
+files and stops on differing files or unexpected links. Windows needs
+Developer Mode or permission to create symlinks.
+
+The installer leaves both agents' runtime settings alone. On a new Mac,
+install `jq` and ensure `bc` is available. Set the Claude Code status line
+command in `~/.claude/settings.json` to `sh "$HOME/.claude/statusline-command.sh"`
+with type `command`. Existing setups can keep their absolute command path.
+Keep this checkout available since edits and branch changes affect the links.
 
 Set two user-level options so that neither agent skips a project's instructions:
 
@@ -237,7 +250,7 @@ are not updated by editing global instruction sources.
 
 1. Install Codex, Claude Code, Node.js, Bun, Git, chezmoi, and the 1Password CLI.
 2. Apply chezmoi only after resolving any pending managed-file diffs.
-3. Clone or update this repo.
+3. Clone or update this repo and [set up the agent links](#global-agent-instructions).
 4. Provision `op-agent` using [the 1Password host setup](1password.md).
 5. Run `scripts/validate-skills`.
 6. Register the remote-backed repo Codex marketplace and install the desired
