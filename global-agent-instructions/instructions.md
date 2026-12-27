@@ -77,6 +77,19 @@ Resolve local links beside this file after following the home symlink.
 
 ## Tools
 
+- **Mole:** On macOS, use `mo clean --dry-run` for caches and
+  `mo purge --dry-run` for project build artifacts. Review the estimates
+  separately and get approval before deleting files.
+- For temporary Rust builds, benchmarks and validation runs, keep generated
+  files separate from persistent builds. Before finishing, report the paths
+  and sizes of temporary build directories you created and offer to remove
+  them. Get approval first. Preserve active builds, reusable caches and
+  unrelated files.
+- On macOS, keep active repositories, Cargo targets, dependency caches and
+  temporary builds on the internal SSD. Use the SanDisk Extreme SSD's
+  `DevArchives/` only for large, non-sensitive archives or reproducible data.
+  Verify the drive is mounted before writing. Keep originals until a copy is
+  verified and removal is approved.
 - **Library docs:** check current syntax with
   `npx ctx7@latest library <name> "<question>"`, then
   `npx ctx7@latest docs <id> "<question>"`, falling back to official docs. Keep
