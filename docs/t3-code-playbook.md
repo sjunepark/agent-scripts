@@ -344,10 +344,29 @@ attach a transcript. Keep engagement context within its approved boundary.
 
 ## Can a fresh session run this project?
 
-Try this when adopting a repo, adding a second writer or answering the
-same setup question again. Use a clean worktree at the intended revision.
-A reader in an existing checkout may be relying on an old build, local
-settings or data I prepared weeks ago.
+Try this when adopting a repo, adding a second writer, revisiting the build
+or answering the same setup question again. Start a fresh session. In a
+project synced with the `dev` profile, use [`$agent-readiness`](../skills/agent-readiness/SKILL.md)
+in Codex or `/agent-readiness` in Claude Code.
+
+| Request | What I get |
+| --- | --- |
+| `$agent-readiness` | The agent chooses a representative change, inspects the project and runs useful checks in isolation when practical. |
+| `$agent-readiness Can two agents independently check lesson resumption?` | The agent focuses on that workflow. If the viewer requires shared staging, it can still run offline checks and explain what they leave unverified. |
+| `$agent-readiness inspect` | A strictly read-only assessment from local evidence. Asking for a read-only review in plain language works too. |
+
+The plain command is usually enough. The agent starts with cheap checks
+and weighs whether a larger run would change the answer. It tells me what
+I can delegate for the workflow it examined, where it needs me, what it
+observed or inferred and what it skipped. It ranks up to three improvements
+by benefit and effort.
+
+Choose which improvements to implement afterward. For example, if a test
+uses the exporter itself to predict the output, ask for a regression case
+with an independently specified row and a demonstration that it catches
+the original error.
+
+Without the skill, ask directly.
 
 > Follow the existing setup in a clean checkout. Use synthetic data to
 > demonstrate one working case and one expected failure. Tell me exactly
@@ -433,6 +452,7 @@ install a skill.
 | --- | --- |
 | Resume, choose a model, tidy the inbox | `catch-up`, `which-model` for a reusable prompt, `rename-threads preview` before an optional naming pass. All manual. |
 | Understand or change code | `explore-repo` for upstream source, `modern-go` or `modern-rust` for version constraints. Ask directly for a local comparison. |
+| Decide what to delegate | Manual [`agent-readiness`](#can-a-fresh-session-run-this-project) chooses useful isolated checks. Add `inspect` for a read-only review. |
 | Research a dependency or explore a design | `context7-cli` for current library syntax, `impeccable` for interface alternatives. Keep private details out of queries. |
 | Integrate or deliver | `merge-branch` for actual Git integration or a dry plan, `github-pr` for PRs and feedback. Explicit `cleanup-branches` can delete local and remote branches. Ask for inspection only to preview. |
 | Learn or reconcile documentation | Manual `teach-project` for a revision-specific lesson, `harmonize-docs changes` for affected docs. |

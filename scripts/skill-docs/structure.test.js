@@ -7,13 +7,33 @@ const { spawnSync } = require("node:child_process");
 const test = require("node:test");
 const { splitEntry } = require("./size");
 
-test("catch-up requires explicit invocation in both hosts", () => {
-  const dir = path.resolve(__dirname, "../../skills/catch-up");
-  const entry = splitEntry(fs.readFileSync(path.join(dir, "SKILL.md"), "utf8"));
-  assert.match(entry.header, /^disable-model-invocation:[ \t]+true[ \t]*$/m);
-  // The catalog validator checks policy nesting and agreement with the description.
-  const adapter = fs.readFileSync(path.join(dir, "agents/openai.yaml"), "utf8");
-  assert.match(adapter, /^  allow_implicit_invocation: +false[ \t]*(?:#.*)?$/m);
+for (const name of ["agent-readiness", "catch-up"]) {
+  test(`${name} requires explicit invocation in both hosts`, () => {
+    const dir = path.resolve(__dirname, "../../skills", name);
+    const entry = splitEntry(fs.readFileSync(path.join(dir, "SKILL.md"), "utf8"));
+    assert.match(entry.header, /^disable-model-invocation:[ \t]+true[ \t]*$/m);
+    // The catalog validator checks policy nesting and agreement with the description.
+    const adapter = fs.readFileSync(path.join(dir, "agents/openai.yaml"), "utf8");
+    assert.match(adapter, /^  allow_implicit_invocation: +false[ \t]*(?:#.*)?$/m);
+  });
+}
+
+test("agent-readiness exposes the same default and inspect commands on both hosts", () => {
+  const root = path.resolve(__dirname, "../..");
+  const read = file => fs.readFileSync(path.join(root, file), "utf8");
+  const guide = read("skills/agent-readiness/SKILL.md");
+  for (const command of ["$agent-readiness", "/agent-readiness"]) {
+    assert.ok(guide.includes(`\`${command}\``));
+    assert.ok(guide.includes(`\`${command} inspect\``));
+  }
+  const { evals } = JSON.parse(read("skills/agent-readiness/evals/evals.json"));
+  const prompts = evals.map(item => item.prompt.replace(/^\//, "$"));
+  assert.ok(prompts.includes("$agent-readiness"));
+  assert.ok(prompts.some(prompt => prompt.startsWith("$agent-readiness inspect ")));
+  for (const text of [guide, read("skills/agent-readiness/agents/openai.yaml"),
+    read("README.md"), read("docs/t3-code-playbook.md"), ...prompts]) {
+    assert.doesNotMatch(text, /[$/]agent-readiness\s+verify\b/);
+  }
 });
 
 test("the catalog hook checks supporting links, direct pointers and invocation without npm", t => {

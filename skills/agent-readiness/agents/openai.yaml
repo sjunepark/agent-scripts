@@ -1,0 +1,6 @@
+interface:
+  display_name: "Agent Readiness"
+  short_description: "Assess what a fresh agent can do independently"
+  default_prompt: "Use $agent-readiness to assess what I can delegate, run useful isolated checks and rank the smallest improvements."
+policy:
+  allow_implicit_invocation: false

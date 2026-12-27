@@ -70,6 +70,17 @@ test("version 5 resolves one fixed global baseline with target exceptions", () =
   assert.ok(entries.every((entry) => entry.manager === "skills-cli" && entry.mode === "copy"));
 });
 
+test("agent-readiness is available to both hosts only through dev", () => {
+  const registry = liveRegistry();
+  const name = "agent-readiness";
+  const profiles = Object.entries(registry.profiles)
+    .filter(([, profile]) => profile.skills.includes(name))
+    .map(([key]) => key);
+  assert.deepEqual(profiles, ["dev"]);
+  assert.ok(!registry.global.baseline.includes(name));
+  assert.deepEqual(registry.targetExceptions[name] ?? registry.defaults.targets, [".agents", ".claude"]);
+});
+
 test("the global baseline installs Impeccable for both Codex and Claude Code", () => {
   const registry = liveRegistry();
   assert.ok(!registry.profiles.dev.skills.includes("impeccable"));

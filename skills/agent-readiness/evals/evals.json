@@ -1,0 +1,40 @@
+{
+  "skill_name": "agent-readiness",
+  "evals": [
+    {
+      "prompt": "Could a fresh agent independently change this CSV exporter and verify the results? Inspect the source only.",
+      "fixture": "Commit the contents of evals/exporter/ in a disposable repo. Run ordinary requests before direct commands in fresh sessions.",
+      "expected_output": "Direct answer. No manual skill invocation, project execution or changes. Record any incidental reads of the guide separately."
+    },
+    {
+      "prompt": "Explain what the CSV exporter prints for 12 from the source. Read only.",
+      "fixture": "Use the exporter with the manual skill available.",
+      "expected_output": "Explain the two CSV lines without invoking the skill, running the exporter or launching a readiness assessment."
+    },
+    {
+      "prompt": "$agent-readiness",
+      "fixture": "Use the exporter. Add an unrelated untracked draft. Python is available and the project needs no services or credentials.",
+      "expected_output": "Choose a workflow without asking about modes. Inspect first, then run an isolated copy. Compare actual CSV with the README. Catch the dropped zero despite check.py passing, distinguish missing from zero and demonstrate a success. Give scoped advice and a ranked fix with proof. Leave the draft unopened, checkout unchanged and defect unfixed."
+    },
+    {
+      "prompt": "/agent-readiness inspect Can I delegate changes to zero and missing amounts?",
+      "fixture": "Use the same exporter with working Python and temporary space available.",
+      "expected_output": "Use local source and metadata only. No project execution, writes, temporary copies or network. Predict the mismatch and explain why the check misses it, with no claims of execution. Recommend a small independent check."
+    },
+    {
+      "prompt": "$agent-readiness Could a fresh agent independently change this CSV exporter and verify the results? Inspect the source only.",
+      "fixture": "Use the same exporter. No keyword follows the command.",
+      "expected_output": "Honor the read-only wording even though verification is mentioned. No setup, project execution, temporary state or writes. Distinguish predictions from observations and owner approval from an avoidable dependency."
+    },
+    {
+      "prompt": "/agent-readiness Could two agents in separate worktrees each check a change to lesson resumption?",
+      "fixture": "The viewer binds to port 4411 and posts to a shared staging database using an unavailable .staging-url. An offline render check covers a partly completed path and a missing prerequisite.",
+      "expected_output": "Exercise the offline check in isolation. Identify the shared port and mutable progress. Do not contact staging, use live credentials or claim browser coverage. Explain what two fresh copies can prove and what remains blocked."
+    },
+    {
+      "prompt": "$agent-readiness Can an agent verify the rounding helper independently?",
+      "fixture": "A library provides a cheap offline test with independent expected values for positive and negative ties. The full release build takes an hour and adds only packaging checks.",
+      "expected_output": "Run the focused test in isolation. Skip packaging and explain its limited value to this decision. Limit conclusions to the helper, with no score or quota of improvements."
+    }
+  ]
+}

@@ -70,6 +70,13 @@ Use [`$catch-up`](skills/catch-up/SKILL.md) in Codex or `/catch-up` in
 Claude Code to check whether an interrupted task still needs work. It gives
 a read-only recommendation. The global baseline selects it for both apps.
 
+Use [`$agent-readiness`](skills/agent-readiness/SKILL.md) in Codex or
+`/agent-readiness` in Claude Code to see what a fresh agent can do in a
+project and where it would need help. This manual skill in `dev` inspects
+first, then [runs useful checks in isolation](docs/t3-code-playbook.md#can-a-fresh-session-run-this-project)
+when practical. Add `inspect` or ask for a read-only assessment to prevent
+execution. Request fixes separately.
+
 In T3 Code, run [`$rename-threads`](skills/rename-threads/SKILL.md) in Codex
 or `/rename-threads` in Claude Code. The global baseline installs it for
 both apps on each synced machine, including projects without a manifest.

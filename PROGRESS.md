@@ -1,3 +1,31 @@
+# Agent readiness (2026-12-27)
+
+- Added manual [agent-readiness](skills/agent-readiness/SKILL.md) to
+  `dev` for both hosts. The [plain command](docs/t3-code-playbook.md#can-a-fresh-session-run-this-project)
+  inspects first and runs useful isolated checks by default. Use `inspect`
+  or ask for read-only review to prevent execution. Fixes need a separate
+  request. The global baseline is unchanged.
+- Piloted on a Go report generator, a document converter and this catalog.
+  A follow-up trial of the new default verified the Go CLI's overwrite
+  behavior against a saved report and focused tests, skipping unrelated UI
+  and release work.
+- Ran [seven cases](skills/agent-readiness/evals/evals.json) per host with
+  entry SHA-256 prefix `82452bafb71a`, Codex CLI 0.180.0 (GPT-6.3 Astra)
+  and Claude Code 2.1.358 (Opus 5.6), medium effort on macOS. Both found
+  all ten skills in a disposable project selecting `dev` and `go`. The
+  bare command caught the dropped zero despite a passing exporter check.
+  Both hosts ran offline checks without staging or costly packaging.
+  Inspection and source-only requests stayed read-only. All 14 original
+  checkouts remained unchanged.
+- Neither ordinary request showed a manual invocation. CLI traces cannot
+  establish every selection event. Desktop pickers remain untested.
+  Claude's test permissions blocked some Git commands inside temporary
+  copies. The harness independently confirmed all six copies matched their
+  source revisions. Concurrent live servers were outside the pilot.
+- Catalog, portable and Go checks passed with 45 consumer manifests including
+  the local fixture. After authorized publication, verify the remote revision
+  before refreshing projects that select `dev`.
+
 # T3 Code workflow (2026-12-27)
 
 - [Playbook](docs/t3-code-playbook.md) and [decision record](docs/t3-workflow-review.md)

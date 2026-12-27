@@ -25,6 +25,7 @@
     "dev": {
       "access": "public",
       "skills": [
+        "agent-readiness",
         "cleanup-branches",
         "consult-mytech",
         "context7-cli",
@@ -203,6 +204,12 @@
     ]
   },
   "skills": [
+    {
+      "name": "agent-readiness",
+      "source": "agent-scripts",
+      "manager": "skills-cli",
+      "mode": "copy"
+    },
     {
       "name": "aitasks",
       "source": "aitasks",
