@@ -66,8 +66,8 @@ In T3 Code, run [`$rename-threads`](skills/rename-threads/SKILL.md) in Codex
 or `/rename-threads` in Claude Code from a project with the `dev` profile.
 It reads recent messages across projects and gives unclear or outdated
 Working and Waiting threads short English titles. Settled threads stay
-untouched. It uses Astra Low by default. Ask for Sonnet Low, Opus Low or
-a preview with the same command.
+untouched. It uses Haiku 5.5 Low by default. Ask for a preview or specify
+Sonnet Low, Opus Low or Astra Low with the same command.
 
 Use [`$teach-project`](skills/teach-project/SKILL.md) in Codex or
 `/teach-project` in Claude Code for an English HTML guide to a project.
