@@ -61,9 +61,10 @@ selection and collision rules. `sjskills profiles` reports each access policy.
 The global baseline installs [coordinate](../skills/coordinate/SKILL.md)
 for both apps, including scratch sessions. Sync globally before syncing
 projects to retire the old `dev` copies. No manifest changes are needed.
-[Agent-readiness](../skills/agent-readiness/SKILL.md) stays in `dev`.
-Both skills require explicit invocation. Routine T3 overlap checks use
-the personal instructions independently of either skill.
+[Agent-readiness](../skills/agent-readiness/SKILL.md) and
+[proceed](../skills/proceed/SKILL.md) stay in `dev`.
+All three require explicit invocation. Routine T3 overlap checks use
+the personal instructions independently of these skills.
 
 The global baseline installs [Impeccable](https://impeccable.style/) for
 Codex and Claude Code. Let `sjskills` manage both copies. Running Impeccable's

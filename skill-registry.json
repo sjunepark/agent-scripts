@@ -34,6 +34,7 @@
         "github-pr",
         "harmonize-docs",
         "merge-branch",
+        "proceed",
         "teach-project"
       ]
     },
@@ -424,6 +425,12 @@
     {
       "name": "pptdif",
       "source": "pptdif",
+      "manager": "skills-cli",
+      "mode": "copy"
+    },
+    {
+      "name": "proceed",
+      "source": "agent-scripts",
       "manager": "skills-cli",
       "mode": "copy"
     },

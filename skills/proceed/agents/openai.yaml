@@ -1,0 +1,6 @@
+interface:
+  display_name: "Proceed"
+  short_description: "Choose and carry out the next authorized step"
+  default_prompt: "$proceed"
+policy:
+  allow_implicit_invocation: false

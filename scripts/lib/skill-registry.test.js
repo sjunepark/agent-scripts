@@ -71,9 +71,9 @@ test("version 5 resolves one fixed global baseline with target exceptions", () =
   assert.ok(entries.every((entry) => entry.manager === "skills-cli" && entry.mode === "copy"));
 });
 
-test("coordinate is global and agent-readiness stays in dev for both hosts", () => {
+test("coordinate is global while agent-readiness and proceed stay in dev for both hosts", () => {
   const registry = liveRegistry();
-  for (const [name, expected] of [["coordinate", []], ["agent-readiness", ["dev"]]]) {
+  for (const [name, expected] of [["coordinate", []], ["agent-readiness", ["dev"]], ["proceed", ["dev"]]]) {
     const profiles = Object.entries(registry.profiles)
       .filter(([, profile]) => profile.skills.includes(name))
       .map(([key]) => key);
