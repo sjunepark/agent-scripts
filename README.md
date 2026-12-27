@@ -63,7 +63,8 @@ documentation review or specify `changes` to reconcile docs for the current
 change set. Invoke it explicitly in the `dev` profile.
 
 In T3 Code, run [`$rename-threads`](skills/rename-threads/SKILL.md) in Codex
-or `/rename-threads` in Claude Code from a project with the `dev` profile.
+or `/rename-threads` in Claude Code. The global baseline installs it for
+both apps on each synced machine, including projects without a manifest.
 It uses Haiku 5.5 Low to give Working and Waiting threads short English
 titles across projects. Settled threads stay untouched.
 

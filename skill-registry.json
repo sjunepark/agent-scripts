@@ -14,6 +14,7 @@
       "impeccable",
       "pdf-to-markdown",
       "pushover",
+      "rename-threads",
       "sjskills",
       "storage-cleanup",
       "which-model"
@@ -30,7 +31,6 @@
         "github-pr",
         "harmonize-docs",
         "merge-branch",
-        "rename-threads",
         "teach-project"
       ]
     },
