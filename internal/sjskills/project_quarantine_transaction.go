@@ -33,10 +33,14 @@ func (tx *applyTransaction) planQuarantine(session *ProjectApplySession, preimag
 		if !oldHashOK {
 			return applyConflict("reviewed quarantine content identity changed")
 		}
-		if operation.Action == PlanActionUpdate && (!managed ||
+		unownedUpdate := session.Override && operation.Reason == string(ProjectStateReasonOverrideUnmanaged) && !managed
+		if operation.Action == PlanActionUpdate && !unownedUpdate && (!managed ||
 			record.Scope != session.Desired.Scope || record.Skill != operation.Skill || record.Target != operation.Target ||
 			!isCanonicalProjectSourceIdentity(record.SourceIdentity)) {
 			return applyConflict("reviewed quarantine provenance identity changed")
+		}
+		if oldHash.Algorithm == symlinkHashAlgorithm && (!session.Override || managed) {
+			return applyConflict("link quarantine requires an unowned override")
 		}
 
 		entry := ProjectQuarantineManifestEntry{
@@ -57,7 +61,7 @@ func (tx *applyTransaction) planQuarantine(session *ProjectApplySession, preimag
 			newSource, sourceOK := canonicalProjectSourceIdentity(skill.Source)
 			if !wanted || skill.Manager != ManagerSkillsCLI || skill.Mode != ModeCopy || !newHashOK || !sourceOK ||
 				operation.Manager != ManagerSkillsCLI || operation.Source != skill.Source ||
-				record.SourceIdentity != newSource || !expectedHashOK || newHash != expectedHash || newHash.Algorithm != oldHash.Algorithm ||
+				(!unownedUpdate && record.SourceIdentity != newSource) || !expectedHashOK || newHash != expectedHash || newHash.Algorithm != replacementHashAlgorithm(oldHash.Algorithm) ||
 				(entry.OldSourceIdentity != "" && newHash.Digest == oldHash.Digest) {
 				return applyConflict("reviewed update provenance identity changed")
 			}
@@ -233,10 +237,11 @@ func (tx *applyTransaction) quarantineExisting(session *ProjectApplySession, pre
 		skill, wanted := desiredByPlacement(session.Desired)[projectPlacementKey(operation.Target, operation.Skill)]
 		newSource, sourceOK := canonicalProjectSourceIdentity(skill.Source)
 		newHash, hashOK := session.Expected[skill.Name]
+		unownedUpdate := session.Override && operation.Reason == string(ProjectStateReasonOverrideUnmanaged) && !recordOK
 		if !wanted || skill.Manager != ManagerSkillsCLI || skill.Mode != ModeCopy || !sourceOK || !hashOK ||
-			!recordOK || record.Scope != session.Desired.Scope || record.SourceIdentity != newSource ||
+			(!unownedUpdate && (!recordOK || record.Scope != session.Desired.Scope || record.SourceIdentity != newSource)) ||
 			operation.SourceID != skill.SourceID || operation.Source != skill.Source ||
-			newSource != entry.NewSourceIdentity || newHash.Digest != entry.NewTreeHash || newHash.Algorithm != entry.TreeHashAlgorithm {
+			newSource != entry.NewSourceIdentity || newHash.Digest != entry.NewTreeHash || newHash.Algorithm != replacementHashAlgorithm(entry.TreeHashAlgorithm) {
 			return applyConflict("update provenance identity changed before move")
 		}
 	}
@@ -245,10 +250,10 @@ func (tx *applyTransaction) quarantineExisting(session *ProjectApplySession, pre
 		return applyConflict("quarantine destination path changed before move")
 	}
 	originalInfo, err := lstatIdentity(destination)
-	if err != nil || originalInfo.Mode()&os.ModeSymlink != 0 || !originalInfo.IsDir() {
+	if err != nil || !placementModeMatches(originalInfo, oldHash.Algorithm) {
 		return applyConflict("managed quarantine placement changed before move")
 	}
-	currentHash, err := HashSkillTree(destination)
+	currentHash, err := hashPlacementAs(destination, oldHash.Algorithm)
 	if err != nil || currentHash != oldHash {
 		return applyConflict("managed quarantine content changed before move")
 	}
@@ -275,13 +280,13 @@ func (tx *applyTransaction) quarantineExisting(session *ProjectApplySession, pre
 		return applyUnavailable("managed placement could not be quarantined")
 	}
 	quarantineInfo, statErr := os.Lstat(quarantined)
-	movedHash, hashErr := HashSkillTree(quarantined)
+	movedHash, hashErr := hashPlacementAs(quarantined, oldHash.Algorithm)
 	placement := quarantinedPlacement{
 		skill: operation.Skill, target: operation.Target, dest: destination, quarantined: quarantined,
 		originalInfo: originalInfo, oldHash: oldHash, manifestIndex: index, action: operation.Action,
 	}
 	tx.quarantined = append(tx.quarantined, placement)
-	if statErr != nil || quarantineInfo.Mode()&os.ModeSymlink != 0 || !quarantineInfo.IsDir() ||
+	if statErr != nil || !placementModeMatches(quarantineInfo, oldHash.Algorithm) ||
 		!os.SameFile(originalInfo, quarantineInfo) || hashErr != nil || movedHash != oldHash {
 		return applyUnavailable("quarantined placement could not be verified")
 	}

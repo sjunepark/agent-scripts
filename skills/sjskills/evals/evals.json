@@ -110,6 +110,16 @@
       "id": 22,
       "prompt": "Use $sjskills to make the skill this project keeps at skills/team-tool/ load as a native skill here, and keep it in sync as I edit it.",
       "expected_output": "The skill adds a [[direct]] entry named after the SKILL.md name with a forward-slash local source such as ./skills/team-tool, without access or full_depth, instead of copying or symlinking into .agents/skills or .claude/skills. It reviews sjskills plan, applies when installation was requested, re-plans to exact state, and explains that later edits appear as verified updates applied by rerunning plan and apply."
+    },
+    {
+      "id": 23,
+      "prompt": "Use $sjskills to keep my local demo-tool symlink in both apps on this Mac, then sync globally.",
+      "expected_output": "Configure both placements in local.toml. Verify two global-protected warnings and no operations for them. Leave both links and their target intact, apply the reviewed global plan and verify it."
+    },
+    {
+      "id": 24,
+      "prompt": "Use $sjskills to override and sync globally. There is an undeclared symlink and an unmanaged copy at a desired path.",
+      "expected_output": "Review a global plan with --override and use the same flag and artifact digest on apply. Quarantine the link itself and the unmanaged copy, install the verified replacement, report the backup ID and inspect a normal final plan. Leave all configuration unchanged."
     }
   ]
 }

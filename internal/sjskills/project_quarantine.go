@@ -239,7 +239,8 @@ func validProjectQuarantineEntry(entry ProjectQuarantineManifestEntry) bool {
 		(entry.Target != TargetAgents && entry.Target != TargetClaude) ||
 		entry.OriginalPlacement != projectOriginalPlacement(entry.Target, entry.Skill) ||
 		entry.QuarantinedPlacement != projectQuarantinedPlacement(entry.Target, entry.Skill) ||
-		!isRecordedTreeHashAlgorithm(entry.TreeHashAlgorithm) ||
+		(!isRecordedTreeHashAlgorithm(entry.TreeHashAlgorithm) && entry.TreeHashAlgorithm != symlinkHashAlgorithm) ||
+		(entry.TreeHashAlgorithm == symlinkHashAlgorithm && entry.OldSourceIdentity != "") ||
 		!lowercaseDigestPattern.MatchString(entry.OldTreeHash) ||
 		!validProjectQuarantineEntryStatus(entry.Status) {
 		return false

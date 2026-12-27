@@ -8,6 +8,7 @@ import (
 
 const (
 	GlobalProvenanceStateVersion = 2
+	LocalConfigRelativePath      = ".config/sjskills/local.toml"
 	globalStateRelativePath      = ".agents/.global-skill-state.json"
 	globalDerivedRelativePath    = ".agents/.sjskills-global"
 )
@@ -19,6 +20,7 @@ const (
 // protected vendor, backup, legacy, cache, or runtime boundary.
 type GlobalLayout struct {
 	Home                  string
+	LocalConfigPath       string
 	AgentsSkillsPath      string
 	ClaudeSkillsPath      string
 	ProvenanceStatePath   string
@@ -49,6 +51,7 @@ func LayoutForGlobal(home string) (GlobalLayout, error) {
 	home = filepath.Clean(home)
 	layout := GlobalLayout{
 		Home:                   home,
+		LocalConfigPath:        filepath.Join(home, filepath.FromSlash(LocalConfigRelativePath)),
 		AgentsSkillsPath:       filepath.Join(home, string(TargetAgents), ManagedSkillsDirectoryName),
 		ClaudeSkillsPath:       filepath.Join(home, string(TargetClaude), ManagedSkillsDirectoryName),
 		ProvenanceStatePath:    filepath.Join(home, filepath.FromSlash(globalStateRelativePath)),
@@ -64,6 +67,7 @@ func LayoutForGlobal(home string) (GlobalLayout, error) {
 		ClaudeSkillsTrashPath:  filepath.Join(home, string(TargetClaude), ManagedSkillsDirectoryName, ".trash"),
 	}
 	for label, candidate := range map[string]string{
+		"local configuration":  layout.LocalConfigPath,
 		"agents skills":        layout.AgentsSkillsPath,
 		"claude skills":        layout.ClaudeSkillsPath,
 		"global provenance":    layout.ProvenanceStatePath,

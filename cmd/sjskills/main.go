@@ -48,11 +48,13 @@ func (c *statusCommand) Run(ctx *commandContext) error {
 }
 
 type planCommand struct {
-	Global bool `name:"global" help:"Resolve the fixed global baseline."`
+	Global   bool `name:"global" help:"Resolve the fixed global baseline."`
+	Override bool `help:"Preview quarantine of unmanaged copies at desired paths and unmanaged skill symlinks."`
 }
 
 type applyCommand struct {
 	Global             bool   `name:"global" help:"Apply the fixed global baseline."`
+	Override           bool   `help:"Quarantine unmanaged copies at desired paths and unmanaged skill symlinks before installing verified copies."`
 	Yes                bool   `name:"yes" help:"Apply without prompting for confirmation."`
 	ApprovedPlan       string `name:"approved-plan" type:"path" help:"Reviewed JSON plan artifact required for global apply."`
 	ApprovedPlanSHA256 string `name:"approved-plan-sha256" help:"Approved SHA-256 of the reviewed global plan artifact."`
@@ -80,11 +82,13 @@ func (c *profilesCommand) Run(ctx *commandContext) error {
 }
 
 func (c *planCommand) Run(ctx *commandContext) error {
+	ctx.application.override = c.Override
 	ctx.application.envelope = ctx.application.plan(ctx.context, c.Global)
 	return nil
 }
 
 func (c *applyCommand) Run(ctx *commandContext) error {
+	ctx.application.override = c.Override
 	ctx.application.envelope = ctx.application.applyApproved(ctx.context, c.Global, c.Yes, c.ApprovedPlan, c.ApprovedPlanSHA256)
 	return nil
 }
@@ -100,6 +104,7 @@ type application struct {
 	registryValue       sjskills.PublishedRegistry
 	registryErr         error
 	noStatusCheck       bool
+	override            bool
 	statusSnapshot      *commandStatusSnapshot
 	cliStatusService    *sjskills.CLIStatusService
 	statusService       *sjskills.StatusService
@@ -384,6 +389,10 @@ func (a *application) prepare(ctx context.Context, global bool, operation sjskil
 	if project != nil {
 		plan.Warnings = append(plan.Warnings, project.Warnings()...)
 	}
+	if a.override {
+		// Bind the flag to global approval even when no placement needs it.
+		plan.Evidence = append(plan.Evidence, sjskills.Evidence{Kind: "override", Detail: "explicitly enabled"})
+	}
 	prepared := &preparedPlan{registry: published.Evidence(), envelope: envelope, plan: plan, expected: map[string]sjskills.TreeHash{}}
 	prepared.syncPlan(plan)
 
@@ -461,7 +470,11 @@ func (a *application) prepare(ctx context.Context, global bool, operation sjskil
 			envelope = unavailableWithPlan(prepared.envelope, layoutErr)
 			return nil, prepared.finish(envelope, "layout")
 		}
-		classification, classifyErr := sjskills.ClassifyGlobal(registry, plan.Desired, prepared.expected, inventory)
+		classify := sjskills.ClassifyGlobal
+		if a.override {
+			classify = sjskills.ClassifyGlobalWithOverride
+		}
+		classification, classifyErr := classify(registry, plan.Desired, prepared.expected, inventory)
 		if classifyErr != nil {
 			envelope = unavailableWithPlan(prepared.envelope, classifyErr)
 			return nil, prepared.finish(envelope, "classify")
@@ -478,7 +491,8 @@ func (a *application) prepare(ctx context.Context, global bool, operation sjskil
 		plan = translated
 		prepared.syncPlan(plan)
 		prepared.global = &sjskills.GlobalApplySession{
-			Layout: layout, Registry: registry, Desired: plan.Desired, Plan: plan,
+			Override: a.override,
+			Layout:   layout, Registry: registry, Desired: plan.Desired, Plan: plan,
 			Expected: copyExpected(prepared.expected), Materialized: materialized,
 		}
 	} else {
@@ -492,7 +506,11 @@ func (a *application) prepare(ctx context.Context, global bool, operation sjskil
 			envelope = unavailableWithPlan(prepared.envelope, inspectErr)
 			return nil, prepared.finish(envelope, "inspect")
 		}
-		classification, classifyErr := sjskills.ClassifyProject(plan.Desired, prepared.expected, inventory)
+		classify := sjskills.ClassifyProject
+		if a.override {
+			classify = sjskills.ClassifyProjectWithOverride
+		}
+		classification, classifyErr := classify(plan.Desired, prepared.expected, inventory)
 		if classifyErr != nil {
 			envelope = unavailableWithPlan(prepared.envelope, classifyErr)
 			return nil, prepared.finish(envelope, "classify")
@@ -509,6 +527,7 @@ func (a *application) prepare(ctx context.Context, global bool, operation sjskil
 		plan = translated
 		prepared.syncPlan(plan)
 		prepared.project = &sjskills.ProjectApplySession{
+			Override:     a.override,
 			Layout:       layout,
 			Desired:      plan.Desired,
 			Plan:         plan,
@@ -1027,6 +1046,13 @@ func (a *application) restoreScoped(ctx context.Context, id string, global, yes 
 		}
 		inventory, inspectErr := sjskills.InspectGlobal(layout)
 		if inspectErr != nil {
+			issue := issueFromError(inspectErr, sjskills.IssueInvalidRoot)
+			if strings.HasPrefix(issue.Path, sjskills.LocalConfigRelativePath) {
+				if issue.Code == sjskills.IssueUnavailable {
+					return restoreErrorEnvelope(sjskills.ResultUnavailable, issue.Code, "cannot read sjskills local.toml for restore")
+				}
+				return restoreErrorEnvelope(sjskills.ResultInvalid, issue.Code, "check sjskills local.toml and its path before restore")
+			}
 			return restoreErrorEnvelope(sjskills.ResultInvalid, sjskills.IssueInvalidRoot, "canonical global home is required for restore")
 		}
 		globalLayout, layoutErr = sjskills.LayoutForGlobal(inventory.Home)

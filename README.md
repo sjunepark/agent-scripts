@@ -226,9 +226,16 @@ patterns until any preexisting committed content has been reviewed and
 migrated. Review every plan before apply. Sync removes undeclared skills from
 these roots into recoverable quarantine, including unknown and locally modified
 copies. Previously managed desired copies with local edits are quarantined and
-replaced with verified published content. Unmanaged desired copies, source
-mismatches, and unverifiable entries still block apply. See the
-[reconciliation contract](docs/skill-registry.md#ownership-and-reconciliation).
+replaced with verified published content.
+
+Use [local exceptions](docs/skill-registry.md#local-exceptions-and-one-time-overrides)
+to leave specific unmanaged global skills in place on one machine. For a
+one-time replacement, review `sjskills plan --override` before running
+`sjskills apply --override`. This quarantines unowned copies at desired
+paths and unowned top-level symlinks. It moves only the link. For global
+use, include `--override` in both commands in the approval procedure below.
+Check `sjskills plan --help` for flag support before relying on either feature.
+Older binaries ignore the local configuration.
 
 Run `sjskills` (or `sjskills status`) for CLI version, project, and global status.
 The CLI check compares the running version against the latest stable published

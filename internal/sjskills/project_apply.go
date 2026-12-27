@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -69,6 +70,7 @@ func applyConflict(reason string) error {
 // verified materialization session. ApplyProjectChanges owns the session
 // only for the duration of the call; the CLI cleans it on every return path.
 type ProjectApplySession struct {
+	Override     bool
 	Layout       DerivedLayout
 	Desired      DesiredState
 	Plan         Plan
@@ -81,6 +83,7 @@ type ProjectApplySession struct {
 // materialization session. It uses the same transaction engine as projects,
 // but carries the registry and fixed-home boundary needed for locked replans.
 type GlobalApplySession struct {
+	Override     bool
 	Layout       GlobalLayout
 	Registry     Registry
 	Desired      DesiredState
@@ -142,6 +145,7 @@ func globalApplySessionFingerprint(s *GlobalApplySession) (string, error) {
 		Hash  TreeHash     `json:"hash"`
 	}
 	type boundSession struct {
+		Override  bool                `json:"override"`
 		Layout    GlobalLayout        `json:"layout"`
 		Registry  Registry            `json:"registry"`
 		Desired   DesiredState        `json:"desired"`
@@ -173,7 +177,8 @@ func globalApplySessionFingerprint(s *GlobalApplySession) (string, error) {
 		snapshots = append(snapshots, boundSnapshot{Name: name, Skill: snapshot.Skill, Hash: snapshot.Hash})
 	}
 	payload := boundSession{
-		Layout: s.Layout, Registry: s.Registry, Desired: cloneDesiredState(s.Desired),
+		Override: s.Override,
+		Layout:   s.Layout, Registry: s.Registry, Desired: cloneDesiredState(s.Desired),
 		Plan: reviewedPlanContentFor(s.Plan), Expected: expected, Snapshots: snapshots,
 		Skipped: s.Materialized.Skipped(),
 	}
@@ -186,8 +191,9 @@ func globalApplySessionFingerprint(s *GlobalApplySession) (string, error) {
 }
 
 type globalApplyBoundary struct {
-	layout   GlobalLayout
-	registry Registry
+	preserves []GlobalPreserve // Captured under lock during apply or restore and verified before commit.
+	layout    GlobalLayout
+	registry  Registry
 }
 
 // AppliedPlacement is deliberately path-free so callers cannot accidentally
@@ -299,6 +305,7 @@ func ApplyGlobalChanges(ctx context.Context, session *GlobalApplySession, deps A
 		return ApplyResult{}, scopeApplyFailure(applyConflict("reviewed plan binding changed"), ScopeGlobal)
 	}
 	internal := &ProjectApplySession{
+		Override:     session.Override,
 		Layout:       session.Layout.mutationLayout(),
 		Desired:      session.Desired,
 		Plan:         session.Plan,
@@ -800,15 +807,11 @@ func expectedEvidence(hash TreeHash) string {
 }
 
 func treeHashFromPlanEvidence(evidence PlanEvidence) (TreeHash, bool) {
-	const prefix = TreeHashAlgorithmSHA256V3 + ":"
-	if evidence.Kind != projectEvidenceTreeHash || !strings.HasPrefix(evidence.Detail, prefix) {
+	algorithm, digest, ok := strings.Cut(evidence.Detail, ":")
+	if evidence.Kind != projectEvidenceTreeHash || !ok || (algorithm != TreeHashAlgorithmSHA256V3 && algorithm != symlinkHashAlgorithm) || !lowercaseDigestPattern.MatchString(digest) {
 		return TreeHash{}, false
 	}
-	digest := strings.TrimPrefix(evidence.Detail, prefix)
-	if !lowercaseDigestPattern.MatchString(digest) {
-		return TreeHash{}, false
-	}
-	return TreeHash{Algorithm: TreeHashAlgorithmSHA256V3, Digest: digest}, true
+	return TreeHash{Algorithm: algorithm, Digest: digest}, true
 }
 
 func findPlanOperation(operations []PlanOperation, key string) (PlanOperation, bool) {
@@ -826,7 +829,12 @@ func refreshApplyPlan(session *ProjectApplySession) (Plan, error) {
 		if err != nil {
 			return Plan{}, applyConflict("global boundary changed after planning")
 		}
-		classification, err := ClassifyGlobal(session.global.registry, session.Plan.Desired, session.Expected, inventory)
+		session.global.preserves = inventory.LocalPreserves
+		classify := ClassifyGlobal
+		if session.Override {
+			classify = ClassifyGlobalWithOverride
+		}
+		classification, err := classify(session.global.registry, session.Plan.Desired, session.Expected, inventory)
 		if err != nil {
 			return Plan{}, applyConflict("global classification changed after planning")
 		}
@@ -844,7 +852,11 @@ func refreshApplyPlan(session *ProjectApplySession) (Plan, error) {
 	if err != nil {
 		return Plan{}, applyConflict("project boundary changed after planning")
 	}
-	classification, err := ClassifyProject(session.Plan.Desired, session.Expected, inventory)
+	classify := ClassifyProject
+	if session.Override {
+		classify = ClassifyProjectWithOverride
+	}
+	classification, err := classify(session.Plan.Desired, session.Expected, inventory)
 	if err != nil {
 		return Plan{}, applyConflict("project classification changed after planning")
 	}
@@ -1610,9 +1622,9 @@ func (tx *applyTransaction) rollback() error {
 			continue
 		}
 		info, err := os.Lstat(placement.quarantined)
-		hash, hashErr := HashSkillTree(placement.quarantined)
+		hash, hashErr := hashPlacementAs(placement.quarantined, placement.oldHash.Algorithm)
 		if err != nil || !os.SameFile(placement.originalInfo, info) ||
-			info.Mode()&os.ModeSymlink != 0 || !info.IsDir() || hashErr != nil || hash != placement.oldHash {
+			!placementModeMatches(info, placement.oldHash.Algorithm) || hashErr != nil || hash != placement.oldHash {
 			failed = true
 			_ = tx.setQuarantineEntryStatus(placement.target, placement.skill, ProjectQuarantineEntryRecoveryRequired)
 			continue
@@ -1623,9 +1635,8 @@ func (tx *applyTransaction) rollback() error {
 			continue
 		}
 		restoredInfo, statErr := os.Lstat(placement.dest)
-		restoredHash, restoredHashErr := HashSkillTree(placement.dest)
-		if statErr != nil || !os.SameFile(placement.originalInfo, restoredInfo) || restoredInfo.Mode()&os.ModeSymlink != 0 ||
-			!restoredInfo.IsDir() || restoredHashErr != nil || restoredHash != placement.oldHash {
+		restoredHash, restoredHashErr := hashPlacementAs(placement.dest, placement.oldHash.Algorithm)
+		if statErr != nil || !os.SameFile(placement.originalInfo, restoredInfo) || !placementModeMatches(restoredInfo, placement.oldHash.Algorithm) || restoredHashErr != nil || restoredHash != placement.oldHash {
 			failed = true
 			_ = tx.setQuarantineEntryStatus(placement.target, placement.skill, ProjectQuarantineEntryRecoveryRequired)
 			continue
@@ -1764,7 +1775,7 @@ func (tx *applyTransaction) commitState(preimage *applyStatePreimage, session *P
 func (tx *applyTransaction) revalidateCandidate(session *ProjectApplySession, candidate ProvenanceState) error {
 	if tx.global != nil {
 		inventory, err := InspectGlobal(tx.global.layout)
-		if err != nil || !inventory.StateTrusted {
+		if err != nil || !inventory.StateTrusted || !slices.Equal(inventory.LocalPreserves, tx.global.preserves) {
 			return applyConflict("global state changed before commit")
 		}
 		inventory.State = GlobalProvenanceState{Version: candidate.Version, Records: cloneProvenanceRecords(candidate.Records)}
