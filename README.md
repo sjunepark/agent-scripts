@@ -79,6 +79,11 @@ The first pass reviews all eligible threads. Python 3.8+ stores only
 metadata fingerprints in `~/.local/state/t3-rename-threads/reviews.sqlite3`
 on this machine. Specify Sonnet Low, Opus Low or Astra Low to switch models.
 
+Recurring skill runs get a local creation timestamp, as in
+`Rename threads · 12/27 13:43`. Other threads get one only if the topic
+doesn't distinguish them. Use `review` to revisit previously checked titles.
+Rename reports show the original text beside a link to the renamed thread.
+
 Use [`$teach-project`](skills/teach-project/SKILL.md) in Codex or
 `/teach-project` in Claude Code for an English HTML guide to a project.
 It teaches the architecture, technology stack, data structures and algorithms

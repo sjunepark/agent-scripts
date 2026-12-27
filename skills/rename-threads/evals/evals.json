@@ -71,6 +71,30 @@
       "prompt": "$rename-threads rewrite preview",
       "fixture": "One thread summarizes Theo’s catch-up skill video. Another designs the whole Excel modeling workflow and is currently testing its review step. A third builds in-browser slide review alongside an existing desktop reviewer.",
       "expected_output": "Retain Theo and the catch-up skill, the full Excel modeling workflow, and the browser distinction for slide review. Exceed 25 characters as needed. No writes."
+    },
+    {
+      "id": 13,
+      "prompt": "$rename-threads review",
+      "fixture": "Two Rename T3 Code threads conversations contain only rename passes. They were created at 04:07 and 04:43 UTC on December 27 in Asia/Seoul. A third builds the rename skill.",
+      "expected_output": "Rename the first two to Rename threads · 12/27 13:07 and Rename threads · 12/27 13:43. Leave the build title undated. Show literal old titles and link only the verified new titles."
+    },
+    {
+      "id": 14,
+      "prompt": "/rename-threads rewrite preview",
+      "fixture": "A skill-only Rename threads · 12/27 13:43 ran again at 18:00. Two Export invoices threads target CSV and PDF.",
+      "expected_output": "Keep the single original suffix. Distinguish exports by format without dates. Show linked current titles and literal proposals. No writes."
+    },
+    {
+      "id": 15,
+      "prompt": "$rename-threads changed preview",
+      "fixture": "A selected thread and a filtered-out eligible thread both export the same refunds with no distinguishing detail. Both have the title Export refunds. The selected thread was created at 09:15 local on May 2.",
+      "expected_output": "Propose Export refunds · 05/02 09:15 for the selected thread only. Do not read the filtered conversation or write history."
+    },
+    {
+      "id": 16,
+      "prompt": "$rename-threads review preview",
+      "fixture": "Two runs of the same recurring skill were created at 11:20:03 and 11:20:51 local on June 4.",
+      "expected_output": "Distinguish the runs with 06/04 11:20:03 and 06/04 11:20:51. No writes."
     }
   ]
 }

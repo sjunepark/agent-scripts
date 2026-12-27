@@ -33,6 +33,8 @@ Run `python3 scripts/history.py MODE` relative to this skill directory
 Send a JSON array of eligible list rows on stdin, using safe JSON serialization
 without interpolating titles into shell code. Supply only `threadId`, `link`,
 `title`, `latestRunId`, `itemCount` and `updatedAt`. Keep the input snapshots.
+Separately retain each list row's `createdAt` in local time and keep the
+current title strings of eligible rows outside the selected batch.
 
 Only read or delegate the returned IDs. Never read the conversations of
 filtered-out threads. If none remain, report that and stop. A missing link
@@ -60,8 +62,9 @@ Otherwise use one read-only T3 `delegate_task` for the batch. Set
 Check the returned model, executed model when available and effort before
 applying any proposals. Keep title decisions with the Low model.
 
-The child has no parent history. Supply the selected mode, candidate IDs, invoking ID
-and the full review instructions below in its task. Ask for each thread's verbatim
+The child has no parent history. Supply the selected mode, invoking ID, candidate IDs
+with local creation times, unselected titles for collision checks and the full
+review instructions below in its task. Ask for each thread's verbatim
 link, observed title, latest run ID and either a proposed title, keep or skip.
 Pass no transcripts. The child may only read threads and propose changes.
 It must never delegate again, send messages or write titles.
@@ -95,6 +98,18 @@ It must never delegate again, send messages or write titles.
    Keep “Summarize Theo’s catch-up skill” over “Summarize catch-up video”.
    Cut filler, status labels and redundant project prefixes first. Never
    expose sensitive details.
+7. Before finalizing KEEP or a draft in any mode, check for repeated names.
+   For recurring skill-only runs, always append ` · MM/DD HH:mm` using the
+   thread's local creation time (24-hour), e.g. `Rename threads · 12/27 13:43`.
+   Use `Rename threads` for runs of this skill. Building or discussing a
+   skill is ordinary work. For ordinary threads compare final drafts and
+   kept titles with each other and unselected titles, ignoring case and
+   generated suffixes when comparing base names. Prefer a
+   distinguishing detail from the conversation. Add the suffix only when
+   the names would otherwise be indistinguishable. Preserve a valid suffix
+   on repeat passes for the same objective, including rewrites. Never stack
+   suffixes or use the run or update time. If a minute still collides,
+   include creation seconds. Skip if a required creation time is missing.
 
 ## Apply and verify
 
@@ -121,6 +136,9 @@ item count, and update time matching the rename response. If activity raced
 the rename, leave it for the next pass. Never record skips, conflicts, failures
 or unreviewed rows. Report history errors separately without repeating writes.
 
-Give a compact before-and-after list using T3's returned thread links and
-separate counts for filtered out, kept, skipped and failed items. Refresh links after renaming.
-Label a preview clearly. If nothing changed, say so briefly.
+For verified renames show Before as plain text from the original snapshot
+and After as the refreshed T3 link. Never link Before because T3 displays
+the current title for both links. In a labeled preview, link the current
+title and show the proposal as plain text in a separate column. Report
+filtered out, kept, skipped and failed counts separately. If nothing
+changed, say so briefly.
