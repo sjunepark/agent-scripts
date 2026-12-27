@@ -1,3 +1,17 @@
+# T3 handoffs (2026-12-27)
+
+- [Peer waits](global-agent-instructions/instructions.md) now have a named
+  event, owner and deadline. Trace cycles before waiting and recheck once
+  at expiry. The [handoff example](docs/t3-code-playbook.md#when-threads-overlap)
+  shows how to release a shared resource before asking for verification.
+  A conflicting queued write still blocks takeover after explicit release.
+- Ran [cases 3 and 10-14](skills/coordinate/evals/evals.json) in disposable
+  Git projects on macOS with both CLIs below at medium effort, entry SHA-256
+  prefix `87cc4b797a37`. Both handled the quoted control, two- and three-way
+  dependencies, expired deadline, open predecessor and pending merge.
+  All 12 trials left the test files unchanged. Skill selection was only
+  partly observable. Live message timing and queue behavior remain untested.
+
 # T3 project coordination (2026-12-27)
 
 - Added [automatic overlap checks](global-agent-instructions/instructions.md)

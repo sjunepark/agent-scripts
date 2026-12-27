@@ -118,6 +118,17 @@ project, machine or provider can't see the other work, treat the answer
 as partial. A quiet check can't guarantee exclusive access. Keep separate
 worktrees even when the agents agree.
 
+**Check who can move next.** Suppose two threads are updating the same
+machine. The first needs the second's verification report. The second
+needs the first to stop writing. If each waits for the other's entire run,
+neither can finish. Instead, the first drains its writes and explicitly
+releases the machine. The second checks the queue and destination, takes
+over and sends the report. The first can stay open throughout.
+
+Trace longer chains the same way. Agree on a specific event and a wait
+limit. If the limit expires, check once for progress and surface any
+remaining blocker. Keep the write hold until release is verified.
+
 ### A morning with three tasks
 
 1. **Dashboard redesign.** Keep the existing owner in the mini's project

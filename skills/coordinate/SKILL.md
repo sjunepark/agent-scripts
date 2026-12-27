@@ -57,6 +57,22 @@ the command. Preserve the original task, its scope and all holds.
   available but idle between events. No polling, registration broadcasts,
   forwarding loops or separate tracking files.
 
+## Check before waiting
+
+Name the smallest event that unblocks the work, who can produce it and
+how you'll hear back. Follow the relevant waits, including your proposed
+wait. If the chain leads back to any participant, don't join the cycle.
+Have one owner order the steps around an action that can happen now.
+For example, share an agreed API example before waiting for the UI test
+that needs it. Keep independent work moving.
+
+Wait only for that event. Set a deadline or use one bounded wait. If it
+expires, recheck the dependency and actual work once. Don't restart the
+same wait or resend the request. Use new evidence to unblock the next
+step or report the blocker, the responsible owner and the missing event.
+If access is incomplete or no safe order exists, keep conflicting work
+on hold and raise the unresolved decision.
+
 ## Verify the handoff
 
 A send can wake idle work or steer a running turn. Check prior exchanges.
@@ -65,8 +81,14 @@ may wake for a real dependency. Leave paused or finished tasks alone.
 Never interrupt a turn to restart it, override a hold or contact outside
 parties through this command. A queued message proves neither agreement
 nor a stopped push.
-Keep conflicting changes on hold until ownership is confirmed. Check active
-watches, queued merges and the destination before transferring delivery.
+
+The current owner stays responsible until explicit release. Agree on the
+successor and scope. Stop scheduling writes. Let conflicting writes finish
+or stop them safely within existing authority, then confirm release without
+waiting for the successor to start. The successor checks the release,
+active watches, queued merges and the destination. Even after confirmation,
+hold writes if a conflicting update could still land. Silence, a stopped
+run or an expired wait never transfers ownership.
 
 One owner verifies the combined behavior and handles the next authorized
 update. Coordination alone grants no permission to edit, cancel, merge,

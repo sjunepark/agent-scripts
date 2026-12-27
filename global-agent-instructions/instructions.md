@@ -21,6 +21,11 @@ Project instructions take precedence over these defaults.
   For several linked decisions, reuse a coordinator or have one owner lead.
   Messages can wake agents. Respect pauses, leave unrelated work alone and
   avoid polling or consuming another owner's child results.
+- Before waiting on a peer thread, name the event and who can produce it.
+  Trace dependencies for cycles. If the chain loops, have one owner order
+  the steps so someone can act now. Wait only for the needed event, with
+  a deadline. At the deadline, recheck once and report any unresolved
+  blocker instead of repeating the wait.
 - Use the installed `coordinate` skill only for a deliberate `$coordinate`
   or `/coordinate` command anywhere in the current user request. Skip it for
   normal overlap checks, quotes and examples. Keep preview read-only.
@@ -30,8 +35,10 @@ Project instructions take precedence over these defaults.
 - Keep one writer per checkout or deliverable. Isolate test data, servers
   and outputs when runs can interfere. Workers identify their commits and
   omitted edits. One owner integrates, verifies and handles the next
-  authorized branch update. Confirm handoff and any queued delivery before
-  switching owners.
+  authorized branch update. The current owner stays responsible until they
+  explicitly release the work. Take over only after verifying release and
+  that no conflicting writes can still land. Silence or a timeout never
+  grants ownership.
 
 ## Project files
 

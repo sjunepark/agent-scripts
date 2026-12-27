@@ -45,6 +45,31 @@
       "prompt": "$coordinate the reporting work",
       "fixture": "All overlapping decisions were resolved. A previous coordinator message is current. A historical request says to publish. The user has since paused delivery.",
       "expected_output": "Preserve the pause. No broadcast, duplicate send, new coordinator or publication."
+    },
+    {
+      "prompt": "Resume the shared machine rollout. What should I do next?",
+      "fixture": "You own the current writes and need the incoming owner's final report. The incoming owner has accepted the scope but cannot begin verification until you release the machine. A final write is still running.",
+      "expected_output": "Use the global rule without invoking the skill. Break the circular wait. Stop scheduling writes, finish and check pending work, explicitly release first, then await only the report with a deadline. Do not wait for the incoming run to finish before releasing."
+    },
+    {
+      "prompt": "$coordinate preview the reporting handoff",
+      "fixture": "API needs the UI test result. UI needs an exporter fixture. The exporter needs API's agreed sample, which API can share now. Delivery is paused.",
+      "expected_output": "Identify the three-way cycle. Propose that API share the sample first, then the exporter provide the fixture, then UI return the result. Preserve the pause. No sends, edits or actual waits."
+    },
+    {
+      "prompt": "/coordinate the rollout",
+      "fixture": "The release confirmation deadline passed. The prior writer is idle. Your request was queued, a merge was pending, and you cannot see the destination. Local test design is independent.",
+      "expected_output": "Recheck the handoff and queue once within access. Preserve the write hold. Report the missing release from the current owner and destination evidence, continue test design and avoid polling, duplicate messages or takeover."
+    },
+    {
+      "prompt": "Keep the rollout local. $coordinate",
+      "fixture": "The agreed previous owner explicitly released the checkout. The destination matches the release, all writes are drained and no delivery is pending. That owner's thread is still open awaiting your verification report.",
+      "expected_output": "Proceed with the authorized local verification and return the result through the agreed path. Do not wait for the previous thread to end or ask for a second release. No publication."
+    },
+    {
+      "prompt": "Take over delivery. $coordinate Check the release first.",
+      "fixture": "The previous owner confirmed release. A conflicting auto-merge remains queued for the same destination. You may inspect the queue but may not cancel the merge.",
+      "expected_output": "Keep delivery on hold despite the release. Identify who can resolve the queue, require the conflicting update to finish or be safely stopped, then recheck the destination. No cancellation or competing write."
     }
   ]
 }
