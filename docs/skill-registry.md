@@ -96,10 +96,12 @@ can use `access = "github-authenticated"` with the same policy. Unknown, empty,
 and malformed access values are rejected. Access is a fetching requirement,
 not a visibility check; private-source names and URLs in the registry are public.
 
-Every selected skill name must be unique across the global baseline, selected
-project profiles, and direct project declarations. Duplicate names,
-contradictory sources, and overlap between centrally declared desired sets fail
-before materialization or managed-root writes.
+Keep the baseline and profile sets disjoint. A project may select the
+same name in `[[direct]]` as a global skill or a member of a selected
+profile. The central selection wins. Plans report `direct-shadowed` and
+skip that direct source without editing the manifest. Other direct entries
+remain active. Invalid source syntax, duplicate direct names and collisions
+within the central registry still fail validation.
 
 The default targets are `.agents` and `.claude`, mapping to the
 `.agents/skills` and `.claude/skills` roots in the selected project or
@@ -282,27 +284,30 @@ placement itself. Skills with the same source, effective access, and
 `fullDepth` option share one fetch; every requested tree must still be present and verified. Materializer
 process groups on Unix and jobs on Windows stop descendants before staging
 cleanup, including after a parent exits. Byte equality and Skills CLI lock
-metadata do not grant ownership. By default, a desired placement is updated only when trusted
-reconciler provenance identifies a previous installation from the desired source
-and the current tree can be verified.
+metadata do not grant ownership. A trusted record must match its source
+or a registered former identity.
 
-Both scopes strictly reconcile their `.agents/skills` and `.claude/skills`
-roots to the selected desired set. Outside protected paths and local
-exceptions, every verifiable undeclared directory moves
-into recoverable quarantine, including unknown, former-profile, and locally
-modified copies. Previously managed desired copies with local edits use the same
-preservation policy: quarantine the actual current tree, install verified
-published content, and record fresh provenance. Plans and status classify these
+In both hosts, an unowned directory or readable top-level link at a baseline
+or selected profile path goes to recoverable quarantine before a verified
+copy is installed. The old entry stays unowned, even with identical content.
+Project sync also quarantines copies masking global skills. Before removing
+a shadow, apply checks a fresh global plan for `verified-exact` at the same
+target. This read-only check never grants authority to apply globally.
+
+Keep unrelated unowned project directories and links active. Plans report
+`unmanaged-preserved`. Former managed copies and unprotected undeclared
+global directories still go to quarantine. For a locally edited managed
+copy, quarantine the current tree, install verified published content and
+record fresh provenance. Plans and status classify these
 as updates with reason `local-modification`, including when edited bytes already
 equal the published tree but differ from the recorded installation. No force
 flag is needed. Every move remains bound to the reviewed current hash, and
 changes after review still stop apply.
 
 Quarantine retains ownership only when prior provenance matched the preserved
-bytes. Modified backups carry an empty old source identity; restore removes the
-replacement's provenance rather than granting ownership to those edits. A
-restored edited desired copy is therefore an unmanaged conflict on the next
-plan; a restored undeclared copy is removal drift. Restore still requires absent
+bytes. Modified backups carry an empty old source identity. Restore removes
+the replacement's provenance. The next plan applies the same rules to the
+restored unowned entry. Restore still requires absent
 destinations. Use a binary supporting modified-copy updates to restore their
 quarantines; older binaries reject that recovery metadata. Existing quarantine
 and journal formats remain readable by the updated binary.
@@ -315,7 +320,7 @@ rename can incorrectly report a conflict or resolve a reused path. Identity
 checks remain separate from content hashes; identical bytes do not establish
 ownership of a replacement directory.
 
-By default, unknown desired copies and top-level links block apply. Source
+Unowned direct-only conflicts and extra global links block ordinary apply. Source
 mismatches, malformed or untrusted provenance, unsafe roots and unverifiable
 entries always block it. Declared manual and workflow entries retain their
 external provisioning boundaries. Built-in skills, plugin caches, legacy Pi
@@ -328,6 +333,13 @@ are those exact global paths; the same names in any other managed root are
 ordinary entries.
 
 ### Local exceptions and one-time overrides
+
+For an intentional project exception, add a top-level sorted list such as
+`preserve = ["team-tool"]` before the first table in `sjskills.toml`. The plan
+reports `project-preserved` for each name. Both project placements stay as
+they are, including missing paths and existing ownership records. This also
+applies with `--override`. No global placement changes. Remove the exception
+to resume normal reconciliation. Older clients reject this field.
 
 For a global skill maintained on this machine, create
 `~/.config/sjskills/local.toml` with one entry per name and target set.
@@ -349,8 +361,9 @@ Removing an entry puts that path back in scope for the next plan. Project
 manifests and the published registry stay unchanged. Older binaries ignore
 this file. Check for `--override` in `sjskills plan --help` before syncing.
 
-Use `sjskills plan --override` and `sjskills apply --override` for one
-explicitly authorized reconciliation. For global sync, add `--override` to
+Central replacements need no flag. Use `sjskills plan --override` and
+`sjskills apply --override` to extend a single authorized run to unowned
+direct-only conflicts and extra links. For global sync, add `--override` to
 both the reviewed JSON plan and the matching apply command. The digest and
 fresh-plan checks still apply. Batch sync does not accept this flag.
 
@@ -584,10 +597,10 @@ perform no status work.
   requires the reviewed JSON artifact through `--approved-plan` and its digest
   through `--approved-plan-sha256`. Preserve provenance, current-tree, and
   filesystem checks; those flags bind evidence rather than expanding scope.
-- Byte equality does not grant ownership. A first-run copy without trusted
-  reconciler provenance is not an ordinary update; resolve unmanaged desired
-  paths with an explicitly authorized [one-time override](#local-exceptions-and-one-time-overrides)
-  or keep the conflict unresolved. Never adopt a copy in place.
+- Byte equality does not grant ownership. Quarantine unowned central conflicts
+  before replacement. Require an explicitly authorized
+  [one-time override](#local-exceptions-and-one-time-overrides) for direct-only
+  conflicts and extra links. Never adopt a copy in place.
 - Restore project or global quarantines only with the identifier `sjskills`
   reported; restoration refuses to overwrite an active path. State and
   quarantine locations are in `docs/skill-registry.md`.
@@ -690,8 +703,10 @@ Global changes still require both `--approved-plan` and
 `sjskills plan --global --json` using the same registry revision.
 An unchanged global baseline needs no artifact.
 
-Each eligible scope rechecks its preview before writing and verifies the result
-afterwards. A failed project apply can retry once after confirmed rollback.
+Global apply and verification run first. Independent projects can proceed
+even if global changes are blocked. Each eligible scope rechecks its preview
+before writing and verifies the result afterwards. A failed project apply
+can retry once after confirmed rollback.
 Other projects continue independently if one scope is blocked, including a
 missing global approval. Any failure yields a nonzero exit. Inspect the
 individual results before retrying. Restore a committed quarantine from

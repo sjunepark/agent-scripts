@@ -33,7 +33,7 @@ type projectJournalEntry struct {
 	Target               Target     `json:"target"`
 	ManagedParentExisted bool       `json:"managedParentExisted"`
 	ManagedRootExisted   bool       `json:"managedRootExisted"`
-	// UnmanagedUpdate distinguishes an explicit override from an edited
+	// UnmanagedUpdate distinguishes an unowned replacement from an edited
 	// managed placement, which must still have a matching source record.
 	UnmanagedUpdate   bool   `json:"unmanagedUpdate,omitempty"`
 	OldSourceIdentity string `json:"oldSourceIdentity,omitempty"`
@@ -97,7 +97,8 @@ func newApplyJournal(preimage *applyStatePreimage, session *ProjectApplySession,
 	for _, operation := range reviewedMutationOperations(session) {
 		entry := projectJournalEntry{
 			Action: operation.Action, Skill: operation.Skill, Target: operation.Target,
-			UnmanagedUpdate: session.Override && operation.Action == PlanActionUpdate && operation.Reason == string(ProjectStateReasonOverrideUnmanaged),
+			UnmanagedUpdate: operation.Action == PlanActionUpdate && operation.Reason == string(ProjectStateReasonOverrideUnmanaged) &&
+				session.Desired.permitsReplacement(operation.Target, operation.Skill, session.Override),
 		}
 		key := projectPlacementKey(operation.Target, operation.Skill)
 		if oldHash, ok := treeHashFromPlanEvidence(operation.Current); ok && operation.Action != PlanActionInstall {

@@ -367,6 +367,7 @@ func ValidateManifestShape(manifest Manifest) error {
 		addIssue(&issues, IssueEmptySelection, "manifest", "must select at least one profile or direct skill")
 	}
 	validateNamesList("manifest.profiles", manifest.Profiles, &issues)
+	validateNamesList("manifest.preserve", manifest.Preserve, &issues)
 	names := make(map[string]bool, len(manifest.Direct))
 	for index, direct := range manifest.Direct {
 		path := fmt.Sprintf("manifest.direct[%d]", index)
@@ -446,16 +447,6 @@ func ValidateManifest(registry Registry, manifest Manifest) error {
 				addIssue(&issues, IssueMissingReference, "manifest.profiles."+profileName+".skills."+name, "references unknown skill")
 			}
 		}
-	}
-	for index, direct := range manifest.Direct {
-		path := fmt.Sprintf("manifest.direct[%d].name", index)
-		if origin, exists := selected[direct.Name]; exists {
-			addIssue(&issues, IssueCollision, path, "skill collides with %s", origin)
-		}
-		if contains(registry.Global.Baseline, direct.Name) {
-			addIssue(&issues, IssueCollision, path, "direct skill collides with the fixed global baseline")
-		}
-		selected[direct.Name] = "direct"
 	}
 	return newValidationErrors(issues)
 }

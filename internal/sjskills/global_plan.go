@@ -21,6 +21,10 @@ type GlobalClassification struct {
 // roots. Legacy and protected locations remain observations only. In
 // particular, byte equality and Skills CLI vendor locks never confer ownership.
 func ClassifyGlobal(registry Registry, desired DesiredState, expected map[string]TreeHash, inventory GlobalInventory) (GlobalClassification, error) {
+	return classifyGlobal(registry, desired, expected, inventory, false)
+}
+
+func classifyGlobal(registry Registry, desired DesiredState, expected map[string]TreeHash, inventory GlobalInventory, override bool) (GlobalClassification, error) {
 	desiredByName, expectedByName, recordsByKey, rootsByTarget, issues := validateGlobalClassificationInputs(registry, desired, expected, inventory)
 	if err := newValidationErrors(issues); err != nil {
 		return GlobalClassification{}, err
@@ -28,6 +32,7 @@ func ClassifyGlobal(registry Registry, desired DesiredState, expected map[string
 	managed := classifyManagedState(inventory.Home, inventory.StatePath, inventory.StateTrusted, desiredByName, expectedByName, recordsByKey, rootsByTarget)
 	if inventory.StateTrusted {
 		managed.TreeHashMigration = inventory.TreeHashMigration
+		reconcileUnowned(desired, managed.States, inventory.Roots, inventory.State.Records, override)
 	}
 
 	desiredPlacements := make(map[string]struct{})

@@ -93,6 +93,13 @@ func (a *application) syncAll(ctx context.Context, c syncCommand) sjskills.Envel
 			if !a.jsonMode && a.promptOutput != nil && ctx.Err() == nil && (label == "plan" || (scopes[i].Error == nil && needsSync(scopes[i].Before.Plan))) {
 				fmt.Fprintf(a.promptOutput, "%s [%d/%d] %q\n", label, i+1, len(scopes), scopes[i].Root)
 			}
+			// Complete global installation and verification before projects can
+			// retire copies that shadow it. Independent projects still run on failure.
+			if i == 0 && label == "apply" {
+				worker := *a
+				work(&worker, &scopes[i], true)
+				continue
+			}
 			jobs <- i
 		}
 		close(jobs)

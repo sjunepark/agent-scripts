@@ -418,8 +418,13 @@ func TestGlobalClassificationMigratesOwnershipWithoutTrustingBytesOrVendorLocks(
 	if err != nil {
 		t.Fatal(err)
 	}
-	assertGlobalAction(t, plan, PlanActionBlocked, "base", TargetAgents)
-	assertGlobalAction(t, plan, PlanActionBlocked, "base", TargetClaude)
+	for _, target := range []Target{TargetAgents, TargetClaude} {
+		assertGlobalAction(t, plan, PlanActionUpdate, "base", target)
+		state := findProjectState(t, classification.Managed, target, "base")
+		if state.Kind != ProjectStateUnmanaged || state.Reason != ProjectStateReasonOverrideUnmanaged {
+			t.Fatal("unowned bytes adopted", state)
+		}
+	}
 	assertGlobalAction(t, plan, PlanActionQuarantine, "former", TargetAgents)
 }
 

@@ -49,13 +49,17 @@ func TestExternalOverrideQuarantinesUnmanagedDesiredCopy(t *testing.T) {
 				}
 				t.Fatalf("missing %s for %s: %s", action, skill, output)
 			}
-			check(run("plan"), "blocked")
-			plan := run("plan", "--override")
+			plan := run("plan")
+			args := []string{"apply", "--yes"}
+			if scope == "project" {
+				check(plan, "blocked")
+				plan = run("plan", "--override")
+				args = append(args, "--override")
+			}
 			check(plan, "update")
 			if !reflect.DeepEqual(before, captureFixtureTree(t, root)) {
 				t.Fatal("override plan changed the selected scope")
 			}
-			args := []string{"apply", "--override", "--yes"}
 			if scope == "global" {
 				path, digest := writeReviewedPlan(t, []byte(plan))
 				args = append(args, "--approved-plan", path, "--approved-plan-sha256", digest)

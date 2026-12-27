@@ -587,8 +587,9 @@ func TestApplyProjectChangesLockAcquisitionCleansOnlyCreatedDirectory(t *testing
 	}
 }
 
-func TestApplyProjectChangesQuarantinesExistingUnknown(t *testing.T) {
+func TestApplyProjectChangesQuarantinesUnownedGlobalShadow(t *testing.T) {
 	session, _, _, _ := newApplyFixture(t, []Target{TargetAgents})
+	session.Desired.GlobalCopies = map[string][]Target{"unknown": {TargetAgents}}
 	unknown := filepath.Join(session.Layout.AgentsSkillsPath, "unknown")
 	if err := os.MkdirAll(unknown, 0o755); err != nil {
 		t.Fatal(err)
@@ -613,10 +614,12 @@ func TestApplyProjectChangesQuarantinesExistingUnknown(t *testing.T) {
 	}
 }
 
-func TestApplyProjectChangesRejectsUnknownAppearingDuringSync(t *testing.T) {
+func TestApplyProjectChangesRejectsShadowAppearingDuringSync(t *testing.T) {
 	for _, phase := range []string{"before-lock", "before-commit"} {
 		t.Run(phase, func(t *testing.T) {
 			session, _, skill, _ := newApplyFixture(t, []Target{TargetAgents})
+			session.Desired.GlobalCopies = map[string][]Target{"raced-unknown": {TargetAgents}}
+			makeSessionPlanCurrent(t, session)
 			unknown := filepath.Join(session.Layout.AgentsSkillsPath, "raced-unknown")
 			add := func() error {
 				if err := os.MkdirAll(unknown, 0o755); err != nil {

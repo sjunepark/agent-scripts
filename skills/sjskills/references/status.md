@@ -17,6 +17,9 @@ or problems remain silent.
 `cliAdvisory`; status also includes setup metadata under `status`. None grants
 apply authority or substitutes for a reviewed plan. Use the same compatible
 executable for plan and apply; older loaders may reject the new advisory field.
+An `override-unmanaged` update means the old copy will be quarantined before
+a new installation. Inspect `plan` for ignored duplicates, preserved entries
+and exceptions even when status reports no drift.
 A `registry-stale` warning means the published registry could not be refreshed
 and a cached one, named by commit and age, was used; treat its findings as
 possibly outdated.

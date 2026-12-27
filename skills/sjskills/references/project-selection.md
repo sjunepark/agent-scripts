@@ -37,8 +37,18 @@ source = "your-org/team-skills"
 
 Use the source's actual skill name, not an alias. Repeat `[[direct]]` for more
 skills, sorting entries by name and profile names alphabetically. Direct names
-must be unique and cannot overlap selected profiles or the fixed global
-baseline. Sources accept Git shorthand (`owner/repo[/path]`), credential-free
+must be unique. Avoid redundant entries. A baseline or selected profile
+wins a name conflict and the plan reports `direct-shadowed`. Leave unrelated
+entries alone. A direct-only copy with no trusted record still needs an
+explicit override to replace it.
+
+For an intentional project exception, put a sorted, unique list such as
+`preserve = ["team-tool"]` above any `[[direct]]` tables. The named skills
+remain untouched in both project roots, even with `--override`. Missing
+copies stay absent. Existing provenance stays in place. This never changes
+the global baseline. Older clients reject the field.
+
+Sources accept Git shorthand (`owner/repo[/path]`), credential-free
 HTTPS, or a local skill directory; embedded credentials, URL queries, npm
 specifiers, and other schemes are unsupported. Set optional `full_depth = true` only when deeper
 source discovery is needed. Direct skills use copy mode and the registry's

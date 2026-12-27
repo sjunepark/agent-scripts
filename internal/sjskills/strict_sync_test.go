@@ -25,7 +25,7 @@ func TestStrictRemovalRecoversAbruptApplyAndRestore(t *testing.T) {
 			deps.newQuarantineID = nil
 			_, err = RestoreProjectQuarantine(context.Background(), layout, testQuarantineID, deps)
 		} else {
-			session := &ProjectApplySession{Layout: layout, Desired: DesiredState{Scope: ScopeProject, Skills: []DesiredSkill{}}, Expected: map[string]TreeHash{}}
+			session := &ProjectApplySession{Layout: layout, Desired: DesiredState{Scope: ScopeProject, Skills: []DesiredSkill{}, GlobalCopies: map[string][]Target{"demo": {TargetAgents}}}, Expected: map[string]TreeHash{}}
 			makeSessionPlanCurrent(t, session)
 			_, err = ApplyProjectChanges(context.Background(), session, deps)
 		}
@@ -35,6 +35,7 @@ func TestStrictRemovalRecoversAbruptApplyAndRestore(t *testing.T) {
 		for _, phase := range []string{"apply", "restore"} {
 			t.Run(ownership+"/"+phase, func(t *testing.T) {
 				session, _, skill, _ := removedApplyFixture(t, []Target{TargetAgents})
+				session.Desired.GlobalCopies = map[string][]Target{skill.Name: {TargetAgents}}
 				destination := filepath.Join(session.Layout.AgentsSkillsPath, skill.Name)
 				if ownership == "unowned" {
 					data, err := marshalApplyState(emptyTrustedProvenanceState())

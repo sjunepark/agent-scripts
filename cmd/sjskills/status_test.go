@@ -139,7 +139,7 @@ func TestStatusCLIColdWarmLocalDriftAndJSON(t *testing.T) {
 	value := advisoryFor(t, decodeStatusEnvelope(t, out), sjskills.ScopeProject)
 	found := false
 	for _, finding := range value.Findings {
-		if finding.Skill == "modern-go" && finding.Target == sjskills.TargetAgents && finding.Category == sjskills.AdvisoryConflict && finding.Reason == "desired-path-unmanaged" {
+		if finding.Skill == "modern-go" && finding.Target == sjskills.TargetAgents && finding.Category == sjskills.AdvisoryUpdate && finding.Reason == "override-unmanaged" {
 			found = true
 		}
 	}
@@ -289,9 +289,18 @@ func TestStatusCLIPlanApplyReuseAndPostMutation(t *testing.T) {
 	if countName("clarify") != 1 {
 		t.Fatal("apply refreshed warm global scope")
 	}
-	// Removing an undeclared skill produces a real quarantine. Restore should
-	// immediately report the restored extra using the same expected snapshot.
-	extra := filepath.Join(f.project, ".agents", "skills", "extra")
+	// A project shadow can retire once the same host has a verified global copy.
+	// Restore should report the shadow using the same expected snapshot.
+	code, out, errout = f.run(t, nil, "--json", "plan", "--global")
+	if code != 0 {
+		t.Fatalf("global plan %d %q", code, errout)
+	}
+	path, digest := writeReviewedPlan(t, []byte(out))
+	code, out, errout = f.run(t, nil, "--json", "apply", "--global", "--approved-plan", path, "--approved-plan-sha256", digest, "--yes")
+	if code != 0 {
+		t.Fatalf("global apply %d %q %q", code, out, errout)
+	}
+	extra := filepath.Join(f.project, ".agents", "skills", "sjskills")
 	if err := os.MkdirAll(extra, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -320,7 +329,7 @@ func TestStatusCLIPlanApplyReuseAndPostMutation(t *testing.T) {
 	project = advisoryFor(t, decodeStatusEnvelope(t, out), sjskills.ScopeProject)
 	found := false
 	for _, finding := range project.Findings {
-		if finding.Skill == "extra" && finding.Category == sjskills.AdvisoryExtra {
+		if finding.Skill == "sjskills" && finding.Category == sjskills.AdvisoryExtra {
 			found = true
 		}
 	}

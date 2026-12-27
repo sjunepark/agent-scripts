@@ -4,6 +4,7 @@ import (
 	"net/url"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -85,13 +86,23 @@ var projectCanonicalIdentityPattern = regexp.MustCompile(`^[a-z0-9_.-]+/[a-z0-9_
 // It only reads its arguments; no filesystem, process, clock, or network call
 // is made here.
 func ClassifyProject(desired DesiredState, expected map[string]TreeHash, inventory ProjectInventory) (ProjectClassification, error) {
+	return classifyProject(desired, expected, inventory, false)
+}
+
+func classifyProject(desired DesiredState, expected map[string]TreeHash, inventory ProjectInventory, override bool) (ProjectClassification, error) {
 	desiredByName, expectedByName, recordsByKey, rootsByTarget, issues := validateProjectClassificationInputs(desired, expected, inventory)
 	if err := newValidationErrors(issues); err != nil {
 		return ProjectClassification{}, err
 	}
 	classification := classifyManagedState(inventory.Root, inventory.StatePath, inventory.StateTrusted, desiredByName, expectedByName, recordsByKey, rootsByTarget)
+	// Exceptions still pass inventory and provenance validation. They have
+	// one manifest warning per name regardless of the number of copies present.
+	classification.States = slices.DeleteFunc(classification.States, func(state ProjectState) bool {
+		return state.Skill != "" && contains(desired.Preserve, state.Skill)
+	})
 	if inventory.StateTrusted {
 		classification.TreeHashMigration = inventory.TreeHashMigration
+		reconcileUnowned(desired, classification.States, inventory.Roots, inventory.State.Records, override)
 	}
 	return classification, nil
 }

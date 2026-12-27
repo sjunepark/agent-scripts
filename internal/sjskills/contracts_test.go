@@ -217,25 +217,12 @@ func TestKicpaAndManagerBoundaries(t *testing.T) {
 }
 
 func TestManifestAndRegistryInvalidCases(t *testing.T) {
-	registry := fixtureRegistry(t)
-	for _, name := range []string{"collision.toml", "source.toml"} {
-		data, err := os.ReadFile(filepath.Join("testdata", "invalid", name))
-		if err != nil {
-			t.Fatal(err)
-		}
-		manifest, err := ParseManifest(data)
-		if name == "source.toml" {
-			if err == nil || !issueCode(err, IssueInvalidSource) {
-				t.Fatalf("%s parse error = %v, want invalid source", name, err)
-			}
-			continue
-		}
-		if err != nil {
-			t.Fatal(err)
-		}
-		if _, err := ResolveProject(registry, manifest, ""); err == nil || !issueCode(err, IssueCollision) {
-			t.Fatalf("%s resolution error = %v, want collision", name, err)
-		}
+	data, err := os.ReadFile(filepath.Join("testdata", "invalid", "source.toml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ParseManifest(data); !issueCode(err, IssueInvalidSource) {
+		t.Fatalf("expected invalid source: %v", err)
 	}
 	unknown, err := os.ReadFile(filepath.Join("testdata", "invalid", "registry-unknown-field.json"))
 	if err != nil {
@@ -321,14 +308,28 @@ func TestSelectionScopedCollisionsAndUnselectedDirectCatalog(t *testing.T) {
 	}
 
 	registry = fixtureRegistry(t)
-	manifest := Manifest{Version: ManifestVersion, Profiles: []string{"go"}, Direct: []DirectSkill{{Name: "modern-go", Source: "example/modern-go"}}}
-	if err := ValidateManifest(registry, manifest); err == nil || !issueCode(err, IssueCollision) {
-		t.Fatalf("direct/profile collision error = %v", err)
+	data, err := os.ReadFile(filepath.Join("testdata", "shadowed.toml"))
+	if err != nil {
+		t.Fatal(err)
 	}
-
-	manifest = Manifest{Version: ManifestVersion, Direct: []DirectSkill{{Name: "brainstorming", Source: "example/brainstorming"}}}
-	if err := ValidateManifest(registry, manifest); err == nil || !issueCode(err, IssueCollision) {
-		t.Fatalf("direct/baseline collision error = %v", err)
+	manifest, err := ParseManifest(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan, err := BuildPlan(ResolveRequest{Registry: registry, Manifest: &manifest})
+	if err != nil || !hasPlanWarning(plan.Warnings, "direct-shadowed", "profile:go") {
+		t.Fatalf("profile precedence: %v %+v", err, plan.Warnings)
+	}
+	for _, skill := range plan.Desired.Skills {
+		if skill.Origin == "direct" {
+			t.Fatalf("shadowed source still selected: %+v", skill)
+		}
+	}
+	manifest = Manifest{Version: ManifestVersion, Direct: []DirectSkill{{Name: "brainstorming", Source: "./missing"}}}
+	plan, err = BuildPlan(ResolveRequest{Registry: registry, Manifest: &manifest})
+	if err != nil || len(plan.Desired.Skills) != 0 || !hasPlanWarning(plan.Warnings, "direct-shadowed", "global baseline") ||
+		!plan.Desired.ShadowsGlobal(TargetAgents, "brainstorming") || plan.Desired.ShadowsGlobal(TargetClaude, "brainstorming") {
+		t.Fatalf("baseline precedence: %v %+v", err, plan)
 	}
 
 	manifest = Manifest{Version: ManifestVersion, Direct: []DirectSkill{

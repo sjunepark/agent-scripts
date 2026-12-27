@@ -22,8 +22,28 @@
   passed. Skill Creator's generic validator rejects the required Claude
   field `disable-model-invocation`. It passed on a disposable copy without
   that field. The repository validator and both hosts used the full package.
-- Pending authorized publication, source verification and scoped project
-  sync. No managed installations or home instructions changed.
+- Published in `2d8c605` and `2c27dbf`. Both host copies matched the published
+  tree in 35 development checkouts on the mini, 36 on the MacBook and 76
+  on Windows. The three machines also verified the 21 global placements.
+  Machine-local backup reports include the manifest repairs and quarantine
+  IDs. Changes in consumer repositories remain local.
+
+# Central skill precedence (2026-12-27)
+
+- Updated the [CLI policy](docs/skill-registry.md#ownership-and-reconciliation),
+  [manual procedure](skills/sjskills/SKILL.md) and shared instructions.
+  A configured sync resolves duplicates without rewriting consumer manifests.
+  Verify the same global target before retiring a project shadow. Unrelated
+  unowned project skills stay active. Use a project `preserve` list for
+  intentional exceptions. The owner follows up on each requested destination.
+- Mac mini validation passed for Go tests, vet, catalog and portable checks.
+  Both Windows test packages cross-compiled. Fixtures covered the reviewed
+  global artifact, replacement of unowned copies, exception handling, stale
+  links, recovery and a second sync with no writes.
+- Source changes only. Before deployment, follow the
+  [CLI release process](docs/sjskills-releases.md) including native builds
+  and tests, then verify the updated executable and skill on each host.
+  The mini's linked home instructions already reflect local edits.
 
 # Catch-up on DROP (2026-12-27)
 

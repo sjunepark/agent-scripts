@@ -11,6 +11,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -31,7 +32,7 @@ type cli struct {
 	Init     initCommand     `cmd:"" help:"Create a project manifest without overwriting one."`
 	Profiles profilesCommand `cmd:"" help:"List selectable project profiles."`
 	Plan     planCommand     `cmd:"" help:"Resolve desired state and verified expected content without changing managed roots."`
-	Apply    applyCommand    `cmd:"" help:"Apply verified project or global changes; move undeclared skills to quarantine."`
+	Apply    applyCommand    `cmd:"" help:"Apply verified changes with recoverable quarantine for displaced skills."`
 	Restore  restoreCommand  `cmd:"" help:"Restore a committed project or global quarantine without overwriting managed placements."`
 }
 
@@ -49,12 +50,12 @@ func (c *statusCommand) Run(ctx *commandContext) error {
 
 type planCommand struct {
 	Global   bool `name:"global" help:"Resolve the fixed global baseline."`
-	Override bool `help:"Preview quarantine of unmanaged copies at desired paths and unmanaged skill symlinks."`
+	Override bool `help:"Also preview unowned direct copies and extra links. Central skills already take precedence."`
 }
 
 type applyCommand struct {
 	Global             bool   `name:"global" help:"Apply the fixed global baseline."`
-	Override           bool   `help:"Quarantine unmanaged copies at desired paths and unmanaged skill symlinks before installing verified copies."`
+	Override           bool   `help:"Also quarantine unowned direct copies and extra links. Central skills already take precedence."`
 	Yes                bool   `name:"yes" help:"Apply without prompting for confirmation."`
 	ApprovedPlan       string `name:"approved-plan" type:"path" help:"Reviewed JSON plan artifact required for global apply."`
 	ApprovedPlanSHA256 string `name:"approved-plan-sha256" help:"Approved SHA-256 of the reviewed global plan artifact."`
@@ -649,6 +650,14 @@ func (a *application) applyChecked(ctx context.Context, global, yes bool, approv
 			return prepared.finish(envelope, "apply")
 		}
 	}
+	if !global {
+		if err := a.verifyGlobalReplacements(ctx, prepared.plan); err != nil {
+			envelope.Result = sjskills.ResultConflict
+			envelope.Error = &sjskills.Issue{Code: sjskills.IssueReconciliationConflict, Path: "apply", Message: err.Error()}
+			envelope.Evidence = append(envelope.Evidence, unchangedExecutionEvidence(false))
+			return prepared.finish(envelope, "apply")
+		}
+	}
 	var result sjskills.ApplyResult
 	var applyErr error
 	if global {
@@ -682,6 +691,35 @@ func (a *application) applyChecked(ctx context.Context, global, yes bool, approv
 		setApplyFailureForScope(&envelope, applyErr, global)
 	}
 	return a.finishPrepared(prepared, envelope, "apply")
+}
+
+// A project-only apply can retire a shadow, but cannot install the global
+// replacement. Verify the corresponding host against the same registry first.
+func (a *application) verifyGlobalReplacements(ctx context.Context, project sjskills.Plan) error {
+	var baseline *sjskills.Plan
+	for _, op := range project.Operations {
+		if op.Action != sjskills.PlanActionQuarantine || !project.Desired.ShadowsGlobal(op.Target, op.Skill) {
+			continue
+		}
+		if baseline == nil {
+			result := a.plan(ctx, true)
+			if result.Error != nil {
+				return fmt.Errorf("cannot verify global replacement: %w", result.Error)
+			}
+			if result.Plan == nil {
+				return errors.New("global plan unavailable")
+			}
+			baseline = result.Plan
+		}
+		verified := slices.ContainsFunc(baseline.Operations, func(match sjskills.PlanOperation) bool {
+			return match.Target == op.Target && match.Skill == op.Skill && match.Action == sjskills.PlanActionUnchanged &&
+				match.Reason == string(sjskills.ProjectStateReasonVerifiedExact)
+		})
+		if !verified {
+			return fmt.Errorf("sync global %s/%s before retiring its project copy", op.Target, op.Skill)
+		}
+	}
+	return nil
 }
 
 func approvedPlanEvidence(digest string) sjskills.Evidence {

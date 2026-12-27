@@ -79,7 +79,7 @@ func TestConsumerValidation(t *testing.T) {
 		{"no-such-skill", "sjunepark/agent-scripts", false},
 		{"no-such-skill", "https://github.com/sjunepark/agent-scripts/tree/main/skills", false},
 		{"no-such-skill", "example/external", true},
-		{reg.Global.Baseline[0], "example/external", false},
+		{reg.Global.Baseline[0], "example/external", true},
 	} {
 		m := Manifest{Version: ManifestVersion, Direct: []DirectSkill{{Name: test.name, Source: test.source}}}
 		err := checkConsumer(reg, m, root)

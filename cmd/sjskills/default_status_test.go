@@ -124,7 +124,7 @@ func TestDefaultStatusSharesEvidenceAcrossProjects(t *testing.T) {
 		t.Fatalf("second project fetched again: %+v calls=%d want=%d", second, len(f.calls(t)), calls)
 	}
 	for _, finding := range second.Findings {
-		if finding.Skill == "modern-go" && finding.Target == sjskills.TargetAgents && finding.Reason == "desired-path-unmanaged" && finding.Category == sjskills.AdvisoryConflict {
+		if finding.Skill == "modern-go" && finding.Target == sjskills.TargetAgents && finding.Reason == "override-unmanaged" && finding.Category == sjskills.AdvisoryUpdate {
 			return
 		}
 	}

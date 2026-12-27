@@ -15,9 +15,10 @@ committed `sjskills.toml` or by the tool's fixed global baseline. The tool owns
 verified placement, provenance, quarantine, and restore; it does not publish
 source changes or perform ad hoc catalog installs.
 
-Strict sync covers only the selected global or project `.agents/skills` and
-`.claude/skills` roots. Undeclared directories move into recoverable quarantine,
-including unknown and locally modified copies. Built-in skills, plugin caches,
+Manage only the selected global or project `.agents/skills` and
+`.claude/skills` roots. Leave unrelated unowned project skills in place.
+Quarantine former managed copies and unprotected global extras when safe.
+Built-in skills, plugin caches,
 legacy Pi copies, and Claude's own `~/.claude/skills/synced` and
 `~/.claude/skills/.trash` are outside this boundary. If a plan would quarantine
 `synced` or is blocked by `.trash`, the installed `sjskills` predates that
@@ -26,8 +27,8 @@ exception: stop the global scope and report that it needs an update.
 Previously managed desired copies with local edits are also preserved in
 quarantine, then replaced with verified published content. Plans report these
 as updates with reason `local-modification`. This requires trusted provenance
-for the same source and a verifiable current tree; an unknown desired copy
-blocks ordinary reconciliation. Restoring edited bytes does not grant ownership.
+for the same source and a verifiable current tree. Restoring edited bytes
+grants no ownership.
 A source the registry declares renamed (its `formerIdentities`) counts as the
 same source: identical copies show as `unchanged` with reason
 `former-source-identity`, and apply re-records their provenance under the
@@ -61,6 +62,9 @@ Neither status nor configuration alone authorizes reconciliation.
   global-only, machine, or preservation limit. If no project manifest exists,
   reconcile only the global baseline and report that the project is unconfigured;
   do not initialize it or infer profiles from installed copies.
+- **Sync all machines:** Include the baseline and every configured project
+  under each machine's trusted roots. Follow [all-project sync](#sync-all-projects).
+  A narrower request stays narrow. Never infer a project from installed files.
 - **Explain or inspect:** Use `status` for both scopes, `profiles` for available
   selections, or `plan` / `plan --global` for a full selected-scope review. These
   preserve managed roots but may fetch expected content temporarily. A bare
@@ -82,8 +86,7 @@ Neither status nor configuration alone authorizes reconciliation.
 Use the ordinary Skills CLI workflow to discover source skill names or perform
 requested ad hoc installs. Never pass `--all` there: it also selects every agent
 and can recreate shared `~/.agents/skills` installs. For a project managed by `sjskills`, record external
-skills in `[[direct]]` and reconcile through `sjskills`; undeclared ad hoc
-installs in managed roots become quarantine candidates. A skill the project
+skills in `[[direct]]` and reconcile through `sjskills`. A skill the project
 develops in its own tree is also a `[[direct]]` entry with a local path source;
 never copy or symlink it into a managed root by hand. Use the repository's
 plugin workflow for Codex plugins. Local catalog validation and publication are
@@ -91,10 +94,19 @@ not reconciliation.
 
 ## Use configured authority
 
-The request grants authority; the committed manifest and fixed baseline define
-the desired set. Proceed with verified installs, updates (including quarantining
-and replacing locally edited managed copies), provenance migration, and
-recoverable quarantine of undeclared copies within that set's managed roots.
+For an authorized sync, prefer the fixed global baseline, then selected
+profiles, then remaining direct entries. Review `direct-shadowed` warnings.
+The CLI ignores duplicates without editing manifests or fetching displaced
+sources. Verify the global copy for the same host before quarantining a
+project shadow. A project-only request can check global state read-only.
+
+Apply verified managed updates and preserve local edits in quarantine.
+At centrally selected paths, also quarantine a verifiable unowned directory
+or readable unowned top-level link before installing the verified copy.
+Move only the link. Even identical bytes grant no ownership. Inspect
+`override-unmanaged` and `override-extra-symlink` in ordinary plans.
+Keep unrelated project skills and recorded exceptions active.
+
 Summarize the reviewed operations before applying, without requiring another
 user turn. Use `--yes` for an already-authorized apply unless the user requests
 an interactive checkpoint. A flag or plan artifact does not create authority.
@@ -106,9 +118,18 @@ replacement; no override flag or additional confirmation is needed.
 
 ### Local exceptions and override
 
-Check `sjskills plan --help` for `--override` support before relying on either
-feature. Older binaries ignore local exceptions. If a local configuration
-exists and the binary lacks support, stop before global apply.
+Look for “Central skills already take precedence” in `sjskills plan --help`.
+On older builds review the actual plans. A sync covers a matching
+`--override` plan limited to verified central conflicts if the binary
+supports it. Never apply a legacy plan that would also remove unrelated
+project skills, ignore exceptions or retire a shadow before verification.
+Use a compatible verified build where authorized. Otherwise identify the
+affected scope and required upgrade.
+
+For a requested persistent project exception use the top-level `preserve`
+list in [project selections](references/project-selection.md). Verify a
+`project-preserved` warning and no operations for each name. Never introduce
+an exception simply to make a failing plan pass.
 
 When asked to keep an unmanaged global skill on this machine, add its exact
 placement to `~/.config/sjskills/local.toml`. Preserve other entries. For
@@ -125,13 +146,11 @@ paths. This neither creates missing skills nor changes the registry or project
 manifest. Baseline placements and trusted installation records cannot be
 excluded. Configuration alone does not authorize a sync.
 
-Only on explicit override, add `--override` to the selected scope's `plan`
-and `apply`, including the reviewed global JSON plan. Review every affected
-path. If the user limits the override to specific skills, stop if additional
-overrides would run. The flag applies once and never edits configuration.
-It quarantines verifiable unowned desired copies and top-level unowned
-symlinks, then installs verified copies at desired paths. Only the link
-moves. Report the quarantine ID and verify with an ordinary final plan.
+Beyond central conflicts, require explicit authority for replacing unowned
+direct-only copies or quarantining unrelated links. For that one run add
+`--override` to plan and apply, including the reviewed global artifact.
+If it broadens the request, stop that scope. Report every quarantine ID
+and verify with a normal plan.
 
 Stop on remaining blockers, including source mismatch, unsafe boundaries,
 untrusted provenance or failed materialization. Never adopt a copy or
@@ -140,7 +159,12 @@ user required an all-or-nothing result.
 
 ## Sync all projects
 
-For an explicit all-project sync with sjskills 1.9.0 or newer, review
+For each requested machine, pass any worker the full configured scope,
+central precedence, exceptions, existing approval and limits, published
+revision, required checks and recovery reporting. Never narrow an all-machine
+sync to the newly published skill. Keep one writer per destination.
+
+For all-project sync with sjskills 1.9.0 or newer, review
 `sjskills sync --all --dry-run --json` using the trusted roots in
 `~/.config/sjskills/roots.txt` or repeated absolute `--root` overrides.
 This includes nested manifests even outside Git. Check the discovered scope
@@ -148,7 +172,13 @@ and any local manifest edits against the request before proceeding.
 Use the global rollout procedure for global changes, passing its two
 approval flags to `sjskills sync --all --yes --json` with the same roots.
 Review each scope in `sync.scopes`, including failures, quarantine IDs and
-verification. An ordinary single-project request keeps the project workflow.
+verification. Compare the results with the original machine and project
+list, including undiscovered or offline destinations. The initiating owner
+checks every exception, completes independent scopes and retries recoverable
+failures after fresh review. Reuse applicable approval. Never bypass a
+rejection, skip a selected source or retry an uncertain transaction blindly.
+Report any unresolved destination with its specific blocker and next step.
+An ordinary single-project request keeps the project workflow.
 
 ## Project workflow
 
@@ -203,8 +233,8 @@ Do not move, delete, or overwrite active destinations to make restore succeed.
 If content or provenance changed, preserve both sides and report the conflict.
 Restore does not grant ownership to unknown or locally modified copies. An
 edited backup replaces the new installation's provenance with no ownership
-record. Run `sjskills plan` afterward: restored undeclared skills are removal
-drift; restored edited desired skills are unmanaged conflicts.
+record. Run `sjskills plan` afterward and report how the next sync would
+treat each restored path.
 
 ## Global boundary
 
@@ -218,8 +248,7 @@ the agent-reviewed evidence. Their names do not require a separate human
 approval ceremony: create the artifact, inspect every operation and warning,
 compute its digest, and use the same verified executable through apply and the
 final plan. A sync request covers this work; an audit, repository validation,
-or unrelated setup request does not. Restore and conflict resolution remain
-separate from making the configured desired set exact.
+or unrelated setup request does not. Restore remains a separate request.
 
 ## Completion
 

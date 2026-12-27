@@ -268,19 +268,22 @@ that supports these fields; this source change does not publish a new release.
 In a project that adopts this ownership model, ignore
 `.sjskills/`, `.agents/skills/`, and `.claude/skills/`; do not add those
 patterns until any preexisting committed content has been reviewed and
-migrated. Review every plan before apply. Sync removes undeclared skills from
-these roots into recoverable quarantine, including unknown and locally modified
-copies. Previously managed desired copies with local edits are quarantined and
-replaced with verified published content.
+migrated. Review every plan before apply.
 
-Use [local exceptions](docs/skill-registry.md#local-exceptions-and-one-time-overrides)
-to leave specific unmanaged global skills in place on one machine. For a
-one-time replacement, review `sjskills plan --override` before running
-`sjskills apply --override`. This quarantines unowned copies at desired
-paths and unowned top-level symlinks. It moves only the link. For global
-use, include `--override` in both commands in the approval procedure below.
-Check `sjskills plan --help` for flag support before relying on either feature.
-Older binaries ignore the local configuration.
+The updated CLI gives global skills and selected profiles precedence over
+duplicate direct declarations. It quarantines verified conflicting copies
+before replacement, even when unowned, and leaves unrelated local project
+skills active. It verifies the global copy in the same host before retiring
+a project duplicate. Manifests stay intact. See
+[exceptions and overrides](docs/skill-registry.md#local-exceptions-and-one-time-overrides)
+for project `preserve`, machine-local exclusions and one-time `--override`
+for direct-only conflicts or extra links. Global changes still require the
+reviewed plan and digest below.
+
+Check `sjskills plan --help` for “Central skills already take precedence”.
+Older binaries can quarantine unrelated project skills, reject overlapping
+declarations or block central replacements. Updating a skill alone does
+not update the CLI.
 
 Run `sjskills` (or `sjskills status`) for CLI version, project, and global status.
 The CLI check compares the running version against the latest stable published

@@ -129,7 +129,15 @@ func TestStatusWarmCacheReinspectsLocalOwnershipAndContent(t *testing.T) {
 			writeGlobalSkill(t, root, "extra", "extra\n")
 			warm := service.Check(context.Background(), scope, nil)
 			requireStatusFinding(t, warm, AdvisoryUpdate, skill.Name, TargetAgents, "local-modification")
-			requireStatusFinding(t, warm, AdvisoryExtra, "extra", TargetAgents, "not-desired")
+			if global {
+				requireStatusFinding(t, warm, AdvisoryExtra, "extra", TargetAgents, "not-desired")
+			} else {
+				for _, finding := range warm.Findings {
+					if finding.Skill == "extra" {
+						t.Fatal("unrelated skill reported as drift")
+					}
+				}
+			}
 			if calls.Load() != 1 {
 				t.Fatalf("warm materialized %d", calls.Load())
 			}
@@ -144,7 +152,7 @@ func TestStatusWarmCacheReinspectsLocalOwnershipAndContent(t *testing.T) {
 				t.Fatal(err)
 			}
 			unowned := service.Check(context.Background(), scope, nil)
-			requireStatusFinding(t, unowned, AdvisoryConflict, skill.Name, TargetAgents, "desired-path-unmanaged")
+			requireStatusFinding(t, unowned, AdvisoryUpdate, skill.Name, TargetAgents, "override-unmanaged")
 		})
 	}
 }
