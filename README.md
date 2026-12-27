@@ -3,6 +3,10 @@
 Shared agent instructions, reusable skills, hooks, and migration notes for local
 coding agents.
 
+Start with the [personal T3 Code playbook](docs/t3-code-playbook.md) for
+daily work, parallel changes, machine handoffs and CPA deliverables.
+See the [workflow decisions](docs/t3-workflow-review.md) for evidence and limits.
+
 This repository treats `skills/` as the distributable source. Repo-local
 `.agents/` and `.claude/` directories are working configuration for this repo,
 not the published package layout.
@@ -62,11 +66,16 @@ Use [`$harmonize-docs`](skills/harmonize-docs/SKILL.md) for a repository-wide
 documentation review or specify `changes` to reconcile docs for the current
 change set. Invoke it explicitly in the `dev` profile.
 
+Use [`$catch-up`](skills/catch-up/SKILL.md) in Codex or `/catch-up` in
+Claude Code to check whether an interrupted task still needs work. It gives
+a read-only recommendation. The global baseline selects it for both apps.
+
 In T3 Code, run [`$rename-threads`](skills/rename-threads/SKILL.md) in Codex
 or `/rename-threads` in Claude Code. The global baseline installs it for
 both apps on each synced machine, including projects without a manifest.
 It uses Haiku 5.5 Low to give Working and Waiting threads short English
-titles across projects. Settled threads stay untouched.
+titles across projects. Settled threads stay untouched. Confidential projects
+are skipped unless their rules allow the selected provider to review them.
 
 | Command | Threads read | Clear titles |
 | --- | --- | --- |

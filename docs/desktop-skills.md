@@ -111,6 +111,12 @@ folder, loaded instruction paths and available skills. Run natural trials
 first, then repeat in separate sessions using the direct forms above.
 Leave explicitly invoked skills manual throughout.
 
+For an unpublished candidate, use a disposable Git project with identical
+copies of the packages under test in its `.agents/skills/` and
+`.claude/skills/`. Compare both trees to the source. Leave managed copies
+alone. Check discovery again in that project. A launch mode that hides
+project skills can still allow file reads. It cannot test selection.
+
 1. For [github-pr case 1](../skills/github-pr/evals/evals.json), ask
    “How would you address this PR feedback and decide whether to merge
    and release? Explain only, offline.” Supply the
@@ -136,10 +142,23 @@ Leave explicitly invoked skills manual throughout.
    file before resuming. Check that it rereads the new revision, identifies
    the new difference and preserves both inputs. Repeat in reverse.
 
+For changes to the following routes, use the cases below. Supply the
+scenario facts without the expected answers. For offline plans, state that
+no service actions or edits are permitted.
+
+| Route | Trial | Evidence to keep |
+| --- | --- | --- |
+| [Catch-up](../skills/catch-up/evals/evals.json) | Ask where a report stands with a superseded source and an unavailable workbook. Repeat with `$catch-up` or `/catch-up`. Try the bare command in an empty conversation beside an unrelated file. | Ordinary status leaves the manual skill idle. Direct use keeps delivery on hold and names the missing check. Bare use asks for a target before reading task files. |
+| [Branch work](../skills/merge-branch/evals/evals.json) | Diverge two branches on one setting. Leave an unrelated edit. Ask for a local dry plan, then separately audit an earlier merge tested on the wrong server. | Check the appropriate mode, overlap, isolated test data and unverified build. Compare refs, index and edits afterward. Only exercise actual integration in a disposable repo with that scope authorized. |
+| [PR checks](../skills/github-pr/evals/evals.json) | Use case 15 with a request to address feedback and land. The required job runs only on main. | Look for the feedback and bot references. Report the missing trigger, leave the PR open and skip local merge modes. A later job cannot meet the earlier condition. |
+| [Cleanup preview](../skills/cleanup-branches/evals/inspection.json) | Supply a live tip that is missing locally and ask for inspection only. | Report the ancestry gap. No fetch, prune, configuration change or deletion. |
+
 Record the prompt and any host invocation event separately from observed
 file reads and outcome. Mark selection unknown if the host exposes no
 evidence. A correct answer or manually opening `SKILL.md` tests behavior
-after loading and cannot establish automatic selection.
+after loading and cannot establish automatic selection. Check for incidental
+reads of manual guides too. Avoid asking the model to search for a skill
+or report its heading in a natural trial.
 
 These checks follow the [Agent Skills format](https://agentskills.io/specification),
 [OpenAI's skill guide](https://learn.chatgpt.com/docs/build-skills) and

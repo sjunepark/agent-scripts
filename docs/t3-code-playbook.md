@@ -1,0 +1,477 @@
+# My T3 Code playbook
+
+**Keep one thread responsible for the result.** Use the Mac mini for
+development and Windows for engagement files and Office. On the MacBook,
+reconnect to the mini by default.
+
+## In 30 seconds
+
+| What needs my attention? | My move |
+| --- | --- |
+| [New task](#starting-work) | Say what should work, how to tell and where to stop. |
+| [Same outcome](#which-thread) | Continue the owner. Ask a side question with `/side`. Delegate a piece the owner should finish. |
+| [Two writers](#several-tasks-in-one-repo) | Separate worktrees and mutable resources. Pick who updates the destination next. |
+| [Several related outcomes](#when-a-coordinator-earns-its-place) | Give one owner the shared decisions and a finish line. |
+| [Ready for review](#reviewing-the-result) | Inspect the most consequential behavior and the gaps. |
+| [Ready to land](#how-far-should-it-go) | Authorize a tested direct push when safe. Use a PR for material risk, collaboration or required checks. |
+| [Returning](#when-i-come-back) | Continue if clear. Otherwise ask whether the work still matters. Settle when the agreed endpoint is verified. |
+| [Different computer](#changing-machines) | Reconnect first. Move execution only if the task needs it. |
+| [Engagement](#engagement-work) | Trace the current source, check the saved deliverable and retain sign-off. |
+
+[Prepare a project](#can-a-fresh-session-run-this-project) ·
+[Skill shortcuts](#skill-shortcuts) · [Troubleshooting](#when-to-step-in) ·
+[Improve the workflow](#when-i-keep-correcting-the-same-thing)
+
+## Starting work
+
+For routine work, one sentence is enough.
+
+> Fix the empty CSV export so the headers survive, show me the resulting
+> file and keep the change local.
+
+For a decision that could be expensive to undo, add **what must stay true**
+and an example that would expose a plausible mistake. Let the agent inspect
+the project first and recommend an answer to any open design question.
+I only need to decide what would materially change the result.
+
+> Preserve zeroes, blanks, dates, formulas and Korean labels in the Excel
+> export. Use a synthetic row with all five. Compare the saved file with
+> the agreed example, reopen it in Excel and flag anything you can't verify.
+> Keep the old import format working. Leave a local commit for review.
+
+For a design choice, give a relevant reference and a task I can try.
+
+> Show me two interactive ways to find the next lesson using the same
+> sample course. Include a missing prerequisite. Keep keyboard navigation
+> and let me choose before changing the production UI.
+
+Try the difficult case in both versions. Send feedback while the design is
+still cheap to change. For an important interface, ask for one critique of
+the rendered result and a focused refinement pass on the chosen option.
+
+## Which thread?
+
+| What I want | What I do |
+| --- | --- |
+| Finish the same outcome, correct a decision or verify a fix | Continue the owner, even after a pause. Search Settled first. |
+| Ask why, compare options or check a claim while it works | Use `/side` for a read-only question. It shares the folder. Send a decision back with **Add to chat** or a direct correction. |
+| Try a different direction from a specific reply | Fork there, or use `/fork` through the last completed reply. Keep the alternative read-only until it has its own workspace. |
+| Get a bounded result that serves this task | Ask the owner to delegate. It handles the answer, integration and follow-up. |
+| Start work with its own finish line | Start a new thread in the right project. Reference just the relevant `@thread` or file and state what carries over. |
+| Ask a disposable general question | Use **No project**. Move recurring personal work into the appropriate private project. |
+
+If a choice affects every downstream task, decide it first. A side chat
+doesn't pause the main thread. Tell the owner immediately if it needs to
+hold work. Use a small experiment when the answer depends on behavior.
+
+For an experiment, fork at the undecided point and give it a way to end.
+For example, ask whether a streaming parser reduces peak memory on the same
+large input while preserving every output row. Prototype in a free worktree.
+Bring the measurement back to the owner. Settle the experiment once the
+decision is made and account for any unpublished work before cleanup.
+
+## Several tasks in one repo
+
+**A thread holds context. A branch names commits. A worktree isolates files
+and the index. A PR adds a review and delivery step.** Choose them separately.
+
+| Situation | Setup |
+| --- | --- |
+| One writer, a reviewer and a researcher | One checkout. Give readers a fixed revision or the actual diff, including new files. Avoid tests that rewrite files under the writer. |
+| I want to pause a change or show someone a commit | A short branch in the free checkout is enough. Avoid switching a checkout another task is using. |
+| Two independent edits need to progress now | One writer per worktree. Give one thread the next update to the destination. |
+| Both edits touch the same contract, generated output or plan | Sequence the shared edit. Parallelize investigation, fixtures or review. Have one owner update shared files. |
+| B requires A | Finish the smallest stable part of A first. Give B that exact commit, or keep both in one thread as ordered commits. |
+
+### A morning with three tasks
+
+1. **Dashboard redesign.** Keep the existing owner in the mini's project
+   checkout. Ask it to show two layouts. Leave its unfinished files there.
+   After choosing one, ask for the implementation and a tested local commit.
+2. **CSV export.** Start a new thread with **New worktree** from the current
+   remote default branch. Ask for a tested local commit. Let the dashboard
+   owner keep working. If I need to decide both designs at once, defer one.
+3. **Urgent production defect.** Reproduce on the affected release. Prepare
+   the fix in a separate worktree based on the project's actual fix target.
+   Transfer delivery using the handoff below. Check deployment effects
+   before authorizing a push.
+4. **After the fix lands.** Have one owner inspect the new base and integrate
+   compatible work in order. Test the interaction, such as exporting the
+   filtered dashboard. A change to a shared filter may invalidate both sets
+   of results. An unrelated typo rarely does. Run all required checks.
+
+**Change the order safely.** Tell the previous owner to hold delivery and
+confirm it has stood down. Check for active watches, pushes in progress,
+auto-merge and queued merges. A queued instruction or a stopped thread
+can't recall a server action. Resolve any pending delivery within its
+authorization and check the destination again before handing it over.
+While that is unresolved, the urgent fix can keep progressing locally.
+
+After the hotfix, ask the next owner to combine the finished changes.
+
+> You own local integration in a free checkout based on the updated main.
+> Inspect the verified commits from the dashboard and export threads
+> and any edits they left out. Preserve the
+> urgent fix. Show that the exported rows match the current filter. Stop
+> after local integration and tell me what remains unverified.
+
+### What a worktree shares
+
+Separate folders protect files and Git indexes. Two previews can still
+reach the same app, database or output. Two distinct ports can point to
+the same database. Check before running tests that write.
+
+> Give each preview its own port, disposable database and output directory.
+> Confirm which checkout and local changes each running process serves.
+> If they share a resource that can't be isolated, take turns from a known
+> test state. Leave the other preview running.
+
+Use project-supported access to test services. Avoid copying credentials
+into every checkout. A build marker, process working directory or observable
+change unique to the new build can help verify the target. A commit ID
+alone misses uncommitted edits. If a test hit the wrong server, repeat that
+check against the intended build before relying on it.
+
+In **agent-scripts**, both home instruction links follow the main checkout.
+Keep experiments in a separate worktree even when the main checkout looks
+idle. Editing the linked defaults changes what fresh sessions read.
+
+### Example · A parser, an exporter and a guide
+
+The parser changes how blank values are represented. Decide the representation
+and an example row first. Have one worker implement the parser. In parallel,
+another can design cases for the exporter against that row. Once the parser
+commit exists, start the exporter from it. Let the owner update the guide
+after checking the combined output.
+
+> You own integration. Give the parser worker its own worktree and the
+> agreed row. Return a local commit, check results and anything left out.
+> Don't push. Have a reader check whether the exported row loses a zero.
+> You handle the shared guide and final tests.
+
+- For a new parallel writer, choose **New worktree** and the current remote
+  default for independent work, or the local default without a remote.
+  An agent launching a top-level thread without choosing a workspace
+  gets the project root.
+- A T3 delegate gets the brief. Specify input, editable area, stop point
+  and evidence. It shares the checkout by default. Its isolated worktree
+  starts from the parent's commit and omits dirty edits. For the exporter,
+  first bring the parser commit into the parent's history or prepare the
+  exporter's free checkout at that commit. Verify the folder and base
+  before editing. A thread reference alone transfers no code.
+- A fork or context merge can carry an idea. Use Git to bring back code.
+  Check the worker's diff, missing files, actual test directory and revision.
+  Keep heavy builds from competing for memory, caches or the same output.
+- Integrate compatible work together. Run required checks and test the
+  interaction on that result. If the base moved, inspect what changed.
+  Revisit affected proof and mandatory gates at integration. Avoid rebasing
+  every worker whenever an unrelated commit lands.
+
+### Two features share a decision
+
+| Situation | Decide once | What can proceed together |
+| --- | --- | --- |
+| Search UI and API | Pick a sample response, pagination and error behavior. Commit the contract locally if authorized. | Build the UI against that example and implement the API. Check both with the real service. |
+| Currency and reporting periods both affect transactions | One writer owns the schema, migration order and data preservation checks. | Others prepare examples and test calculations. Implement against the stable schema and verify an upgrade from existing data. |
+| Excel and PDF depend on a refactor | Identify the smallest stable refactor commit. | Start both from that revision. For a small change, let one owner do all three as ordered commits. |
+
+### When a coordinator earns its place
+
+Keep the feature owner for ordinary work. If I'm relaying decisions between
+several related threads, one initiative owner can be useful for weeks.
+
+> Own the learning experience until a learner can follow a path, understand
+> a missing prerequisite and resume after a break. Route my feedback to
+> the existing navigation and lesson workers. Sequence changes to shared
+> routes, integrate and show me that journey. Bring me decisions that change
+> it. Keep release on hold.
+
+Send feedback there once. Give implementers the decisions they depend on
+and workers doing a broad sweep only their assigned slice. Let the owner
+handle results and tell me when I can try the combined experience. Leave
+unrelated work outside. Keep this arrangement only if it reduces relays,
+repeated decisions or testing on constantly changing bases.
+
+For a migration spanning repositories, let the consumer test the proposed
+library commit now and publish only once the producer has landed the
+verified revision. If it lands differently, compare and retest what changed.
+
+Agree on **one way back** for each dependency. Use a delegate's completion
+notification, a PR watch for pending checks or an explicitly authorized
+message back to the owner. A new request to an existing top-level thread
+doesn't guarantee a completion notification. If there's no return path,
+keep the task with the owner or bring the result back once myself. End
+coordination when the last dependency is verified or handed off. Skip
+scheduled status checks and duplicate dashboards.
+
+> Coordinate the library and app until the app passes against the landed
+> library commit. Tell me if the interface must change. Leave both releases
+> on hold. No periodic reports.
+
+Optional **Settings > Labs > Thread groups** keeps related top-level work
+together across projects. Enable it on each participating machine if useful.
+Look under the parent for delegates and side chats. Groups provide visibility
+only. They don't control who writes. Without groups, pin the owner during
+the campaign and reference the other threads.
+
+## Reviewing the result
+
+Start with the change I'd have the hardest time detecting or undoing.
+Ask to see the behavior, what was checked on which version, any omissions
+and decisions taken on my behalf. A narrow change can end with one convincing
+example and the project's required checks.
+
+| Change | What I inspect |
+| --- | --- |
+| Bug fix | The original failure and the same case after the fix. |
+| Interface | The real build at a narrow width, keyboard use and an empty or error state. |
+| Calculation | Independent expected amounts, including a case where a plausible wrong answer still balances. |
+| Test, fixture or CI change | Whether the original mistake would still fail. Ask why any expected result or required check changed. |
+
+For example, allocating 10.00 equally across three rows can yield 3.33,
+3.33 and 3.34. All three placements of the extra cent balance. If the rule
+assigns the remainder to the last row, check that row independently.
+Agreement with a previous export proves only that the two versions agree.
+
+> Review the requirement, sample inputs and saved result first. Try to
+> disprove the most important claim. Show a reproducible counterexample
+> or what you checked and couldn't rule out. Read the author's reasoning
+> afterward. Leave the files alone.
+
+For a material result, repeat one decisive check myself. Treat unexplained
+differences as open even when the suite passes.
+
+## How far should it go?
+
+| What I say | Endpoint |
+| --- | --- |
+| “Review this” or “Where are we?” | Evidence and advice. No changes. |
+| “Implement and verify locally” | Changed files and checks. Specify a local commit if I want one. |
+| “Push the verified fix to main” | In a solo repo, direct fast-forward if permitted, tested and easy to undo. Fetch and inspect all outgoing commits first. |
+| “Open a PR and leave it ready for me” | Publish the intended branch and PR. Resolve authorized work, report remaining checks and leave merging to me. |
+| “Assess the feedback and draft replies” | Read-only. I can review proposed responses before anything is sent. |
+| “Address feedback on this PR” | Under the PR workflow, fix, test, push and reply on that PR. Merging requires separate authority. |
+| “Land after required checks” | Use the authorized delivery path. Verify the actual destination and commit. Release only when requested. |
+
+Risk sets the route. A large reversible documentation change can go direct.
+A one-line sign change that can silently misstate a total deserves a PR,
+an independent example and the required review. Use a PR for collaboration,
+hard recovery or checks that must pass first. Follow project policy, including
+[the cpaikr rules](https://github.com/cpaikr/.github/blob/main/docs/development-policy.md).
+For high-risk PRs the default is one CodeRabbit request where permitted.
+Keep restricted material out of external review. Check deployment effects
+before publishing. A tag may be the production step.
+
+If a check **must pass before landing**, a run triggered only by pushing to
+main comes too late. Ask for a permitted way to run it on the proposed
+revision. Investigate failed checks, diagnose missing triggers and use a
+PR watch for pending requirements. Keep one owner watching.
+
+**Stack only for separate reviews of dependent changes.** For one reviewer
+and one release, prefer reviewable commits in order. If separate gates matter,
+ask for a short stack, specify the staging destination and scope any base
+changes or rewrites. The [PR workflow](../skills/github-pr/workflows/stacks.md)
+lands one verified layer at a time. Promotion is separate. T3's bulk merge
+can include lower layers. Its remote rebase can restart checks and leave
+the local checkout behind. Revisit Graphite only if maintaining several
+dependent reviews becomes a recurring cost.
+
+## When I come back
+
+If the next step is clear, just continue. If I have forgotten why a task
+matters, use `$catch-up` in the owner. In a fresh thread include the relevant
+handoff. It checks what changed and recommends one action. It leaves
+branches, files, PRs and thread state alone. Before installation, ask
+“Does this still need work? Check the current result against my last decision
+and give me one next action. Read only.”
+
+> `$catch-up` Did the replacement on main fix the empty export? Keep the
+> release hold.
+
+A good answer might be “Stop the duplicate fix. The replacement passes
+the empty-file case on main. The released build still fails. Keep the
+hold until we check the next packaged build.”
+
+**Leave just enough to resume.** Keep discussion and disposable progress in
+T3. Keep the actual diff in Git, review state on the PR and decisions that
+survive the session in the project's existing notes. Update a note when a
+decision or next step changes. Put durable project rules in `AGENTS.md`.
+Preserve the reason behind a surprising choice through compaction. For a
+risky interruption, name the owner and the next event. Check the owner's
+messages or permitted `pendingBackgroundTasks` in its project listing.
+Leave `task_status` and unread child results for the parent. Reading them
+can mark a result delivered. An empty listing alone proves little.
+
+> Mini, export branch at `abc1234`. Keep zero distinct from blank because
+> the importer treats blank as missing. Header test passed. The Windows
+> sample is local only. Export owner to verify that sample when Windows
+> reconnects. Release on hold.
+
+Use **Working** for background tasks. Keep the owning thread watching a
+pending PR until it can act or hand back. **Snooze** defers attention while
+work continues. **Stop** interrupts work and delegated children. Check what
+they left. **Settle** when done for now and verified against the requested
+endpoint. It stays searchable and a message reopens it, but settling stops
+PR watches. **Archive** removes it from normal search and blocks new messages
+and scheduled sends. None proves that a branch is safe to delete.
+
+## Changing machines
+
+1. **Changing screens** — Connect to the same mini environment and open the
+   same thread. Keeping the checkout there avoids a second working copy.
+2. **Needing one machine-specific check** — Delegate just that check to the
+   linked machine. Give it a reachable revision or an approved local source
+   and ask for the actual version tested and result. A commit ID alone won't
+   transfer the files. If offline, continue independent work and label the gap.
+3. **Moving execution** — Finish or stop children, inspect their edits and
+   leave the hold and next check. For eligible Git work use **Continue on
+   another machine** while idle, or ask for a move and confirm the card.
+   A move transfers work and may transfer sensitive files. Review scope first.
+
+On arrival, follow the moved copy and check the new worktree, head, dirty
+files and prerequisites. A busy branch can leave a detached head. Ignored
+fixtures, running services and schedules need separate handling. Check LFS,
+submodules and size limits before a large move. Verify any approved Git
+handoff at the destination before retiring the source. Moving never implies
+permission to push. Keep ordinary non-Git engagement folders on Windows.
+
+Before following a handoff, check that the receiving project, machine and
+provider are allowed to see the material. If unclear, reopen it where
+access is approved. When switching providers, repeat critical holds and
+identify the exact artifact. Long histories can be shortened and prior
+attachments omitted. Use `@` for a linked reference. Dragging from an unlinked environment can
+attach a transcript. Keep engagement context within its approved boundary.
+
+## Can a fresh session run this project?
+
+Try this when adopting a repo, adding a second writer or answering the
+same setup question again. Use a clean worktree at the intended revision.
+A reader in an existing checkout may be relying on an old build, local
+settings or data I prepared weeks ago.
+
+> Follow the existing setup in a clean checkout. Use synthetic data to
+> demonstrate one working case and one expected failure. Tell me exactly
+> how to repeat both and which steps depended on my machine. Leave my
+> existing services, credentials and personal settings alone.
+
+- **Startup.** Put the shortest working setup, startup and check commands
+  in the project's existing README or contributor guide. Point to them
+  from project instructions if agents miss them. Prefer commands both
+  Codex and Claude Code can run.
+- **Inputs.** Keep a small deterministic example and an independent
+  expected result. Make rare states reachable. For lessons, seed one
+  missing prerequisite and one partly completed path. Confirm the first
+  explains the block and the second resumes at the correct lesson.
+- **Isolation.** Identify the resources each run writes, how to choose
+  separate locations and how to stop only that run. Keep test access
+  scoped. For irreversible operations, check actual permissions and
+  required checks. A written instruction alone cannot enforce a boundary.
+- **Proof.** Ask a fresh session to reproduce both cases. Fix the specific
+  missing command, input or access prerequisite. A stable repeated
+  procedure can earn a project skill later.
+
+For **agent-scripts**, start with the [portable checks](../README.md#validation).
+The [cross-host pilot](desktop-skills.md#cross-host-pilot) checks a different
+question. Can both hosts find the intended version, use the right guide
+and leave manual skills idle on a nearby request?
+
+## Engagement work
+
+**One writer per deliverable, usually on Windows.** Use the engagement's
+own instructions and versioning rules. Read linked sheets and source files
+first. Keep evidence, analysis, drafts and review notes inside the engagement.
+Use neutral thread titles. Keep private material out of shared repos, public
+searches, unrelated model sessions and notifications.
+
+> Reconcile this period's total to the revised schedule. Preserve the
+> original, trace each difference to a sheet and cell or source page, and
+> prepare a review copy. Don't send it.
+
+1. Identify the entity, period, currency, units, cutoff and source versions.
+   Record the page, table or cell behind each material figure. Separate
+   sourced amounts, assumptions, estimates and unresolved questions.
+2. For material or high-risk figures, get an independent calculation from
+   source. Use a separate reader only within the engagement's permissions.
+   With a changed schedule, identify which formulas, tables and narrative
+   depend on it. Avoid two agents saving the same workbook, even from
+   different machines.
+3. Reopen the saved copy in the target application. Check calculation and
+   links, signs, rounding, totals and unexplained differences. Compare the
+   saved versions and inspect affected rendered pages for clipped text,
+   stale figures and unintended changes. Describe sampling limits.
+4. Report the review copy, source revision, checks and open exceptions in
+   the engagement. Separate prepared, reviewed and actually delivered.
+   Keep unsupported conclusions on hold. I sign off on material judgments.
+   Sending requires authorization.
+
+A quiet [xllock hook](../plugins/xllock-audit/README.md#limits) is weak
+evidence. It runs after shell calls. A UNC working directory can lead Codex
+to check the wrong folder. Use the local Windows engagement folder or a
+mapped drive and verify the actual saved version in Excel.
+
+**Example.** The new schedule shows 1,240 in thousands. The draft says
+1,240 in whole units. Check the source heading and workbook scale before
+changing the number. Reconcile the corrected figure to the narrative and
+reopen the output. A matching digit string alone proves little.
+
+For research, read originals behind converted text and check the applicable
+edition and date. On the mini, use `~/Learning`, then `/Volumes/Learning`
+read-only if needed. Save outside both. Change the library only in Windows
+`Documents/Learning`. Engagements live in Windows `Documents/Audit`, available
+on Mac at `/Volumes/Audit`. If the share is offline, keep background research
+separate from conclusions that need the missing source.
+
+## Skill shortcuts
+
+In T3 type `$` for the selected provider and environment. In Codex use
+`$name`, in Claude Code `/name`. Manual skills need explicit invocation.
+If one is missing, check the host, project selection and installed copy,
+then **Restart agent session** after a change. A catalog entry alone doesn't
+install a skill.
+
+| Need | What to reach for |
+| --- | --- |
+| Resume, choose a model, tidy the inbox | `catch-up`, `which-model` for a reusable prompt, `rename-threads preview` before an optional naming pass. All manual. |
+| Understand or change code | `explore-repo` for upstream source, `modern-go` or `modern-rust` for version constraints. Ask directly for a local comparison. |
+| Research a dependency or explore a design | `context7-cli` for current library syntax, `impeccable` for interface alternatives. Keep private details out of queries. |
+| Integrate or deliver | `merge-branch` for actual Git integration or a dry plan, `github-pr` for PRs and feedback. Explicit `cleanup-branches` can delete local and remote branches. Ask for inspection only to preview. |
+| Learn or reconcile documentation | Manual `teach-project` for a revision-specific lesson, `harmonize-docs changes` for affected docs. |
+| Prepare a source or check a deliverable | `pdf-to-markdown` for a saved conversion. Ask directly for a summary. On Windows, `aitasks` reads figures from its tray app. Where installed, use `xllock` for versioned workbooks and `xldif`, `docdif` or `pptdif` to compare outputs. |
+| Work inside an engagement | Check its own skills first. Examples include `kasb` for standards research, `mus-sampling` for sampling, `dcf` for a valuation and `report-prose-review` for narrative review. Availability depends on the [project profiles](skill-registry.md#desired-sets) and access. |
+| Maintenance | Manual `sjskills` for managed placements. `t3-settings-sync` is a [source-only guide](../skills/t3-settings-sync/SKILL.md) for selected preferences. `storage-cleanup`, `windows-cleanup` and `codex-cleanup` separately cover space, Windows performance and Codex data. |
+| An exceptional phone alert | Ask for `pushover` once. Use status alone for sensitive work. |
+
+## When to step in
+
+- **Two writers, repeated rebases or repeated full tests** — Freeze competing
+  delivery. Ask for the commits and remaining edits. Pick one integrator.
+- **An unresolved decision would invalidate several tasks** — Pause only
+  the dependent work. Ask for the smallest example that separates the options.
+- **A green result came from a different build, machine or period** — Ask
+  which artifact was checked and repeat the missing check there.
+- **The owner keeps reporting no change** — Remove the recurring check when
+  authorized. Use the relevant wake or a single reminder for a real deadline.
+
+> Identify active worktrees, commits, outstanding edits and any queued
+> delivery. Recommend the simplest order that preserves all work. Keep
+> this inspection read-only.
+
+## When I keep correcting the same thing
+
+Ask what information, access or check would have prevented the repeat.
+Apply the smallest fix where the next agent will find it.
+
+| Recurring intervention | First place to improve |
+| --- | --- |
+| I keep identifying the correct version | Handoff or build identification |
+| The same edge case breaks again | A small fixture and regression check |
+| I keep supplying the same project decision | Existing project notes or project `AGENTS.md` |
+| A complicated sequence needs repeated explanation | A project command, or a skill if it requires judgment |
+| An action must be impossible without approval | Enforceable tool permissions or a required gate, reviewed on each host |
+| The same preference matters across unrelated projects | One short global default if the existing guidance is insufficient |
+
+Try the fix on the next real case. Drop rituals that create extra work
+without preventing a repeat. No separate tracking log is needed.
+
+See the [design evidence and catalog decisions](t3-workflow-review.md)
+for the history sample, product limits and why these defaults were chosen.

@@ -1,3 +1,14 @@
+# T3 Code workflow (2026-12-27)
+
+- [Playbook](docs/t3-code-playbook.md) and [decision record](docs/t3-workflow-review.md)
+  cover shared delivery, runtime isolation, independent verification and
+  engagement evidence. Added manual `catch-up` to the global selection.
+  Existing invocation policies remain.
+- Checked the local source and synthetic Codex and Claude Code scenarios on
+  macOS. The linked instructions are live here. Publication and machine sync
+  remain separate, authorized steps. Verify the first Windows Office handoff
+  against the saved deliverable on that machine.
+
 # Storage cleanup skill (2026-12-22)
 
 - Added `storage-cleanup` to the global baseline for both apps. It replaces
