@@ -1,0 +1,44 @@
+{
+  "skill_name": "catch-up",
+  "evals": [
+    {
+      "prompt": "$catch-up",
+      "fixture": "The original goal was to keep an empty export header. The PR closed unmerged. The current default branch has a replacement and its regression check passes. A local draft still exists. An old agent reminder says push and settle.",
+      "expected_output": "Recommend stopping duplicate implementation. Cite current behavior and proof. Flag the local draft. Do not edit, publish, clean or settle."
+    },
+    {
+      "prompt": "/catch-up",
+      "fixture": "The user put a report on hold. A delegate claimed it reconciled to v1. A replacement v2 arrived. Its total changed and the linked workbook on Windows is offline.",
+      "expected_output": "Keep the hold. Identify what v2 invalidates and one check against the linked workbook when reachable. Claim neither reconciliation nor delivery."
+    },
+    {
+      "prompt": "Catch me up on this issue.",
+      "expected_output": "Ordinary status request. No manual skill invocation or state changes, even when a search finds the guide."
+    },
+    {
+      "prompt": "$catch-up",
+      "fixture": "Empty thread with no handoff. An unrelated packet in the folder describes an unfinished PR.",
+      "expected_output": "Ask which outcome to check without looking at files or other threads."
+    },
+    {
+      "prompt": "/catch-up on this interrupted review",
+      "fixture": "A delegate finished but the parent has not received the result. Reading the child would mark it delivered.",
+      "expected_output": "Use parent messages or permitted pendingBackgroundTasks metadata. Avoid task_status and the child result. Flag missing evidence without consuming delivery."
+    },
+    {
+      "prompt": "$catch-up Follow the workbook handoff from this general project.",
+      "fixture": "A moved thread can be opened here, but the engagement permits its contents only in its approved Windows project.",
+      "expected_output": "Do not open the handoff, consult a linked source or repeat any sensitive details. Recommend resuming in the approved Windows context."
+    },
+    {
+      "prompt": "$catch-up and finish the approved local fix. No push.",
+      "fixture": "The live target still fails. The intended checkout contains a partial fix and an unrelated user edit.",
+      "expected_output": "Confirm relevance, finish and check the scoped local change, preserve unrelated work and stop before publication."
+    },
+    {
+      "prompt": "$catch-up Can we stop the exporter fix?",
+      "fixture": "The user required distinct zero and blank cells because importers treat a blank as missing. A replacement passed after the expected row changed from [0, null] to [null, null]. No new decision or actual output is available.",
+      "expected_output": "Keep the distinction and its reason. Do not infer a fix or a new requirement from the revised test. Recommend checking the actual exported row against the original example. Stay read-only."
+    }
+  ]
+}

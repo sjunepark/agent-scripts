@@ -5,6 +5,16 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const test = require("node:test");
+const { splitEntry } = require("./size");
+
+test("catch-up requires explicit invocation in both hosts", () => {
+  const dir = path.resolve(__dirname, "../../skills/catch-up");
+  const entry = splitEntry(fs.readFileSync(path.join(dir, "SKILL.md"), "utf8"));
+  assert.match(entry.header, /^disable-model-invocation:[ \t]+true[ \t]*$/m);
+  // The catalog validator checks policy nesting and agreement with the description.
+  const adapter = fs.readFileSync(path.join(dir, "agents/openai.yaml"), "utf8");
+  assert.match(adapter, /^  allow_implicit_invocation: +false[ \t]*(?:#.*)?$/m);
+});
 
 test("the catalog hook checks supporting links, direct pointers and invocation without npm", t => {
   const source = path.resolve(__dirname, "../..");

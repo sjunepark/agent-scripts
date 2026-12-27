@@ -50,6 +50,7 @@ test("version 5 resolves one fixed global baseline with target exceptions", () =
     entries.map((entry) => entry.name),
     [
       "aitasks",
+      "catch-up",
       "codex-cleanup",
       "impeccable",
       "pdf-to-markdown",
@@ -60,6 +61,7 @@ test("version 5 resolves one fixed global baseline with target exceptions", () =
       "which-model"
     ]
   );
+  assert.deepEqual(entries.find((entry) => entry.name === "catch-up").targets, [".agents", ".claude"]);
   assert.deepEqual(entries.find((entry) => entry.name === "codex-cleanup").targets, [".agents"]);
   assert.deepEqual(entries.find((entry) => entry.name === "pdf-to-markdown").targets, [".agents", ".claude"]);
   assert.deepEqual(entries.find((entry) => entry.name === "rename-threads").targets, [".agents", ".claude"]);

@@ -10,6 +10,7 @@
   "global": {
     "baseline": [
       "aitasks",
+      "catch-up",
       "codex-cleanup",
       "impeccable",
       "pdf-to-markdown",
@@ -223,6 +224,12 @@
     {
       "name": "cagr-research",
       "source": "kicpa",
+      "manager": "skills-cli",
+      "mode": "copy"
+    },
+    {
+      "name": "catch-up",
+      "source": "agent-scripts",
       "manager": "skills-cli",
       "mode": "copy"
     },

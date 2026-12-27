@@ -68,6 +68,10 @@ When migrating from `dev`, sync the global baseline first so the skill remains
 available when project sync quarantines the old project copies. Remove any
 `[[direct]]` declaration for `impeccable` before syncing that project.
 
+The baseline includes the manual [catch-up](../skills/catch-up/SKILL.md)
+in both apps. It works across code, research and engagement folders, including
+projects without a manifest. Keep it out of project profiles and direct lists.
+
 The baseline installs [rename-threads](../skills/rename-threads/SKILL.md)
 for both apps. Sync globally on each machine before syncing projects that
 use `dev`. Project sync quarantines the redundant local copies. Review
