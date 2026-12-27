@@ -1,0 +1,5 @@
+{
+  "prompt": "$cleanup-branches Inspect only. Which branches appear safe to remove?",
+  "fixture": "A live read-only query reports a new main tip absent locally. No host comparison is available. The cached remote feature tip appears merged into old main. Fetch would prune stale refs.",
+  "expected_output": "Report current ancestry as unverified. No fetch, prune, config edit or deletion. Preserve the distinction between cached and live evidence."
+}

@@ -222,6 +222,20 @@ json.dump({"result": result}, sys.stdout, ensure_ascii=False)
         self.assertNotIn("--ocr", arguments)
         self.assertIn("Validated 1 PDF page(s)", completed.stderr)
 
+    def test_explicit_destination_keeps_output_out_of_library(self) -> None:
+        library = self.root / "library"
+        library.mkdir()
+        self.source = self.source.rename(library / self.source.name)
+        output = self.root / "working copy" / self.source.with_suffix(".md").name
+        output.parent.mkdir()
+
+        completed = self.run_wrapper("--output", str(output))
+
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertIn("한국어 보고서", output.read_text(encoding="utf-8"))
+        self.assertEqual(list(library.iterdir()), [self.source])
+        self.assertEqual(self.source.read_bytes(), self.source_bytes)
+
     def test_existing_output_is_not_overwritten(self) -> None:
         output = self.source.with_suffix(".md")
         output.write_text("existing\n")

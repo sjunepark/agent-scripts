@@ -95,7 +95,15 @@ before asking again. On approval, start one new session in the same project
 with the exact text inside the block as its first message. Never substitute
 a subagent or silently change settings.
 
+For a T3 Code launch, identify the intended workspace before offering it.
+An agent-launched thread defaults to the project root, which may differ
+from this worktree. Reuse the intended checkout when free. For concurrent
+edits, specify a separate worktree and its base. A new worktree omits
+uncommitted edits. If those matter, include how to access them in the
+proposal and resolve that dependency before starting.
+
 In T3 Code, look up the provider, model and effort option in
 `orchestrator_capabilities`. Pass them in `modelSelection` to
-`t3_thread_launch` with the prompt in `message`. Check the returned selection
-and status, report any mismatch or failure and share the returned link.
+`t3_thread_launch` with the prompt in `message` and the intended
+`workspaceStrategy`. Verify the workspace, selection and status, report
+any mismatch or failure and share the returned link.

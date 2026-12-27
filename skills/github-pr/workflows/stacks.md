@@ -4,6 +4,16 @@ Use when building, addressing feedback on, or landing PRs that form a linear
 base/head chain. Process the selected chain from upstream to downstream within
 the requested scope.
 
+Confirm the dependency from the diffs. Parallel tasks alone do not need
+a stack. When asked for a plan, consider ordered commits on one branch
+unless the layers benefit from separate review. Never turn a single PR
+request into a stack without authorization.
+
+[Build](#build-a-new-stack) · [Scope](#select-the-scope) ·
+[Landing rules](#landing-invariants) · [Map](#map-the-stack) ·
+[Stage](#establish-the-staging-base) · [Process](#process-each-pr) ·
+[Finish](#landing-completion)
+
 ## Build a new stack
 
 Build a stack behind a dedicated integration branch, `staging/<stack-name>`
@@ -36,6 +46,10 @@ PR is merged into staging or a PR reaches a concrete blocker.
 ## Landing invariants
 
 - Work on one PR at a time. Merge it before preparing its downstream PR.
+- Confirm authority for the needed base changes and any history rewrites
+  before performing them. A host's bulk stack action may include other
+  layers, rewrite remote branches or skip the staging boundary. Use
+  per-PR operations that preserve these checks.
 - Put the stack behind a staging branch before merging the first PR when its
   base is the repository's default or protected integration branch.
 - When `dev` is used as an alternative integration base to `main`, fetch both

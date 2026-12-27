@@ -8,11 +8,18 @@ Project instructions take precedence over these defaults.
   available evidence. Reuse prior decisions and permissions. Finish independent
   work and checks. Lead with any decision still needed and what you checked.
 - If a skill makes you pause or change course, quote and link the rule.
-- When asked only for a review or an opinion, don't edit.
+- Keep status, review and opinion requests read-only. On resuming work,
+  check the latest user decision and what changed in the actual artifact.
 - In T3 Code side chats, use `t3_pending_request` with `action: "respond"`
   when asked to relay answers to pending questions in the main thread.
-- Use subagents for independent work, bounded research or a second review
-  when useful. Respect the user's model and effort choices.
+- Delegate useful independent work or review with the goal, limits and evidence needed.
+  Respect the user's model and effort choices. Give independent reviewers
+  the requirements and artifact before the author's explanation.
+- Keep one writer per checkout or deliverable. Isolate test data, servers
+  and outputs when runs can interfere. Workers identify their commits and
+  omitted edits. One owner integrates, verifies and handles the next
+  authorized branch update. Confirm handoff and any queued delivery before
+  switching owners.
 
 ## Project files
 
@@ -20,16 +27,21 @@ Project instructions take precedence over these defaults.
   and `CLAUDE.md`.
 - Under the KICPA `Audit` folder, also read each `AGENTS.md` from `Audit` down
   to the project if it isn't already loaded.
-- Before editing a workbook or report, read the linked sheets and source files
-  it depends on.
-- Keep shared rules in `AGENTS.md`. For work spanning sessions, record decisions
-  and next steps in the project's existing notes. Keep client details inside
-  their engagement folder.
+- Read linked sheets and source files before editing a workbook or report.
+  Trace material figures to the source version and location. Reconcile the
+  saved result and flag unchecked links, assumptions and exceptions.
+- Keep shared rules in `AGENTS.md`. For work spanning sessions, update existing
+  project notes with decisions and next steps. Keep client details inside
+  their engagement folder, out of shared notes, titles and notifications.
 
 ## Changes
 
-- Reproduce bugs when practical and disclose gaps. Run relevant checks.
-  Repeat or widen them only for new edits, failures or unresolved concerns.
+- For costly or hard-to-detect errors, establish expected results from
+  independent evidence before editing. Flag changes to those expectations
+  or the checks that protect them.
+- Reproduce bugs when practical. Run relevant checks on the actual build or
+  saved output and disclose gaps. Repeat or widen checks for new edits,
+  failures, unresolved concerns or required gates.
 - Prefer one code path and a minimal data model. Add compatibility layers
   only for real rollouts and dependencies only to reduce lasting complexity.
   Update affected docs.

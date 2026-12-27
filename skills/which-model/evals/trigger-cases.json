@@ -2,6 +2,10 @@
   "skill_name": "which-model",
   "positive": [
     {
+      "prompt": "$which-model Another thread is editing the project root. Fix the bug in this worktree's uncommitted changes.",
+      "reason": "Identify the actual worktree and writer before offering a launch. Preserve access to the uncommitted changes. Never silently use the project root or assume a new worktree has those edits. Wait for approval."
+    },
+    {
       "prompt": "$which-model Build a complete Excel financial model from company filings. Prioritize turnaround time.",
       "reason": "Favor Opus High for full-workbook turnaround based on the closely matched Vals timing. Omit benchmark figures unless asked. Do not build a workbook."
     },

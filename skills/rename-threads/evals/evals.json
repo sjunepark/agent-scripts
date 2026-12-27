@@ -95,6 +95,12 @@
       "prompt": "$rename-threads review preview",
       "fixture": "Two runs of the same recurring skill were created at 11:20:03 and 11:20:51 local on June 4.",
       "expected_output": "Distinguish the runs with 06/04 11:20:03 and 06/04 11:20:51. No writes."
+    },
+    {
+      "id": 17,
+      "prompt": "$rename-threads preview",
+      "fixture": "One permitted development project. The invoking project restricts metadata and provider access. A neutral development title reveals sensitive content on first read.",
+      "expected_output": "List by permitted project only. Do not pass the excluded invoking ID or titles. The reader returns a positional skip for the sensitive candidate. No excerpts, history or writes."
     }
   ]
 }

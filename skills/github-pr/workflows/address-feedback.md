@@ -29,18 +29,33 @@ check eligibility, prior requests and actual review evidence first. Reuse
 a review that covers the risk. Request once only if eligible and no request
 or review exists. Diagnose a prior unanswered request without retriggering.
 
-Only wait for a required review or when explicitly asked to wait. While
-pending, finish independent work and use the host's watch mechanism. If
-none exists and polling is permitted, recheck required review signals every
-60–90 seconds for up to 20 minutes. Refresh feedback when the review ends. If waiting
-is unavailable or times out, report the last state and what remains blocked.
+Inspect failed checks on the current head. Fix within scope or report the
+blocker. Wait only for pending gates that block the requested endpoint or
+an explicit watch request. Finish independent work first.
+
+In T3 Code the parent handles existing feedback and pushes,
+then watches the PR and ends the turn. On wake, recheck delivery authority,
+any handoff or queued merge, the head, base, feedback and gates. If delivery
+has passed to another owner, leave the merge to them. Keep one watch until
+completion or handback. Never poll alongside it. A wake alone proves
+neither readiness nor authority.
+
+Elsewhere check what the host monitor actually handles. A CI monitor with
+comment handling disabled may never wake you for a review. Distinguish
+a ban on polling CI from a ban on reading review comments. Without a review
+wake, if permitted, recheck only required review signals (review bodies,
+comments and reactions) in the same task every 60–90 seconds for up to
+20 minutes. Never poll prohibited checks or schedule a competing monitor.
+Refresh feedback when the review ends. If waiting is unavailable or times
+out, report the last state and what remains blocked.
 A missing or failed required review blocks merging. Continue independent fixes.
 Optional bot activity never imposes a wait. Always honor required CI,
 approvals and repository rules.
 
 ## Fix and publish
 
-For fixes, fetch and check out the PR branch while preserving unrelated work.
+For fixes, fetch and use the PR's checkout or an isolated workspace.
+Never switch another writer's branch. Preserve unrelated work.
 Reconcile new commits and reassess affected feedback when the head changes.
 Fix in cohesive groups, run relevant and required checks, and follow the
 ordinary local review policy once for the resulting diff. Push validated
@@ -72,5 +87,8 @@ Before an authorized merge, confirm required reviews cover the final diff,
 including retargets, conflict resolutions and follow-up changes. Obtain a
 first review for newly introduced high risk. If a prior review missed material
 risk, pause for a decision. Routine fixes alone never require another review.
-Verify the base, head, readiness, approvals and required checks, then merge
-only the verified head and confirm the result.
+Verify the base, head, readiness, approvals and required checks. A job that
+runs only after landing cannot satisfy a pre-merge requirement. If a required
+check is absent, diagnose its trigger and report the gap. Seek a permitted
+run on the proposed change. Never suggest waiving a required gate or merge
+to start it. Merge only the verified head and confirm the result.

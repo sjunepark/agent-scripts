@@ -5,15 +5,17 @@ description: "Convert PDFs into validated whole-document Markdown using Xberg, i
 
 # PDF to Markdown
 
-Create a validated Markdown sibling while preserving the PDF as the visual
-authority. Default to `report.pdf` plus `report.md`; do not retain parser JSON,
-coordinates, extracted assets, or chunks unless the user names a consumer for
-them.
+Create a validated Markdown copy while preserving the PDF as the visual
+authority. Where permitted, save `report.md` next to `report.pdf`. Retain
+parser JSON, coordinates, extracted assets or chunks only when the user
+names a consumer for them.
 
 ## Convert safely
 
-1. Resolve each source PDF and intended output path. Process multiple PDFs one
-   at a time so each result can be validated independently.
+1. Resolve each source PDF and intended output path. For a read-only source
+   library, use `--output` in the authorized working folder. Keep confidential
+   material inside the engagement. If the destination is unclear, resolve
+   it before conversion. Process PDFs one at a time for independent checks.
 2. If the intended output exists, use `--overwrite` only when the user has
    explicitly authorized replacing that exact file. If that authority is
    missing, stop before conversion. Do not invent an alternate destination;
@@ -23,7 +25,7 @@ them.
    approval, requesting it only when absent. Do not run an install script,
    package manager, or model download prewarming beyond that approval.
 4. Run the [wrapper](scripts/convert_pdf.py) from the loaded skill, using absolute input
-   and output paths. The default output is the Markdown sibling.
+   and output paths. This example assumes a writable source folder.
 
    ```bash
    python3 "<skill-dir>/scripts/convert_pdf.py" /absolute/path/report.pdf

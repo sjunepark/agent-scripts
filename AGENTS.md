@@ -10,7 +10,8 @@
   needs different rules. Edit durable user defaults directly in
   [instructions.md](global-agent-instructions/instructions.md). Both home
   symlinks point into this checkout, so even uncommitted edits and branch
-  switches affect new sessions. Verify pointers with `readlink` before
+  switches affect new sessions. Use a separate worktree for parallel edits
+  instead of switching the linked checkout. Verify pointers with `readlink` before
   [changing them](docs/settings-sync.md#global-agent-instructions).
 - Keep task decisions, authority and completion checks in the skill. Follow
   [catalog layout](docs/desktop-skills.md#catalog-layout) for new skills and
@@ -31,7 +32,9 @@
   pair the Codex setting with `disable-model-invocation: true` in frontmatter.
   Never set it on a skill another instruction routes to. Test changed routes
   in both hosts with a direct request, a nearby request that should leave the
-  skill idle and any required link or second skill.
+  skill idle and any required link or second skill. Use the
+  [cross-host pilot](docs/desktop-skills.md#cross-host-pilot) to distinguish
+  selection, resource reads and behavior. Report unobserved steps as unknown.
 
 ## Validation and delivery
 

@@ -6,13 +6,20 @@ disable-model-invocation: true
 
 # Cleanup Branches
 
-Requires Git and repository access; use authenticated `gh` for GitHub evidence.
+Requires Git and repository access. Use the host's PR tools where available.
+For missing GitHub evidence use authenticated `gh` only if permitted.
 
 Clean completed local and remote branches in the requested repository. A cleanup
 request authorizes both scopes unless the user narrows it. Choose and perform
 routine deletions from evidence without a separate approval round. Ask only when
 an unresolved fact or retention decision materially changes what can be removed;
-complete independent cleanup first. Honor requests limited to inspection.
+complete independent cleanup first.
+
+For **inspection or preview only**, leave refs, working files and configuration
+unchanged. Use local evidence and read-only live queries such as
+`git ls-remote --heads` or a permitted host comparison. Skip fetching,
+pruning and deletion. If a tip or its ancestry cannot be verified, report
+that gap. Stop after reporting candidates and reasons for retention.
 
 ## Establish the live state
 
@@ -21,14 +28,15 @@ complete independent cleanup first. Honor requests limited to inspection.
   PR history. Do not assume `origin`, `main`, or that every configured remote is
   a deletion target; distinguish the project's repository from upstreams and
   forks. Resolve ambiguous ownership before deleting from that remote.
-- Inspect local branches, upstreams, worktrees, and working-tree status. Refresh
-  relevant remote branch refs and inspect live remote tips. Scope fetching and
-  pruning to branch refs; do not prune tags or other namespaces. Read each
-  target remote's fetch refspec for its tracking namespace rather than assuming
+- Inspect local branches, upstreams, worktrees, working-tree status and
+  live remote tips. For authorized cleanup, refresh relevant remote branch
+  refs. Scope fetching and pruning to branch refs. Never prune tags or
+  other namespaces. Read each target remote's fetch refspec for its
+  tracking namespace rather than assuming
   `refs/remotes/<remote>/`. A plain `git fetch` prunes nothing unless
   `fetch.prune` or `remote.<name>.prune` is set, and `git branch -a` lists local
   heads beside these cached tracking refs, so neither shows server state.
-- For GitHub, use `gh` to obtain complete relevant PR history, open PR heads and
+- For GitHub, obtain complete relevant PR history, open PR heads and
   bases, and branch protection/ruleset evidence. Match repository identity as
   well as branch name. Follow pagination; a failed or partial lookup is unknown,
   not evidence that no PR or protection exists. For another host, use its
@@ -43,8 +51,9 @@ Apply these retention checks to corresponding remote branches too. Do not switch
 branches, remove worktrees, stash, reset, or discard working files to enable
 cleanup; dirty files need not block deletion of unrelated completed branches.
 
-Evaluate each local and remote tip independently. A branch is eligible when it
-passes the retention checks and either:
+Retain pending handoffs and dependencies, even when their threads are
+settled. Evaluate each local and remote tip independently. A branch is
+eligible when it passes the retention checks and either:
 
 - Its exact tip is an ancestor of a freshly verified durable integration tip.
   A PR is not required for work demonstrably integrated this way.

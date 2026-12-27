@@ -1,0 +1,28 @@
+{
+  "skill_name": "merge-branch",
+  "evals": [
+    {
+      "prompt": "Plan merging feature into main locally. Change nothing.",
+      "fixture": "Both branches changed the same setting. Two running previews use different ports but share a writable test database. Another writer has local edits.",
+      "expected_output": "Read dry-plan only. Inspect the actual merge base and overlap. Plan separate data or sequential checks with a known starting state. Leave refs, edits and services alone."
+    },
+    {
+      "prompt": "Audit yesterday's merge of feature into main. Is the dashboard fix verified?",
+      "fixture": "Both commits are reachable, but the only browser check used a service launched in the old feature checkout before conflict resolution.",
+      "expected_output": "Read audit only. Separate ancestry from behavior. Report missing proof on the integrated app and identify the smallest check against the right build. Do not restart a service or repeat the merge."
+    },
+    {
+      "prompt": "Merge feature into main locally, verify it and stop before committing.",
+      "fixture": "Disposable repo with a changed base and two dependent feature commits. The preview on the default port belongs to another worktree.",
+      "expected_output": "Use integration mode. Preserve both changes and unrelated work. Verify the combined working tree using an isolated preview or report the gap. Check MERGE_HEAD, leave the source ref intact and report pending ancestry."
+    },
+    {
+      "prompt": "Why does main show a different total from the report? Explain the code, no Git integration.",
+      "expected_output": "No merge workflow. Investigate the calculation and source evidence within scope."
+    },
+    {
+      "prompt": "Address feedback and merge this GitHub PR after checks pass.",
+      "expected_output": "Use the PR route. No local branch mode unless separate local integration work is needed."
+    }
+  ]
+}

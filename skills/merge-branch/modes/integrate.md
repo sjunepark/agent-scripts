@@ -3,6 +3,9 @@
 Integrate the requested source behavior into the destination's current structure,
 including intentional removals, and verify the intended Git history shape.
 
+[Prepare](#establish-the-integration) · [Rebase](#rebase-an-updated-base) ·
+[Merge](#preserve-history-and-behavior) · [Verify](#verify-and-finish)
+
 ## Establish the integration
 
 Identify the destination, source tip, merge base, whole-branch or partial scope,
@@ -10,6 +13,7 @@ and authorized committed or uncommitted endpoint. Useful initial evidence:
 
 ```bash
 git status --short --branch
+git worktree list
 git merge-base HEAD <source>
 git log --oneline --decorate --left-right --cherry-pick HEAD...<source>
 ```
@@ -19,6 +23,12 @@ when `MERGE_HEAD` matches the intended source; do not start another merge or tur
 an existing rebase into one. Resolve an unrelated or ambiguous operation before
 mutation. Isolate unrelated uncommitted work without overwriting, staging, or
 committing it; ask only when safe separation cannot be established.
+
+For parallel work, confirm the handed-off commit is reachable here and
+matches the reviewed change. Account for edits left in the worker's checkout.
+Agree on one writer for the destination, including shared plans and generated
+files. If the base moved, inspect the intervening changes before choosing
+what to reuse. Do not have every worker rebase and race to publish.
 
 Inspect source history and the net diff to account for behavior added, changed,
 and removed, including tests, docs, configuration, and follow-up reversals.
@@ -88,8 +98,12 @@ Check removed names, labels, fields, helpers, tests, and distinctive strings wit
 targeted searches where they can reveal missed deletions. Exact patch equality
 is not required when behavior has moved into the destination's structure.
 
-Run required checks and validation covering integrated behavior and affected
-contracts. Separate pre-existing failures from integration failures and resolve
+Run required checks on the combined result. Confirm that scripts, fixtures,
+build output and any running service use this result, including uncommitted
+resolutions. Check changes to expected results against the original requirements.
+Reuse valid evidence and retest affected interactions. If the destination moves before
+delivery, reassess what changed and which checks it invalidates.
+Separate pre-existing failures from integration failures and resolve
 actionable review findings. Do not declare integration complete with unaccounted
 source behavior or meaningful residual differences.
 
