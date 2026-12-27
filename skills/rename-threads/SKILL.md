@@ -85,11 +85,16 @@ It must never delegate again, send messages or write titles.
    Shorten long titles when filler can be removed without losing meaning.
    In `rewrite`, draft a title from the objective even if the existing
    title is good. Return the draft, even if identical. Still skip ambiguity.
-5. For titles needing a change, use an English action phrase of 3–5 words.
-   Aim for 25 characters where practical. For example, shorten “Implement
-   the OCR evaluation workbench” to “Build OCR workbench” when there is
-   only one such workbench. Keep a longer name when it distinguishes
-   similar tasks. Avoid status labels, project prefixes and sensitive details.
+5. Put accuracy and recognition first. Use an English action phrase that
+   preserves the full objective and the details that distinguish this
+   thread, such as a public creator’s name, product, platform or feature.
+   Before returning a draft, compare it with the request and current title.
+   Restore any still-relevant detail lost in shortening. A workflow includes
+   more than its review step, and “in-browser” can identify which tool to build.
+6. Aim for 3–5 words and about 25 characters only when meaning survives.
+   Keep “Summarize Theo’s catch-up skill” over “Summarize catch-up video”.
+   Cut filler, status labels and redundant project prefixes first. Never
+   expose sensitive details.
 
 ## Apply and verify
 
