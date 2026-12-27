@@ -67,8 +67,11 @@ documentation review or specify `changes` to reconcile docs for the current
 change set. Invoke it explicitly in the `dev` profile.
 
 Use [`$catch-up`](skills/catch-up/SKILL.md) in Codex or `/catch-up` in
-Claude Code to check whether an interrupted task still needs work. It gives
-a read-only recommendation. The global baseline selects it for both apps.
+Claude Code to check whether an interrupted task still needs work. On a
+verified **DROP**, it automatically requests settlement of the current T3
+owner thread if nothing else needs it. Use `$catch-up preview` or
+`/catch-up preview` for read-only advice. The global baseline selects it
+for both apps.
 
 For concurrent T3 development, the [global instructions](global-agent-instructions/instructions.md)
 cover routine overlap checks. In projects synced with `dev`, use

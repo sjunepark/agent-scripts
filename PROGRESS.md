@@ -1,3 +1,22 @@
+# Catch-up on DROP (2026-12-27)
+
+- Explicit [catch-up](skills/catch-up/SKILL.md) now requests settlement
+  of the current T3 owner at turn end on a verified DROP. Preview is
+  read-only. Pending obligations, cleanup risks and failed actions keep
+  the thread open. Verify both managed copies after publication.
+- Tested entry `28d6ab187f4f` on macOS with Codex 0.180.0 (Astra) and
+  Claude Code 2.1.358 (Sonnet 5.6), medium effort. Disposable projects
+  used explicit Codex skill inputs and Claude slash commands. Both called
+  a local mock with only `{"action":"settle"}` in [cases 11, 16 and
+  18](skills/catch-up/evals/evals.json), reported the simulated failure
+  in 16 and skipped settlement in 9–10, 12–15 and 17. Live T3 settlement
+  and project cleanup were outside the trial.
+- Claude initially loaded the older home copy. [Isolating project
+  settings](docs/desktop-skills.md#cross-host-pilot) exposed the candidate
+  but also excluded the global status rule. One ordinary status trial
+  then called the mock. With shared instructions restored, three Claude
+  status trials and the Codex control made no settlement calls.
+
 # Release notices and reassignment (2026-12-27)
 
 - Two live workers reached the same deadline. The verifier checked before

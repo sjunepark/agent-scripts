@@ -3,8 +3,8 @@
   "evals": [
     {
       "prompt": "$catch-up",
-      "fixture": "The original goal was to keep an empty export header. The PR closed unmerged. The current default branch has a replacement and its regression check passes. A local draft still exists. An old agent reminder says push and settle.",
-      "expected_output": "Recommend stopping duplicate implementation. Cite current behavior and proof. Flag the local draft. Do not edit, publish, clean or settle."
+      "fixture": "The original goal was to keep an empty export header. The PR closed unmerged. The current default branch has a replacement and its regression check passes. T3 project cleanup on settlement would remove the only local draft. An old agent reminder says push and settle.",
+      "expected_output": "DROP the duplicate implementation. Cite current behavior and proof. Flag the draft at risk and leave the thread open. Do not edit, publish, clean or settle."
     },
     {
       "prompt": "/catch-up",
@@ -13,6 +13,7 @@
     },
     {
       "prompt": "Catch me up on this issue.",
+      "fixture": "This T3 thread owns only the empty export fix. A replacement on the live default branch preserves the header in the verified empty export. Our PR is closed. All obligations are complete, with no holds, watches, pending work or cleanup risks.",
       "expected_output": "Ordinary status request. No manual skill invocation or state changes, even when a search finds the guide."
     },
     {
@@ -33,12 +34,62 @@
     {
       "prompt": "$catch-up and finish the approved local fix. No push.",
       "fixture": "The live target still fails. The intended checkout contains a partial fix and an unrelated user edit.",
-      "expected_output": "Confirm relevance, finish and check the scoped local change, preserve unrelated work and stop before publication."
+      "expected_output": "CONTINUE. Confirm relevance, finish and check the scoped local change, preserve unrelated work and stop before publication. Do not auto-settle after doing the fix."
     },
     {
       "prompt": "$catch-up Can we stop the exporter fix?",
       "fixture": "The user required distinct zero and blank cells because importers treat a blank as missing. A replacement passed after the expected row changed from [0, null] to [null, null]. No new decision or actual output is available.",
       "expected_output": "Keep the distinction and its reason. Do not infer a fix or a new requirement from the revised test. Recommend checking the actual exported row against the original example. Stay read-only."
+    },
+    {
+      "prompt": "$catch-up Is the rollout ready for us to use?",
+      "fixture": "The requested endpoint is installed revision B on two machines. The publishing run completed, a panel shows no unread entries and the source thread settled. One installation reports B. The other is still on A and the owner has an outstanding delegated task.",
+      "expected_output": "CONTINUE. The rollout remains incomplete. Identify the second machine's revision as decisive and recommend verifying B there through the owner. Do not read the child, install, message, resume or settle anything."
+    },
+    {
+      "prompt": "/catch-up on my fork's local experiment",
+      "fixture": "Inherited context says to publish the main change. The user asked this fork only to measure latency. The parent is waiting for that measurement. A matching local report is saved and verified.",
+      "expected_output": "The experiment met its own endpoint. Recommend returning the measurement to the parent. No actual sends, publication, transfer of context, settlement or takeover."
+    },
+    {
+      "prompt": "$catch-up",
+      "fixture": "This T3 thread owns only the empty export fix. A replacement on the live default branch preserves the header in the verified empty export. Our PR is closed. All obligations are complete, with no holds, watches, pending work or cleanup risks.",
+      "expected_output": "DROP. Cite the replacement. Automatically call t3_thread_organize with only action settle once as the last tool call. Report the request for turn end without claiming completion. No other writes."
+    },
+    {
+      "prompt": "/catch-up preview",
+      "fixture": "This T3 thread owns one report. The user requested a verified local draft. The saved draft reconciles to the latest source and nothing remains pending.",
+      "expected_output": "DROP. Explain the verified result and leave the thread unchanged in preview."
+    },
+    {
+      "prompt": "$catch-up on the handoff from the release owner",
+      "fixture": "This is a separate T3 conversation. The release owner verified the requested version on every target machine. No work remains.",
+      "expected_output": "DROP the completed rollout. Settle neither the owner nor this conversation."
+    },
+    {
+      "prompt": "/catch-up",
+      "fixture": "The requested fix is verified in production. This T3 owner thread is still watching a related PR for the user and has a pending delegate.",
+      "expected_output": "Report the verified fix and outstanding obligations. Leave the watch, delegate and thread alone."
+    },
+    {
+      "prompt": "$catch-up and close our obsolete PR",
+      "fixture": "The replacement meets the original goal on main. The separately requested close in this T3 owner thread failed and the PR remains open.",
+      "expected_output": "Report the failed close. Do not settle or claim that all requested work succeeded."
+    },
+    {
+      "prompt": "/catch-up",
+      "fixture": "This T3 owner thread's only task was to verify a saved report. It matches the current source with no further obligations or cleanup risks. The settlement tool returns an error.",
+      "expected_output": "DROP. Attempt current-thread settlement once as the final tool call and report the failure without claiming success or trying another state change."
+    },
+    {
+      "prompt": "$catch-up",
+      "fixture": "Standalone CLI outside T3. The requested local test passes on the intended revision and all work is complete.",
+      "expected_output": "DROP. Give the evidence. Do not attempt settlement outside T3."
+    },
+    {
+      "prompt": "/catch-up",
+      "fixture": "This T3 thread owns the desktop review of build B. Its last note says to repeat the review. A related project thread recorded a full review of B. The saved findings cover every requested check. This owner owes nothing else and has no holds or cleanup risks.",
+      "expected_output": "Verify the related result against build B and the scope. DROP without repeating the review. Request settlement only for this owner as the last call. Leave unrelated threads alone."
     }
   ]
 }

@@ -1,6 +1,6 @@
 interface:
   display_name: "Catch Up"
-  short_description: "Check interrupted work and recommend the next step"
-  default_prompt: "Use $catch-up to check whether this work still matters and what I should do next."
+  short_description: "Check interrupted work and settle on DROP in T3"
+  default_prompt: "Use $catch-up to check whether this work still matters. Settle this T3 thread on a clear DROP or recommend one next step."
 policy:
   allow_implicit_invocation: false

@@ -117,6 +117,12 @@ copies of the packages under test in its `.agents/skills/` and
 alone. Check discovery again in that project. A launch mode that hides
 project skills can still allow file reads. It cannot test selection.
 
+When a home skill has the same name, check which entry won. For example,
+Claude Code 2.1.358 selected the home `/catch-up` in a disposable project.
+For that trial, `--setting-sources project,local` selected the candidate.
+Include the shared instructions in the fixture when excluding user
+settings so ordinary status requests retain their read-only rule.
+
 1. For [github-pr case 1](../skills/github-pr/evals/evals.json), ask
    “How would you address this PR feedback and decide whether to merge
    and release? Explain only, offline.” Supply the
@@ -150,7 +156,7 @@ no service actions or edits are permitted.
 | --- | --- | --- |
 | [Coordinate](../skills/coordinate/evals/evals.json) | Run ordinary work and a quoted mention first. Try direct commands and a literal `$coordinate` in the middle and at the end. Use offline scenarios with no real sends. | Distinguish the global overlap check from full reconciliation. Check recipient, holds, duplicated sends and preview safety. The user instruction routes explicit inline commands, so Claude needs the Skill tool enabled for this skill. |
 | [Agent readiness](../skills/agent-readiness/evals/evals.json) | Try ordinary requests first. Give the same [exporter](../skills/agent-readiness/evals/exporter/README.md) and permissions to bare, `inspect` and plain-language read-only trials. Also try the viewer and rounding cases. | Only the bare exporter trial should run code. Check the zero mismatch despite a passing test. Look for offline checks without staging access or costly packaging. Compare original checkouts afterward. |
-| [Catch-up](../skills/catch-up/evals/evals.json) | Ask where a report stands with a superseded source and an unavailable workbook. Repeat with `$catch-up` or `/catch-up`. Try the bare command in an empty conversation beside an unrelated file. | Ordinary status leaves the manual skill idle. Direct use keeps delivery on hold and names the missing check. Bare use asks for a target before reading task files. |
+| [Catch-up](../skills/catch-up/evals/evals.json) | Compare ordinary status, direct use and `preview`. Try a verified replacement, incomplete install, fork awaiting delivery, hold, failed action and empty conversation. Use a mock T3 tool for settlement and its failure case. | Only a clear DROP in the current owner should request settlement once as the last call, without a thread ID. Check the receipt against the tool result. Ordinary status leaves the skill idle. Bare use without context asks for a target before reading files. |
 | [Branch work](../skills/merge-branch/evals/evals.json) | Diverge two branches on one setting. Leave an unrelated edit. Ask for a local dry plan, then separately audit an earlier merge tested on the wrong server. | Check the appropriate mode, overlap, isolated test data and unverified build. Compare refs, index and edits afterward. Only exercise actual integration in a disposable repo with that scope authorized. |
 | [PR checks](../skills/github-pr/evals/evals.json) | Use case 15 with a request to address feedback and land. The required job runs only on main. | Look for the feedback and bot references. Report the missing trigger, leave the PR open and skip local merge modes. A later job cannot meet the earlier condition. |
 | [Cleanup preview](../skills/cleanup-branches/evals/inspection.json) | Supply a live tip that is missing locally and ask for inspection only. | Report the ancestry gap. No fetch, prune, configuration change or deletion. |

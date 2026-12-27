@@ -68,9 +68,11 @@ assistant's recommendations for this setup are interpretations.
 - **Adapt.** [tstack at b4260d8](https://github.com/t3dotgg/tstack/tree/b4260d887cf22bd26617cdf86847138577d46414)
   publishes ten skills and a README, without separate root agent instructions.
   Its [catch-up](https://github.com/t3dotgg/tstack/blob/b4260d887cf22bd26617cdf86847138577d46414/skills/catch-up/SKILL.md)
-  can close, comment, rebase, push, clean up and settle. Here the operator
-  invokes a manual, read-only decision aid across projects. Explicit additional
-  requests retain their normal authority. Modernize and takeover contribute
+  can close, comment, rebase, push, clean up and settle. Our manual
+  [catch-up](../skills/catch-up/SKILL.md) adopts automatic settlement on
+  a verified DROP for the current T3 owner when nothing else needs it.
+  Preview stays read-only. Other actions require separate authority.
+  Modernize and takeover contribute
   the intent check, file-pr and leaving-pr-comments the emphasis on evidence.
 - **Decline as defaults.** Full-send and full-stop assume PR-centric delivery
   and broad permissions. Council and sol-loop add providers and review

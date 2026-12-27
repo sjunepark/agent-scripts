@@ -342,18 +342,27 @@ dependent reviews becomes a recurring cost.
 ## When I come back
 
 If the next step is clear, just continue. If I have forgotten why a task
-matters, use `$catch-up` in the owner. In a fresh thread include the relevant
-handoff. It checks what changed and recommends one action. It leaves
-branches, files, PRs and thread state alone. Before installation, ask
-“Does this still need work? Check the current result against my last decision
-and give me one next action. Read only.”
+matters, use [`$catch-up`](../skills/catch-up/SKILL.md) in the owner
+or `/catch-up` in Claude Code. Add `preview` for read-only advice.
+
+- **CONTINUE** leaves the thread open and names the next step or missing
+  evidence.
+- **DROP** means the requested outcome is verified or superseded. If the
+  current thread owns it and has no remaining obligations or cleanup risks,
+  catch-up asks T3 to settle it at turn end. A queued message or failed
+  turn cancels the request. A hold, pending handoff, active PR watch or
+  failed action keeps the thread open.
+
+In a fresh thread, include the handoff. Checking another owner's result
+leaves both threads alone. Catch-up grants no permission to change files,
+close PRs, stop watches or clean up resources.
 
 > `$catch-up` Did the replacement on main fix the empty export? Keep the
 > release hold.
 
-A good answer might be “Stop the duplicate fix. The replacement passes
-the empty-file case on main. The released build still fails. Keep the
-hold until we check the next packaged build.”
+A good answer might be “DROP the duplicate fix. The replacement passes
+the empty-file case on main. I left this thread open because the release
+is on hold. Check the next packaged build.”
 
 **Leave just enough to resume.** Keep discussion and disposable progress in
 T3. Keep the actual diff in Git, review state on the PR and decisions that
