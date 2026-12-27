@@ -40,8 +40,11 @@ func TestOverrideLinkQuarantineAndRestore(t *testing.T) {
 			}
 			linkFixture(t, dest, source)
 			makeSessionPlanCurrent(t, s)
-			if s.Plan.Operations[len(s.Plan.Operations)-1].Action != PlanActionBlocked {
-				t.Fatal("ordinary plan allowed a link")
+			if name == skill.Name && s.Plan.Operations[0].Action != PlanActionBlocked {
+				t.Fatal("unowned noncentral link allowed")
+			}
+			if name != skill.Name && !hasPlanWarning(s.Plan.Warnings, "unmanaged-preserved", name) {
+				t.Fatal("unrelated link not preserved")
 			}
 			overrideProjectPlan(t, s)
 			result, err := ApplyProjectChanges(context.Background(), s, updateTestDeps())
@@ -187,5 +190,126 @@ func TestOverrideKeepsNonRecoverableBlocks(t *testing.T) {
 				t.Fatal("unsafe override")
 			}
 		})
+	}
+}
+
+func TestCentralReplacementRequiresFreshEvidence(t *testing.T) {
+	for _, mode := range []string{"matching", "link", "retarget", "file", "untrusted", "different-source"} {
+		t.Run(mode, func(t *testing.T) {
+			s, _, skill, expected := newApplyFixture(t, []Target{TargetAgents})
+			skill.Origin = "profile:dev"
+			s.Desired.Skills[0] = skill
+			s.Materialized.snapshots[skill.Name].Skill = skill
+			dest := filepath.Join(s.Layout.AgentsSkillsPath, skill.Name)
+			target := t.TempDir()
+			marker := filepath.Join(target, "untouched")
+			if err := os.WriteFile(marker, []byte("keep"), 0600); err != nil {
+				t.Fatal(err)
+			}
+			switch mode {
+			case "link", "retarget":
+				linkFixture(t, dest, target)
+			case "file":
+				if err := os.MkdirAll(filepath.Dir(dest), 0755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(dest, []byte("regular file"), 0600); err != nil {
+					t.Fatal(err)
+				}
+			case "different-source", "untrusted":
+				makeSessionPlanCurrent(t, s)
+				applyFixture(t, s)
+				data := []byte("invalid")
+				if mode == "different-source" {
+					state := readApplyState(t, s)
+					state.Records[0].SourceIdentity = "github:another/source"
+					var err error
+					data, err = marshalApplyState(state)
+					if err != nil {
+						t.Fatal(err)
+					}
+				}
+				if err := os.WriteFile(s.Layout.ReconcilerStatePath, data, 0600); err != nil {
+					t.Fatal(err)
+				}
+			default:
+				writeGlobalSkill(t, s.Layout.AgentsSkillsPath, skill.Name, "demo\n")
+			}
+			makeSessionPlanCurrent(t, s)
+			before, err := lstatIdentity(dest)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if mode == "file" || mode == "different-source" || mode == "untrusted" {
+				if len(operationsWithActions(s.Plan.Operations, PlanActionBlocked)) == 0 {
+					t.Fatal("unsafe replacement allowed")
+				}
+				if _, err := ApplyProjectChanges(context.Background(), s, updateTestDeps()); err == nil {
+					t.Fatal("unsafe apply succeeded")
+				}
+				return
+			}
+			if len(s.Plan.Operations) != 1 || s.Plan.Operations[0].Reason != string(ProjectStateReasonOverrideUnmanaged) {
+				t.Fatal(s.Plan.Operations)
+			}
+			if mode == "retarget" {
+				if err := os.Remove(dest); err != nil {
+					t.Fatal(err)
+				}
+				other := t.TempDir()
+				linkFixture(t, dest, other)
+				if _, err := ApplyProjectChanges(context.Background(), s, updateTestDeps()); err == nil {
+					t.Fatal("stale plan accepted")
+				}
+				if got, err := os.Readlink(dest); err != nil || got != other {
+					t.Fatal("retargeted link changed", got, err)
+				}
+				return
+			}
+			result, err := ApplyProjectChanges(context.Background(), s, updateTestDeps())
+			if err != nil || result.Quarantine == nil || result.Quarantine.Status != ProjectQuarantineCommitted {
+				t.Fatal(result.Quarantine, err)
+			}
+			entry := readUpdateManifest(t, s).Entries[0]
+			backup := filepath.Join(s.Layout.QuarantinePath, result.Quarantine.ID, entry.QuarantinedPlacement)
+			saved, err := os.Lstat(backup)
+			if err != nil || !os.SameFile(before, saved) || entry.OldSourceIdentity != "" {
+				t.Fatal("unowned preimage missing or adopted", entry, err)
+			}
+			if got := hashPlacedSkill(t, s, skill.Name, TargetAgents); got != expected {
+				t.Fatal("unexpected published tree", got)
+			}
+			if b, err := os.ReadFile(marker); err != nil || string(b) != "keep" {
+				t.Fatal("link target changed")
+			}
+		})
+	}
+}
+
+func TestProjectPreserveAppliesEvenWithOverride(t *testing.T) {
+	for _, input := range []string{"['../escape']", "['demo','demo']", "['z','a']"} {
+		if _, err := ParseManifest([]byte("version=1\nprofiles=['dev']\npreserve=" + input)); err == nil {
+			t.Fatal("invalid exception accepted", input)
+		}
+	}
+	s, _, skill, _ := newApplyFixture(t, []Target{TargetAgents})
+	applyFixture(t, s)
+	before := readApplyState(t, s)
+	preserved := writeGlobalSkill(t, s.Layout.AgentsSkillsPath, skill.Name, "local edits\n")
+	linkFixture(t, filepath.Join(s.Layout.ClaudeSkillsPath, skill.Name), t.TempDir())
+	s.Desired = DesiredState{Scope: ScopeProject, Preserve: []string{skill.Name}, GlobalCopies: map[string][]Target{skill.Name: {TargetAgents, TargetClaude}}}
+	s.Expected = map[string]TreeHash{}
+	addApplyFixtureSkill(t, s, "another", []Target{TargetAgents})
+	makeSessionPlanCurrent(t, s)
+	overrideProjectPlan(t, s)
+	if len(s.Plan.Operations) != 1 || s.Plan.Operations[0].Skill != "another" {
+		t.Fatal(s.Plan.Operations)
+	}
+	if _, err := ApplyProjectChanges(context.Background(), s, updateTestDeps()); err != nil {
+		t.Fatal(err)
+	}
+	after := readApplyState(t, s)
+	if len(after.Records) != 2 || after.Records[1] != before.Records[0] || hashPlacedSkill(t, s, skill.Name, TargetAgents) != preserved {
+		t.Fatal("preserved content or provenance changed", after)
 	}
 }

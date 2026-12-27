@@ -175,7 +175,7 @@ func setEnvironmentValue(environment *[]string, key, value string) {
 func TestExternalHelpAndVersion(t *testing.T) {
 	directory := t.TempDir()
 	code, stdout, stderr := runCLI(t, directory, "--help")
-	if code != 0 || !strings.Contains(stdout, "sjskills <command>") || !strings.Contains(stdout, "move undeclared skills to") || !strings.Contains(stdout, "quarantine") || !strings.Contains(stdout, "Restore a committed project or global quarantine") || !strings.Contains(stdout, "without overwriting managed") || strings.Contains(stdout, "Restore is unavailable in this slice") || stderr != "" {
+	if code != 0 || !strings.Contains(stdout, "sjskills <command>") || !strings.Contains(stdout, "recoverable quarantine") || !strings.Contains(stdout, "quarantine") || !strings.Contains(stdout, "Restore a committed project or global quarantine") || !strings.Contains(stdout, "without overwriting managed") || strings.Contains(stdout, "Restore is unavailable in this slice") || stderr != "" {
 		t.Fatalf("help code=%d stdout=%q stderr=%q", code, stdout, stderr)
 	}
 	code, stdout, stderr = runCLI(t, directory, "--version")
@@ -366,8 +366,8 @@ source = "example/modified-skill"
 		t.Fatalf("project plan code=%d stdout=%q stderr=%q", code, stdout, stderr)
 	}
 	envelope := decodeEnvelope(t, stdout)
-	if envelope.Plan == nil || len(envelope.Plan.Operations) != 7 {
-		t.Fatalf("plan operations = %#v, want desired placements plus extra removal", envelope.Plan)
+	if envelope.Plan == nil || len(envelope.Plan.Operations) != 6 {
+		t.Fatalf("plan operations = %#v, want only desired placements", envelope.Plan)
 	}
 	want := []struct {
 		target sjskills.Target
@@ -381,14 +381,13 @@ source = "example/modified-skill"
 		{sjskills.TargetClaude, "collision", "install", "expected-entry-absent"},
 		{sjskills.TargetClaude, "fixture-skill", "update", "verified-update"},
 		{sjskills.TargetClaude, "modified-skill", "install", "expected-entry-absent"},
-		{sjskills.TargetClaude, "unknown", "quarantine", "not-desired"},
 	}
 	for index, operation := range envelope.Plan.Operations {
 		if operation.Target != string(want[index].target) || operation.Skill != want[index].skill || operation.Action != want[index].action || operation.Reason != want[index].reason {
 			t.Errorf("operation[%d] = %#v, want %s/%s/%s/%s", index, operation, want[index].target, want[index].skill, want[index].action, want[index].reason)
 		}
 	}
-	if hasWarning(envelope.Warnings, "unmanaged-preserved") {
+	if !hasWarning(envelope.Warnings, "unmanaged-preserved") {
 		t.Fatalf("warnings = %#v, want preserved unknown entry warning", envelope.Warnings)
 	}
 	if strings.Contains(stdout, "sjskills-materialize-") || strings.Contains(stdout, filepath.Join(directory, ".agents", "skills")) || strings.Contains(stdout, filepath.Join(directory, ".claude", "skills")) {
@@ -472,8 +471,8 @@ func TestExternalProjectApplyInstallsIdempotently(t *testing.T) {
 		if readErr != nil || string(data) != "# fixture-skill\n" {
 			t.Fatalf("installed fixture under %q: data=%q err=%v", root, data, readErr)
 		}
-		if _, err := os.Lstat(filepath.Join(root, "unknown")); !os.IsNotExist(err) {
-			t.Fatalf("extra remained: %v", err)
+		if data, err := os.ReadFile(filepath.Join(root, "unknown", "SKILL.md")); err != nil || string(data) != "# unknown\n" {
+			t.Fatalf("unrelated project skill changed: %q %v", data, err)
 		}
 	}
 	stateInfo, err := os.Stat(layout.ReconcilerStatePath)
@@ -1685,8 +1684,8 @@ func TestExternalPlanMaterializesExpectedContentReadOnly(t *testing.T) {
 	}
 	projectEnvelope := decodeEnvelope(t, stdout)
 	assertExpectedContentEvidence(t, projectEnvelope)
-	if len(projectEnvelope.Warnings) != 0 {
-		t.Fatalf("project warnings = %#v, want none for managed dev/go selections", projectEnvelope.Warnings)
+	if len(projectEnvelope.Warnings) != 2 || !hasWarning(projectEnvelope.Warnings, "unmanaged-preserved") {
+		t.Fatalf("project warnings = %#v, want two preserved entries", projectEnvelope.Warnings)
 	}
 	for _, output := range []string{stdout, stderr} {
 		if strings.Contains(output, "sjskills-materialize-") || strings.Contains(output, string(filepath.Separator)+".agents"+string(filepath.Separator)+"skills"+string(filepath.Separator)) {

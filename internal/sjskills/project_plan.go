@@ -69,12 +69,13 @@ func translateManagedClassification(plan Plan, classification ProjectClassificat
 			}
 		}
 
-		// Absent historical provenance remains informational. Active extras are
-		// always quarantine operations or blockers, regardless of ownership.
-
 		if !desiredPlacement && state.Action == PlanActionUnchanged {
 			result.Warnings = append(result.Warnings, preservedWarning(state))
 			continue
+		}
+
+		if state.Action == PlanActionQuarantine && result.Desired.ShadowsGlobal(state.Target, state.Skill) {
+			result.Warnings = append(result.Warnings, Warning{Code: "global-shadow", Message: fmt.Sprintf("project %s/%s will retire only after verifying its global copy", state.Target, state.Skill)})
 		}
 
 		operation := PlanOperation{
@@ -102,6 +103,14 @@ func translateManagedClassification(plan Plan, classification ProjectClassificat
 }
 
 func cloneDesiredState(state DesiredState) DesiredState {
+	state.Preserve = copyStrings(state.Preserve)
+	if state.GlobalCopies != nil {
+		copies := make(map[string][]Target, len(state.GlobalCopies))
+		for name, targets := range state.GlobalCopies {
+			copies[name] = copyTargets(targets)
+		}
+		state.GlobalCopies = copies
+	}
 	state.Skills = append([]DesiredSkill(nil), state.Skills...)
 	for index := range state.Skills {
 		state.Skills[index].Targets = copyTargets(state.Skills[index].Targets)

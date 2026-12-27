@@ -912,7 +912,7 @@ func staticGlobalWarnings(warnings []Warning) []Warning {
 func staticProjectWarnings(warnings []Warning) []Warning {
 	result := make([]Warning, 0, len(warnings))
 	for _, warning := range warnings {
-		if warning.Code == "project-state" || warning.Code == "unmanaged-preserved" {
+		if warning.Code == "project-state" || warning.Code == "unmanaged-preserved" || warning.Code == "global-shadow" {
 			continue
 		}
 		result = append(result, warning)
@@ -1815,7 +1815,10 @@ func (tx *applyTransaction) revalidateManagedCandidate(session *ProjectApplySess
 		key := projectPlacementKey(state.Target, state.Skill)
 		skill, wanted := desiredByKey[key]
 		if !wanted {
-			// Any newly introduced or unremoved extra prevents an exact-state commit.
+			if session.Desired.Scope == ScopeProject && state.Action == PlanActionUnchanged &&
+				state.Reason == ProjectStateReasonUnmanagedEntryPreserved {
+				continue
+			}
 			if state.Action != PlanActionUnchanged || state.Reason != ProjectStateReasonTrustedPlacementAbsent {
 				return applyConflict("unexpected placement remained before commit")
 			}
@@ -1845,7 +1848,7 @@ func (tx *applyTransaction) revalidateManagedCandidate(session *ProjectApplySess
 			return applyConflict("removed placement remained managed before commit")
 		}
 		for _, state := range classification.States {
-			if state.Target == operation.Target && state.Skill == operation.Skill && state.Action == PlanActionQuarantine {
+			if state.Target == operation.Target && state.Skill == operation.Skill {
 				return applyConflict("removed placement remained managed before commit")
 			}
 		}

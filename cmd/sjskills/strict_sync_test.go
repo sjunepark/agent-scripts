@@ -12,7 +12,7 @@ import (
 	"github.com/sjunepark/agent-scripts/internal/sjskills"
 )
 
-func TestExternalStrictSyncRemovesUnownedExtras(t *testing.T) {
+func TestExternalSyncPreservesProjectExtrasAndQuarantinesGlobalExtras(t *testing.T) {
 	for _, global := range []bool{false, true} {
 		name := "project"
 		if global {
@@ -56,8 +56,8 @@ func TestExternalStrictSyncRemovesUnownedExtras(t *testing.T) {
 					removals++
 				}
 			}
-			if removals != 2 {
-				t.Fatalf("strict sync requires 2 removals; got %d: %s", removals, stdout)
+			if (global && removals != 2) || (!global && (removals != 0 || !hasWarning(plan.Warnings, "unmanaged-preserved"))) {
+				t.Fatalf("unexpected extras policy: %s", stdout)
 			}
 			args = []string{"--json", "apply", "--yes"}
 			if global {
@@ -69,6 +69,17 @@ func TestExternalStrictSyncRemovesUnownedExtras(t *testing.T) {
 				t.Fatalf("apply: code=%d stdout=%s stderr=%s", code, stdout, stderr)
 			}
 			detail := serializedEvidenceDetail(decodeEnvelope(t, stdout).Evidence, "quarantine")
+			if !global {
+				if detail != "" {
+					t.Fatal("unexpected project quarantine", detail)
+				}
+				for _, target := range []string{".agents", ".claude"} {
+					if data, err := os.ReadFile(filepath.Join(root, target, "skills", "project-status", "SKILL.md")); err != nil || string(data) != "# Old Project Status\n" {
+						t.Fatalf("unrelated project skill changed: %q %v", data, err)
+					}
+				}
+				return
+			}
 			id := strings.TrimSuffix(strings.TrimPrefix(detail, "id="), " status=committed")
 			if !validQuarantineID(id) {
 				t.Fatalf("missing quarantine: %s", stdout)
@@ -177,8 +188,14 @@ func TestExternalStrictSyncPreservesModifiedDesiredCopies(t *testing.T) {
 					actions[op.Skill] = op.Action
 				}
 			}
-			if actions[skill] != "update" || actions["local-extra"] != "quarantine" {
-				t.Fatalf("modified desired copy must update while extra is quarantined: %s", reviewed)
+			extraAction := ""
+			quarantined := []string{skill}
+			if global {
+				extraAction = "quarantine"
+				quarantined = append(quarantined, "local-extra")
+			}
+			if actions[skill] != "update" || actions["local-extra"] != extraAction {
+				t.Fatalf("unexpected modified skill or extra action: %s", reviewed)
 			}
 			updated := apply(reviewed)
 			detail := serializedEvidenceDetail(updated.Evidence, "quarantine")
@@ -186,7 +203,7 @@ func TestExternalStrictSyncPreservesModifiedDesiredCopies(t *testing.T) {
 			if !validQuarantineID(id) {
 				t.Fatalf("missing committed quarantine: %#v", updated.Evidence)
 			}
-			for _, quarantinedSkill := range []string{skill, "local-extra"} {
+			for _, quarantinedSkill := range quarantined {
 				data, err := os.ReadFile(filepath.Join(quarantineRoot, id, "entries", ".claude", quarantinedSkill, "SKILL.md"))
 				if err != nil || string(data) != "# local edits to preserve\n" {
 					t.Fatalf("quarantined %s bytes=%q err=%v", quarantinedSkill, data, err)
@@ -196,8 +213,8 @@ func TestExternalStrictSyncPreservesModifiedDesiredCopies(t *testing.T) {
 			if err != nil || string(data) != "# "+skill+"\n" {
 				t.Fatalf("published bytes=%q err=%v", data, err)
 			}
-			if _, err := os.Lstat(extraPath); !os.IsNotExist(err) {
-				t.Fatalf("extra remains active: %v", err)
+			if _, err := os.Lstat(extraPath); (global && !os.IsNotExist(err)) || (!global && err != nil) {
+				t.Fatalf("unexpected extra state: %v", err)
 			}
 			finalPlan := plan()
 			for _, op := range decodeEnvelope(t, finalPlan).Plan.Operations {

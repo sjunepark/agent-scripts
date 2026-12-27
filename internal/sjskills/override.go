@@ -4,6 +4,8 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"os"
+	"slices"
+	"strings"
 )
 
 const (
@@ -13,26 +15,39 @@ const (
 	symlinkHashAlgorithm = "symlink-sha256-v1"
 )
 
-// ClassifyProjectWithOverride permits recoverable unowned conflicts only for
-// this invocation. Ordinary status checks continue to show them as conflicts.
-func ClassifyProjectWithOverride(desired DesiredState, expected map[string]TreeHash, inventory ProjectInventory) (ProjectClassification, error) {
-	result, err := ClassifyProject(desired, expected, inventory)
-	if err == nil && inventory.StateTrusted {
-		allowUnownedQuarantine(result.States, inventory.Roots, inventory.State.Records)
+// ShadowsGlobal reports whether a project copy would mask a baseline
+// installation in this host. Target exceptions never authorize the other host.
+func (d DesiredState) ShadowsGlobal(target Target, name string) bool {
+	return d.Scope == ScopeProject && slices.Contains(d.GlobalCopies[name], target) && !contains(d.Preserve, name)
+}
+
+func (d DesiredState) permitsReplacement(target Target, name string, override bool) bool {
+	if contains(d.Preserve, name) {
+		return false
 	}
-	return result, err
+	if override || d.ShadowsGlobal(target, name) {
+		return true
+	}
+	for _, skill := range d.Skills {
+		if skill.Name == name && skill.Manager == ManagerSkillsCLI && skill.SourceID != "" && slices.Contains(skill.Targets, target) {
+			return d.Scope == ScopeGlobal || strings.HasPrefix(skill.Origin, "profile:")
+		}
+	}
+	return false
+}
+
+// ClassifyProjectWithOverride extends central precedence to direct copies
+// and unowned extra links for this invocation.
+func ClassifyProjectWithOverride(desired DesiredState, expected map[string]TreeHash, inventory ProjectInventory) (ProjectClassification, error) {
+	return classifyProject(desired, expected, inventory, true)
 }
 
 // ClassifyGlobalWithOverride leaves the fixed baseline and protected paths intact.
 func ClassifyGlobalWithOverride(registry Registry, desired DesiredState, expected map[string]TreeHash, inventory GlobalInventory) (GlobalClassification, error) {
-	result, err := ClassifyGlobal(registry, desired, expected, inventory)
-	if err == nil && inventory.StateTrusted {
-		allowUnownedQuarantine(result.Managed.States, inventory.Roots, inventory.State.Records)
-	}
-	return result, err
+	return classifyGlobal(registry, desired, expected, inventory, true)
 }
 
-func allowUnownedQuarantine(states []ProjectState, roots []ProjectSkillsRootInventory, records []ProvenanceRecord) {
+func reconcileUnowned(desired DesiredState, states []ProjectState, roots []ProjectSkillsRootInventory, records []ProvenanceRecord, override bool) {
 	links := make(map[string]TreeHash)
 	for _, root := range roots {
 		if !root.Safe {
@@ -52,7 +67,17 @@ func allowUnownedQuarantine(states []ProjectState, roots []ProjectSkillsRootInve
 	}
 	for i := range states {
 		state := &states[i]
-		if state.Action != PlanActionBlocked {
+		if state.Skill == "" {
+			continue
+		}
+		allowed := desired.permitsReplacement(state.Target, state.Skill, override)
+		linkHash, link := links[projectPlacementKey(state.Target, state.Skill)]
+		if desired.Scope == ScopeProject && !desired.ShadowsGlobal(state.Target, state.Skill) &&
+			(state.Reason == ProjectStateReasonNotDesired || (link && !allowed && state.Expected == nil)) {
+			state.Kind, state.Action, state.Reason = ProjectStateUnmanaged, PlanActionUnchanged, ProjectStateReasonUnmanagedEntryPreserved
+			continue
+		}
+		if !allowed || state.Action != PlanActionBlocked {
 			continue
 		}
 		switch state.Reason {
@@ -60,14 +85,13 @@ func allowUnownedQuarantine(states []ProjectState, roots []ProjectSkillsRootInve
 			// The ordinary classifier already verified the directory and
 			// established the absence of a provenance record.
 		case ProjectStateReasonExpectedCopyIsSymlink, ProjectStateReasonCurrentEntryUnverifiable:
-			hash, ok := links[projectPlacementKey(state.Target, state.Skill)]
-			if !ok {
+			if !link {
 				continue
 			}
-			state.Current = &hash
+			state.Current = &linkHash
 			if state.Expected == nil {
 				state.Kind, state.Action = ProjectStateUnmanaged, PlanActionQuarantine
-				state.Reason, state.Expected = ProjectStateReasonOverrideLink, cloneTreeHashPointer(&hash)
+				state.Reason, state.Expected = ProjectStateReasonOverrideLink, cloneTreeHashPointer(&linkHash)
 				continue
 			}
 		default:

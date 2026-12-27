@@ -143,11 +143,11 @@ func TestClassifyProjectCoversOwnershipMatrix(t *testing.T) {
 		}
 	}
 	misplaced := findProjectState(t, classification, TargetAgents, "other-target")
-	if misplaced.Action != PlanActionQuarantine || misplaced.Reason != ProjectStateReasonNotDesired {
+	if misplaced.Action != PlanActionUnchanged || misplaced.Reason != ProjectStateReasonUnmanagedEntryPreserved {
 		t.Fatalf("misplaced collision = %#v", misplaced)
 	}
 	unmanaged := findProjectState(t, classification, TargetClaude, "unknown")
-	if unmanaged.Kind != ProjectStateUnmanaged || unmanaged.Action != PlanActionQuarantine || unmanaged.Reason != ProjectStateReasonNotDesired {
+	if unmanaged.Kind != ProjectStateUnmanaged || unmanaged.Action != PlanActionUnchanged || unmanaged.Reason != ProjectStateReasonUnmanagedEntryPreserved {
 		t.Fatalf("unmanaged extra = %#v", unmanaged)
 	}
 	if len(classification.States) != len(cases)+3 {

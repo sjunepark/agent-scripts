@@ -161,7 +161,7 @@ func TestApplyProjectChangesReportsCommittedUpdateOnFinalizationFailure(t *testi
 	}
 }
 
-func TestApplyProjectChangesMixedInstallAndUpdateQuarantinesUnknown(t *testing.T) {
+func TestApplyProjectChangesMixedInstallAndUpdatePreservesUnrelated(t *testing.T) {
 	session, _, prior, _ := newApplyFixture(t, []Target{TargetAgents})
 	applyFixture(t, session)
 	unknown := filepath.Join(session.Layout.AgentsSkillsPath, "unknown")
@@ -185,7 +185,7 @@ func TestApplyProjectChangesMixedInstallAndUpdateQuarantinesUnknown(t *testing.T
 	if !reflect.DeepEqual(result.Installed, []AppliedPlacement{{Skill: added.Name, Target: TargetClaude}}) || !reflect.DeepEqual(result.Updated, []AppliedPlacement{{Skill: prior.Name, Target: TargetAgents}}) {
 		t.Fatalf("mixed result = %#v", result)
 	}
-	if content, err := os.ReadFile(filepath.Join(session.Layout.QuarantinePath, testQuarantineID, "entries", ".agents", "unknown", "keep")); err != nil || string(content) != "keep\n" {
+	if content, err := os.ReadFile(filepath.Join(unknown, "keep")); err != nil || string(content) != "keep\n" {
 		t.Fatalf("unknown content = %q err=%v", content, err)
 	}
 	state := readApplyState(t, session)
@@ -424,6 +424,7 @@ func TestApplyProjectChangesDoesNotCreateQuarantineForInstallOrNoOp(t *testing.T
 
 func TestApplyProjectChangesQuarantinesRemovedPlacementWithoutMaterialization(t *testing.T) {
 	session, _, skill, oldHash := removedApplyFixture(t, []Target{TargetAgents})
+	session.Desired.GlobalCopies = map[string][]Target{"unknown": {TargetAgents}}
 	unknown := filepath.Join(session.Layout.AgentsSkillsPath, "unknown")
 	if err := os.MkdirAll(unknown, 0o755); err != nil {
 		t.Fatal(err)

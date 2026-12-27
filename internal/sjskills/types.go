@@ -129,6 +129,7 @@ type DirectSkill struct {
 type Manifest struct {
 	Version  int           `toml:"version" json:"version"`
 	Profiles []string      `toml:"profiles" json:"profiles"`
+	Preserve []string      `toml:"preserve,omitempty" json:"preserve,omitempty"`
 	Direct   []DirectSkill `toml:"direct" json:"direct,omitempty"`
 }
 
@@ -158,6 +159,10 @@ type DesiredSkill struct {
 type DesiredState struct {
 	Scope  Scope          `json:"scope"`
 	Skills []DesiredSkill `json:"skills"`
+	// Project reconciliation needs the baseline's target boundaries, but
+	// must never stage global sources into a project.
+	GlobalCopies map[string][]Target `json:"globalCopies,omitempty"`
+	Preserve     []string            `json:"preserve,omitempty"`
 }
 
 // ResolveRequest is the pure boundary consumed by planning adapters. Global

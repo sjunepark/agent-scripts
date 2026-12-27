@@ -34,6 +34,30 @@ func BuildPlan(request ResolveRequest) (Plan, error) {
 			{Kind: "resolution", Detail: fmt.Sprintf("resolved %d desired skills", len(desired.Skills))},
 		},
 	}
+	if desired.Scope == ScopeProject {
+		for _, name := range desired.Preserve {
+			plan.Warnings = append(plan.Warnings, Warning{Code: "project-preserved", Message: fmt.Sprintf("leaving %s untouched in both project roots per manifest.preserve", name)})
+		}
+		for _, direct := range request.Manifest.Direct {
+			if contains(desired.Preserve, direct.Name) {
+				continue
+			}
+			origin := ""
+			if contains(request.Registry.Global.Baseline, direct.Name) {
+				origin = "global baseline"
+			} else {
+				for _, skill := range desired.Skills {
+					if skill.Name == direct.Name && skill.Origin != "direct" {
+						origin = skill.Origin
+						break
+					}
+				}
+			}
+			if origin != "" {
+				plan.Warnings = append(plan.Warnings, Warning{Code: "direct-shadowed", Message: fmt.Sprintf("ignoring direct %s selected by %s", direct.Name, origin)})
+			}
+		}
+	}
 	for _, skill := range desired.Skills {
 		if skill.LocalPath != "" && !isPortableLocalSource(skill.Source) {
 			plan.Warnings = append(plan.Warnings, Warning{Code: "machine-specific-source", Message: fmt.Sprintf("%s uses local source %s, which is absolute or outside the project; other checkouts need the same path", skill.Name, skill.Source)})
@@ -68,19 +92,27 @@ func ResolveGlobal(registry Registry) (DesiredState, error) {
 	return state, nil
 }
 
-// ResolveProject unions selected profile sets and direct entries. Every name
-// is checked before a desired result is returned, so contradictory/duplicate
-// sources cannot reach a later materialization adapter. projectRoot is the
-// absolute manifest directory that anchors relative local direct sources.
+// ResolveProject prefers the baseline and selected profiles over direct
+// entries. Validate the entire manifest before skipping shadowed sources.
 func ResolveProject(registry Registry, manifest Manifest, projectRoot string) (DesiredState, error) {
 	if err := ValidateManifest(registry, manifest); err != nil {
 		return DesiredState{}, err
 	}
-	state := DesiredState{Scope: ScopeProject}
+	state := DesiredState{
+		Scope: ScopeProject, Skills: []DesiredSkill{},
+		Preserve:     copyStrings(manifest.Preserve),
+		GlobalCopies: make(map[string][]Target),
+	}
 	selected := make(map[string]string)
 	declarations := make(map[string]SkillDeclaration, len(registry.Skills))
 	for _, declaration := range registry.Skills {
 		declarations[declaration.Name] = declaration
+	}
+	for _, name := range registry.Global.Baseline {
+		selected[name] = "global baseline"
+		if declarations[name].Manager == ManagerSkillsCLI {
+			state.GlobalCopies[name] = effectiveTargets(registry, name)
+		}
 	}
 	for _, profileName := range manifest.Profiles {
 		for _, name := range registry.Profiles[profileName].Skills {
@@ -89,16 +121,18 @@ func ResolveProject(registry Registry, manifest Manifest, projectRoot string) (D
 				return DesiredState{}, collisionError(origin, name, previous)
 			}
 			selected[name] = origin
+			if contains(manifest.Preserve, name) {
+				continue
+			}
 			skill := resolveCentralSkill(registry, declarations[name], ScopeProject, origin)
 			skill.Access = registry.Profiles[profileName].Access.Effective()
 			state.Skills = append(state.Skills, skill)
 		}
 	}
 	for index, direct := range manifest.Direct {
-		if previous, exists := selected[direct.Name]; exists {
-			return DesiredState{}, collisionError("direct", direct.Name, previous)
+		if _, exists := selected[direct.Name]; exists || contains(manifest.Preserve, direct.Name) {
+			continue
 		}
-		selected[direct.Name] = "direct"
 		skill := resolveDirectSkill(registry, direct)
 		if IsLocalSource(direct.Source) {
 			localPath, err := resolveLocalSourcePath(projectRoot, direct.Source)

@@ -33,13 +33,14 @@ func (tx *applyTransaction) planQuarantine(session *ProjectApplySession, preimag
 		if !oldHashOK {
 			return applyConflict("reviewed quarantine content identity changed")
 		}
-		unownedUpdate := session.Override && operation.Reason == string(ProjectStateReasonOverrideUnmanaged) && !managed
+		allowed := session.Desired.permitsReplacement(operation.Target, operation.Skill, session.Override)
+		unownedUpdate := allowed && operation.Reason == string(ProjectStateReasonOverrideUnmanaged) && !managed
 		if operation.Action == PlanActionUpdate && !unownedUpdate && (!managed ||
 			record.Scope != session.Desired.Scope || record.Skill != operation.Skill || record.Target != operation.Target ||
 			!isCanonicalProjectSourceIdentity(record.SourceIdentity)) {
 			return applyConflict("reviewed quarantine provenance identity changed")
 		}
-		if oldHash.Algorithm == symlinkHashAlgorithm && (!session.Override || managed) {
+		if oldHash.Algorithm == symlinkHashAlgorithm && (!allowed || managed) {
 			return applyConflict("link quarantine requires an unowned override")
 		}
 
@@ -237,7 +238,7 @@ func (tx *applyTransaction) quarantineExisting(session *ProjectApplySession, pre
 		skill, wanted := desiredByPlacement(session.Desired)[projectPlacementKey(operation.Target, operation.Skill)]
 		newSource, sourceOK := canonicalProjectSourceIdentity(skill.Source)
 		newHash, hashOK := session.Expected[skill.Name]
-		unownedUpdate := session.Override && operation.Reason == string(ProjectStateReasonOverrideUnmanaged) && !recordOK
+		unownedUpdate := session.Desired.permitsReplacement(operation.Target, operation.Skill, session.Override) && operation.Reason == string(ProjectStateReasonOverrideUnmanaged) && !recordOK
 		if !wanted || skill.Manager != ManagerSkillsCLI || skill.Mode != ModeCopy || !sourceOK || !hashOK ||
 			(!unownedUpdate && (!recordOK || record.Scope != session.Desired.Scope || record.SourceIdentity != newSource)) ||
 			operation.SourceID != skill.SourceID || operation.Source != skill.Source ||
