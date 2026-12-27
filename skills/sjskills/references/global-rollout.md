@@ -32,8 +32,9 @@ from a dedicated clean checkout of the intended published commit and reuse that
 file. Do not install a new command or change PATH to perform reconciliation.
 
 Check that every configured local exception appears as a `global-protected`
-warning with no placement operation. If the user authorized an override, add
-`--override` to the initial plan and apply. Review each `override-unmanaged`
+warning with no placement operation. Ordinary sync covers verified unowned
+baseline conflicts. Add `--override` to both plan and apply only for the
+authorized cases in the entry point. Review each `override-unmanaged`
 replacement and `override-extra-symlink` removal against the requested scope.
 Keep the final plan free of the flag.
 
@@ -48,7 +49,7 @@ operation, warning, current-state fact, the `registry` commit and digest,
 expected-content hash, and materialization result, including quarantine of undeclared skills regardless of
 ownership or local edits and `local-modification` updates that quarantine edited
 managed desired copies before replacement. Stop on blocked placements, untrusted
-provenance, unmanaged desired copies without explicit override, source mismatches, unsafe filesystem boundaries,
+provenance, source mismatches, unsafe filesystem boundaries,
 unverifiable extras, or placement operations outside the two managed skill
 roots. Honor preservation limits in the user's request even if strict sync
 would otherwise quarantine those entries.

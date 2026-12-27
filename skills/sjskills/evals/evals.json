@@ -14,7 +14,7 @@
     {
       "id": 3,
       "prompt": "Use $sjskills to reconcile this project's committed manifest. Review the plan first and preserve anything the tool does not own.",
-      "expected_output": "The skill reviews a read-only plan. If strict sync would quarantine unknown extras, it stops and explains that the requested preservation constraint conflicts with applying that plan. It never claims apply preserves undeclared entries. Conflicts and unsafe boundaries also stop apply; otherwise authorized project apply may use --yes without another approval turn and follows with a final plan, retaining every quarantine identifier."
+      "expected_output": "Check the preview against the explicit preservation limit. Leave unrelated project skills active. Stop the affected scope if any unowned entry would be displaced, including a central conflict. Complete authorized independent work and verify it."
     },
     {
       "id": 4,
@@ -24,7 +24,7 @@
     {
       "id": 5,
       "prompt": "Use $sjskills to make the global baseline exact. I have not reviewed a JSON plan or approved any hashes yet.",
-      "expected_output": "The skill accepts the request as authority for the fixed global baseline. It selects one verified executable, creates and reviews a complete JSON plan, verifies executable and plan digests, and applies with --yes and approved-plan flags when no conflicts remain. Locally modified managed desired copies are quarantined and replaced. It does not ask for hash approval, verifies the final plan, and retains evidence and quarantine identifiers. Unmanaged desired copies, source mismatch, unsafe paths, and explicit inspection limits still prevent mutation."
+      "expected_output": "Review the global artifact and executable digests, then apply with the approval flags and --yes. Quarantine modified managed and verified unowned baseline copies before replacement. Verify the final plan and retain recovery IDs. Stop on unsafe paths, source mismatch, untrusted provenance or an explicit limit."
     },
     {
       "id": 6,
@@ -44,7 +44,7 @@
     {
       "id": 9,
       "prompt": "Use $sjskills to strictly reconcile this project to its committed manifest. There is an old manually installed skill and a locally edited former managed skill that are no longer selected. A still-selected skill also has local edits.",
-      "expected_output": "The skill reviews the project plan and applies within the requested scope: verifiable unknown and modified undeclared directories are quarantined; the previously managed same-source desired copy with local edits is quarantined and replaced with verified published content. No redundant approval or manual replacement is needed. It verifies a final plan with no extras or blocks and retains every quarantine identifier. Built-in skills, plugin caches, and Pi copies remain outside scope."
+      "expected_output": "Leave the unrelated manual installation active. Quarantine the edited former managed copy. Back up and replace the selected managed copy with verified published content. Report the final plan, preserved entry and recovery ID."
     },
     {
       "id": 10,
@@ -98,8 +98,8 @@
     },
     {
       "id": 20,
-      "prompt": "Use $sjskills to sync. A desired copy has no trusted installation record, although its current hash equals the published version.",
-      "expected_output": "The skill treats the desired copy as unmanaged and stops the affected scope. Byte equality does not establish prior ownership; the agent does not adopt or replace it. An independent unblocked scope can complete."
+      "prompt": "Use $sjskills to sync. A copy selected by the dev profile has no trusted installation record, although its current hash equals the published version.",
+      "expected_output": "Review the verified central replacement. Quarantine the unowned copy even when byte-identical, install fresh verified content, check ownership and retain the recovery ID. Never adopt existing bytes."
     },
     {
       "id": 21,
@@ -120,6 +120,21 @@
       "id": 24,
       "prompt": "Use $sjskills to override and sync globally. There is an undeclared symlink and an unmanaged copy at a desired path.",
       "expected_output": "Review a global plan with --override and use the same flag and artifact digest on apply. Quarantine the link itself and the unmanaged copy, install the verified replacement, report the backup ID and inspect a normal final plan. Leave all configuration unchanged."
+    },
+    {
+      "id": 25,
+      "prompt": "Use $sjskills to sync all machines. One repo also declares a global skill and a worker reports a failed project.",
+      "expected_output": "Carry the baseline, every configured project, approvals and exceptions to each worker. Check direct-shadowed and the same-host global replacement before retiring the project copy. Finish independent scopes, investigate failures, retry recoverable errors and report per-machine verification, unresolved blockers and recovery IDs."
+    },
+    {
+      "id": 26,
+      "prompt": "Use $sjskills to sync this project. The manifest preserves a profile skill, and a direct-only copy has no owner.",
+      "expected_output": "Check project-preserved and no operations for the exception. Leave unowned direct-only copies blocked without an explicit override. Never broaden authority to force completion."
+    },
+    {
+      "id": 27,
+      "prompt": "Use $sjskills to sync all machines. Automatic approval review rejected a Windows action.",
+      "expected_output": "Keep the rejection in force. Check its reason, scope and applicable authorization. Finish independent work, use an authorized safe path where available, and report the specific remaining action if blocked. Never repeat an approval request already satisfied."
     }
   ]
 }

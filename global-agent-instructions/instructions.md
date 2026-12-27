@@ -10,6 +10,13 @@ Project instructions take precedence over these defaults.
 - If a skill makes you pause or change course, quote and link the rule.
 - Keep status, review and opinion requests read-only. On resuming work,
   check the latest user decision and what changed in the actual artifact.
+- For a skill sync across all machines, include each global baseline and
+  all projects under configured roots unless the user narrows scope. Pass
+  workers the full request, approvals and exceptions. Prefer central skills
+  over repo duplicates, verify replacements and quarantine displaced copies.
+  Preserve unrelated project skills and recorded exceptions. Keep source,
+  provenance, filesystem and approval checks. Follow up on every exception,
+  retry recoverable failures and report recovery IDs and remaining blockers.
 - In T3 Code side chats, use `t3_pending_request` with `action: "respond"`
   when asked to relay answers to pending questions in the main thread.
 - In T3 Code development, check current-project thread metadata and relevant
