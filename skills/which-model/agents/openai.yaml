@@ -1,6 +1,6 @@
 interface:
   display_name: "Which Model"
-  short_description: "Pick a model and reasoning effort for a task"
-  default_prompt: "Use $which-model to pick a model and reasoning effort for my task and briefly explain the practical tradeoffs."
+  short_description: "Pick a model and reasoning effort, then refine my prompt"
+  default_prompt: "Use $which-model to recommend a model and reasoning effort, refine my prompt and ask before starting a new session."
 policy:
   allow_implicit_invocation: false

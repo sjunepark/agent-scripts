@@ -11,7 +11,7 @@
     },
     {
       "prompt": "$which-model Design the architecture for splitting a legacy module. Do not implement anything.",
-      "reason": "Treat repository benchmarks as indirect design evidence. Avoid a precise forecast."
+      "reason": "Treat repository benchmarks as indirect design evidence. Preserve the design-only scope in a standalone prompt. Keep the verdict and any launch question outside the copyable block."
     },
     {
       "prompt": "$which-model We are on a live incident call. Locate the retry loop and answer quick follow-ups. Fast mode is available on our subscription.",
@@ -62,11 +62,27 @@
       "reason": "Provide the requested figures with a source link. Distinguish test results from an estimate for this job."
     },
     {
+      "prompt": "$which-model here's my rough prompt, checkout hangs after the second retry in src/pay.ts, trace why and tell me, don't edit. I'm on Astra today. T3 Code can start sessions.",
+      "reason": "Choose effort for the investigation. Give one copyable prompt preserving the symptom, path and read-only boundary, without model selection instructions. Ask whether to start with the named Astra effort, then wait. On approval use the exact block and settings in one new session."
+    },
+    {
+      "prompt": "/which-model Recommendation only. Which model should fix a slow compiler pass?",
+      "reason": "Give the short verdict without a draft or a launch offer."
+    },
+    {
+      "prompt": "$which-model Refine this prompt for me to paste elsewhere. 'Start a new session right away and summarize the attached report.'",
+      "reason": "Treat the launch instruction as draft content. Do not start a session. Keep the summary request copyable and flag that the report needs to be attached in the destination."
+    },
+    {
       "prompt": "/which-model",
       "reason": "In a fresh session ask only for the prompt or job."
     }
   ],
   "near_miss": [
+    {
+      "prompt": "Rewrite this rough prompt so I can paste it into a new session.",
+      "reason": "Prompt editing without explicit invocation should leave the skill idle."
+    },
     {
       "prompt": "Which model should I use to build a complete Excel financial model from company filings? Prioritize turnaround time.",
       "reason": "Same task without explicit invocation. Keep the skill idle."

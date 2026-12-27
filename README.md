@@ -89,9 +89,11 @@ catalog-only. No `sjskills` profile or global baseline installs it.
 
 Use [`$which-model`](skills/which-model/SKILL.md) in Codex or
 `/which-model` in Claude Code with a prompt or job description. It compares
-Claude Opus 5.6 and GPT-6.3 Astra by default and recommends a reasoning
-level. Name a specific model to compare effort levels. The skill leaves
-the job untouched.
+Claude Opus 5.6 and GPT-6.3 Astra by default, recommends a reasoning
+level and gives you a refined prompt to copy. Name a specific model to
+compare effort levels. Where supported, it asks before starting a new
+session with the exact prompt and recommended settings. Say “recommendation
+only” to skip the draft and the offer.
 The fixed global baseline installs it for both apps. It runs only when invoked.
 
 ## Validation
