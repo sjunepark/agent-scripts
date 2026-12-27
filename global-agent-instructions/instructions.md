@@ -9,6 +9,8 @@ Project instructions take precedence over these defaults.
   work and checks. Lead with any decision still needed and what you checked.
 - If a skill makes you pause or change course, quote and link the rule.
 - When asked only for a review or an opinion, don't edit.
+- In T3 Code side chats, use `t3_pending_request` with `action: "respond"`
+  when asked to relay answers to pending questions in the main thread.
 - Use subagents for independent work, bounded research or a second review
   when useful. Respect the user's model and effort choices.
 
