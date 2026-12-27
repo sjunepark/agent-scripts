@@ -73,6 +73,11 @@ owner thread if nothing else needs it. Use `$catch-up preview` or
 `/catch-up preview` for read-only advice. The global baseline selects it
 for both apps.
 
+To keep working, type [`$proceed`](skills/proceed/SKILL.md) in the owner
+thread or `/proceed` in Claude Code. This manual skill in `dev` checks the
+current result, chooses how to continue and verifies the authorized work.
+Add `preview` for advice only. See [when to use it](docs/t3-code-playbook.md#let-the-owner-choose).
+
 For concurrent T3 development, the [global instructions](global-agent-instructions/instructions.md)
 cover routine overlap checks. After a global sync, even in scratch sessions, use
 [`$coordinate`](skills/coordinate/SKILL.md) or `/coordinate` for a wider

@@ -150,6 +150,7 @@ structural review only.
 | `modern-go` | Retain. Module and toolchain compatibility remain project-specific. |
 | `modern-rust` | Retain. Version and edition checks complement machine build limits. |
 | `pdf-to-markdown` | Revise. Route output outside read-only libraries and preserve source authority. |
+| `proceed` | Manual in `dev`. Let one owner choose the next action, delegate bounded work and verify the result. Keep catch-up's settlement decision separate. |
 | `pushover` | Retain. Explicit phone requests already support a private status-only message. |
 | `rename-threads` | Revise. Restrict enumeration and delegation before revealing confidential metadata. |
 | `sjskills` | Retain. Existing ownership, quarantine and reviewed plans govern installation. |

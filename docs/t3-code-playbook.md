@@ -9,7 +9,7 @@ reconnect to the mini by default.
 | What needs my attention? | My move |
 | --- | --- |
 | [New task](#starting-work) | Say what should work, how to tell and where to stop. |
-| [Same outcome](#which-thread) | Continue the owner. Ask a side question with `/side`. Delegate a piece the owner should finish. |
+| [Same outcome](#which-thread) | Continue the owner with [`$proceed`](#let-the-owner-choose). Ask a side question with `/side`. Delegate a piece the owner should finish. |
 | [Two writers](#several-tasks-in-one-repo) | Separate worktrees and mutable resources. Pick who updates the destination next. |
 | [Possible overlap](#when-threads-overlap) | Let the agents check. Use `$coordinate preview` to see dependencies before anyone is contacted. |
 | [Several related outcomes](#when-a-coordinator-earns-its-place) | Give one owner the shared decisions and a finish line. |
@@ -70,6 +70,33 @@ For example, ask whether a streaming parser reduces peak memory on the same
 large input while preserving every output row. Prototype in a free worktree.
 Bring the measurement back to the owner. Settle the experiment once the
 decision is made and account for any unpublished work before cleanup.
+
+### Let the owner choose
+
+Type [`$proceed`](../skills/proceed/SKILL.md) in the owner thread, or
+`/proceed` in Claude Code. It checks what changed and finishes the work
+I authorized. It can delegate a useful independent check and bring the
+result back. After a discussion, it can test the leading idea against
+available evidence. A list of ideas doesn't approve a new build.
+
+> Two side chats suggested checking only rows where two readers disagree.
+> A note says review is pending. The saved reviews and predictions exist
+> only in this checkout.
+
+The owner can check the saved decisions and count how often both readers
+agreed on a wrong value. If both read 30 as 3, the rule misses it. Stay
+in the current checkout because a new worktree would omit the inputs.
+
+Use `/compact` if context is tight. Keep the decision, its reason, the
+local inputs, any holds and the next check with the owner. A long thread
+alone is no reason to move.
+
+Use `$proceed preview` for a recommendation without action. To allow a
+separate owner when useful, say “`$proceed` Start a new thread if the
+manual can ship independently.” T3 requires a request for a new thread.
+Without one the agent can prepare the brief and ask for that permission.
+Use [catch-up](#when-i-come-back) to decide whether the task is still
+needed and [coordinate](#when-threads-overlap) for several owners.
 
 ## Several tasks in one repo
 

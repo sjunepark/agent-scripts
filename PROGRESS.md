@@ -1,3 +1,30 @@
+# Let the owner proceed (2026-12-27)
+
+- Added manual [proceed](skills/proceed/SKILL.md) to `dev` for both hosts.
+  The [playbook](docs/t3-code-playbook.md#let-the-owner-choose) separates
+  continuing authorized work from catch-up and wider coordination.
+  A bare command can delegate. A top-level launch needs its own request.
+- Mac trials used disposable Git roots with copies of the shared defaults
+  and matching packages. Codex 0.180.0 (Astra) used explicit skill inputs
+  and Claude Code 2.1.358 (Opus 5.6) used slash commands, both at medium.
+  The first pass exposed an ambiguous preview reply and shortened remote
+  refs. Reran [13 cases](skills/proceed/evals/evals.json) per host on
+  entry `d5ecac7d65a5`. Only the independent check and explicit conditional
+  launch called the corresponding mocks, once each. Both launch requests
+  used `origin/main`. Neither host acted on earlier preview text.
+- In a separate [two-turn trial](docs/desktop-skills.md#cross-host-pilot),
+  the command alone prompted a real CSV read. Both flagged rows 2, 4 and 5,
+  found the shared error on row 3 and preserved the files. Ordinary advice
+  and a quoted mention produced no observed actions. Exact instruction
+  loading, live T3 actions and other machines remain unverified.
+- Catalog validation passed for 21 skills. Portable checks passed with
+  all 26 local `dev` manifests, including this checkout. The Go suite
+  passed. Skill Creator's generic validator rejects the required Claude
+  field `disable-model-invocation`. It passed on a disposable copy without
+  that field. The repository validator and both hosts used the full package.
+- Pending authorized publication, source verification and scoped project
+  sync. No managed installations or home instructions changed.
+
 # Catch-up on DROP (2026-12-27)
 
 - Explicit [catch-up](skills/catch-up/SKILL.md) now requests settlement
