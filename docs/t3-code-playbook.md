@@ -127,7 +127,16 @@ over and sends the report. The first can stay open throughout.
 
 Trace longer chains the same way. Agree on a specific event and a wait
 limit. If the limit expires, check once for progress and surface any
-remaining blocker. Keep the write hold until release is verified.
+remaining blocker. If both waits expire together, the successor may check
+just before the owner releases. The owner should send one release notice
+through the agreed channel, even after that timeout. Include the resource,
+verified revision and pending work. Respect any pause.
+
+If the owner disappears without releasing, keep writes on hold. Check
+active writers and queued delivery, then ask me or an authorized lead to
+reassign the specific work. Before taking over, verify the release or
+reassignment and check that no prior writer or queued change can still
+update the destination.
 
 ### A morning with three tasks
 

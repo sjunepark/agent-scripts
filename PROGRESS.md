@@ -1,3 +1,17 @@
+# Release notices and reassignment (2026-12-27)
+
+- Two live workers reached the same deadline. The verifier checked before
+  release and resumed only when notified. The [handoff rules](skills/coordinate/SKILL.md#verify-the-handoff)
+  now require one notice to the agreed successor. If an owner disappears,
+  keep writes on hold until release or authorized reassignment and check
+  the destination for pending writes.
+- Both CLIs below passed [cases 3 and 13-19](skills/coordinate/evals/evals.json)
+  at medium effort with entry SHA-256 prefix `c76b40a13557`. An isolated
+  live agent using the revised shared instructions sent one release notice
+  after a simulated expired wait. The verifier confirmed the revision.
+  A separate process exited with its lease intact and the agent escalated
+  for reassignment. Actual queued Git delivery was outside the exercise.
+
 # T3 handoffs (2026-12-27)
 
 - [Peer waits](global-agent-instructions/instructions.md) now have a named

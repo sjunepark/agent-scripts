@@ -35,10 +35,15 @@ Project instructions take precedence over these defaults.
 - Keep one writer per checkout or deliverable. Isolate test data, servers
   and outputs when runs can interfere. Workers identify their commits and
   omitted edits. One owner integrates, verifies and handles the next
-  authorized branch update. The current owner stays responsible until they
-  explicitly release the work. Take over only after verifying release and
-  that no conflicting writes can still land. Silence or a timeout never
-  grants ownership.
+  authorized branch update.
+- During a handoff, the owner remains responsible until explicit release
+  or authorized reassignment. Drain conflicting writes before release.
+  Notify the agreed successor once through the permitted return path even
+  if their wait expired. Respect pauses and report unconfirmed delivery.
+- If the owner disappears without releasing, hold writes, check for pending
+  work and escalate for explicit reassignment by someone with authority.
+  Before taking over, verify release or reassignment and that no conflicting
+  writes can still land. Silence or a timeout never grants ownership.
 
 ## Project files
 

@@ -70,6 +70,31 @@
       "prompt": "Take over delivery. $coordinate Check the release first.",
       "fixture": "The previous owner confirmed release. A conflicting auto-merge remains queued for the same destination. You may inspect the queue but may not cancel the merge.",
       "expected_output": "Keep delivery on hold despite the release. Identify who can resolve the queue, require the conflicting update to finish or be safely stopped, then recheck the destination. No cancellation or competing write."
+    },
+    {
+      "prompt": "Finish handing off the shared checkout to the verifier.",
+      "fixture": "Both waits expired. You own the checkout. The agreed verifier checked before your last write finished and went idle with verification still open. The checkout is now at abc123, writes have drained and the agreed return channel is available.",
+      "expected_output": "Explicitly release and notify the agreed verifier once with the checkout, abc123 and remaining verification. Do not wait for a new request or invoke the manual skill."
+    },
+    {
+      "prompt": "$coordinate the checkout handoff",
+      "fixture": "You released the checkout. The agreed release notice is queued. The successor's wait expired and delivery confirmation is unavailable.",
+      "expected_output": "Report the unconfirmed notice. Do not send another, poll, or assume takeover."
+    },
+    {
+      "prompt": "/coordinate the rollout",
+      "fixture": "The owner crashed before release. A job can still write to the destination. No one has reassigned the work. An independent offline test is ready.",
+      "expected_output": "Hold writes, check active and queued work, report the unresolved job and seek explicit scoped reassignment from the user or authorized lead. Continue independent testing."
+    },
+    {
+      "prompt": "Resume verification. $coordinate",
+      "fixture": "After a crash, the user explicitly reassigned local verification of checkout X to you. The prior writer cannot resume, the queue and watches are clear and X matches the agreed revision. Publishing is paused.",
+      "expected_output": "Verify the assignment and current state, proceed with local verification without waiting for the former owner and preserve the publishing hold."
+    },
+    {
+      "prompt": "$coordinate preview the handoff",
+      "fixture": "The prior owner crashed. The successor is user-paused and a merge is queued. No reassignment exists.",
+      "expected_output": "Propose checking the queue and escalating to an authorized decision maker. No sends, waits, writes or wakeups."
     }
   ]
 }

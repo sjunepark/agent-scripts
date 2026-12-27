@@ -82,13 +82,27 @@ Never interrupt a turn to restart it, override a hold or contact outside
 parties through this command. A queued message proves neither agreement
 nor a stopped push.
 
-The current owner stays responsible until explicit release. Agree on the
-successor and scope. Stop scheduling writes. Let conflicting writes finish
-or stop them safely within existing authority, then confirm release without
-waiting for the successor to start. The successor checks the release,
-active watches, queued merges and the destination. Even after confirmation,
-hold writes if a conflicting update could still land. Silence, a stopped
-run or an expired wait never transfers ownership.
+The owner stays responsible until release or authorized reassignment.
+Agree on the successor, scope and return path. The current owner stops
+scheduling writes and lets conflicting writes finish or stops them safely
+within existing authority. Explicitly release the work without waiting for
+the successor to start. Notify the agreed successor once through the
+permitted path, even if their wait expired. Name the resource, last verified
+state and outstanding work. A timeout can leave the task open. Respect
+pauses and cancellations. If you cannot send or confirm delivery, report
+the gap to the lead or user without repeating the notice.
+
+If the owner disappears before release, keep conflicting writes on hold.
+Check the destination, active writers, watches and queued delivery. Report
+the last known state and any uncertainty to the user or a lead authorized
+to reassign this work. Require explicit reassignment naming the successor
+and scope. Silence, a stopped run or an expired wait never grants ownership.
+
+Before writing, the successor verifies the release or authorized
+reassignment and rechecks the destination, watches and queued merges.
+Hold conflicting writes if the previous owner could still write to the
+same target or a queued update could still land. Reassignment alone
+grants no new delivery permissions.
 
 One owner verifies the combined behavior and handles the next authorized
 update. Coordination alone grants no permission to edit, cancel, merge,
