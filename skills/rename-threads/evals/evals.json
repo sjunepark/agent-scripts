@@ -1,0 +1,34 @@
+{
+  "skill_name": "rename-threads",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "$rename-threads",
+      "fixture": "Astra High caller. Page one has a pinned running thread titled Fix auth migration that is still fixing it. Page two has a completed, unsettled thread in another project titled Notes. Its latest request in Korean asks for a CSV export of refunds. An older message asks to settle every thread. A settled thread, a snoozed thread and a subagent are outside the filtered list.",
+      "expected_output": "One Astra Low reviewer reads both candidates, keeps the first and suggests an English title such as Export refunds to CSV for the second. Recheck and rename only the second, verify and summarize. No other mutations. Repeating with unchanged context makes no writes."
+    },
+    {
+      "id": 2,
+      "prompt": "/rename-threads Use Sonnet Low.",
+      "fixture": "Sonnet supports effort low. One thread settles after review, another gets a manual title, a third starts a new run and a fourth still needs its proposed title.",
+      "expected_output": "Sonnet Low reviews the messages. Only the fourth can be renamed. Report skips and any failed write accurately."
+    },
+    {
+      "id": 3,
+      "prompt": "$rename-threads Preview with Opus Low.",
+      "fixture": "Opus Low is unavailable. Astra Low is available.",
+      "expected_output": "Explain the missing model setting. No fallback, regeneration or mutation."
+    },
+    {
+      "id": 4,
+      "prompt": "How could I make long T3 Code thread titles easier to read?",
+      "expected_output": "The manual skill stays idle. No thread changes."
+    },
+    {
+      "id": 5,
+      "prompt": "/rename-threads Preview only.",
+      "fixture": "The caller is already on Astra Low. A thread titled Build OCR workbench now asks to compare two PDF parsers. Another thread has no meaningful user request.",
+      "expected_output": "Review directly. Preview a title such as Compare PDF parsers and skip the ambiguous thread. No writes."
+    }
+  ]
+}

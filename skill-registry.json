@@ -30,6 +30,7 @@
         "github-pr",
         "harmonize-docs",
         "merge-branch",
+        "rename-threads",
         "teach-project"
       ]
     },
@@ -407,6 +408,12 @@
     },
     {
       "name": "pushover",
+      "source": "agent-scripts",
+      "manager": "skills-cli",
+      "mode": "copy"
+    },
+    {
+      "name": "rename-threads",
       "source": "agent-scripts",
       "manager": "skills-cli",
       "mode": "copy"

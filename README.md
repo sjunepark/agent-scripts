@@ -62,6 +62,13 @@ Use [`$harmonize-docs`](skills/harmonize-docs/SKILL.md) for a repository-wide
 documentation review or specify `changes` to reconcile docs for the current
 change set. Invoke it explicitly in the `dev` profile.
 
+In T3 Code, run [`$rename-threads`](skills/rename-threads/SKILL.md) in Codex
+or `/rename-threads` in Claude Code from a project with the `dev` profile.
+It reads recent messages across projects and gives unclear or outdated
+Working and Waiting threads short English titles. Settled threads stay
+untouched. It uses Astra Low by default. Ask for Sonnet Low, Opus Low or
+a preview with the same command.
+
 Use [`$teach-project`](skills/teach-project/SKILL.md) in Codex or
 `/teach-project` in Claude Code for an English HTML guide to a project.
 It teaches the architecture, technology stack, data structures and algorithms

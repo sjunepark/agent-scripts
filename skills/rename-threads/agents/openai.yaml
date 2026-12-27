@@ -1,0 +1,6 @@
+interface:
+  display_name: "Rename T3 Code threads"
+  short_description: "Clarify Working and Waiting titles across projects"
+  default_prompt: "Use $rename-threads to tidy my Working and Waiting thread titles in T3 Code."
+policy:
+  allow_implicit_invocation: false
