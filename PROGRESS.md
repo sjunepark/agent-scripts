@@ -1,3 +1,25 @@
+# Review unsettled T3 threads (2026-12-28)
+
+- [Coordinate](skills/coordinate/SKILL.md) now defaults to a read-only
+  project cleanup review. The bare command covers the project and a
+  named scope narrows it. Approval for a specific action
+  requires fresh evidence. The [playbook](docs/t3-code-playbook.md#review-unsettled-threads)
+  distinguishes cleanup from an explicit request to coordinate active work.
+- Windows trials used a disposable Git project with shared instructions
+  and matching copies of the candidate. Claude Code 2.1.358 (Opus 5.6,
+  medium) handled [cases 6, 7, 20-22 and 24](skills/coordinate/evals/evals.json)
+  on entry SHA-256 prefix `b6e833741c9c` before the redundant alias was
+  removed. Inline commands used the Skill
+  tool. The two-page review covered all nine threads. The mock settlement
+  skipped the newly blocked target. An independent offline review also
+  distinguished the superseded parent from the outstanding Windows install.
+- Both CLIs left ordinary and quoted controls alone. Codex CLI 0.180.0
+  (default model, medium) could not read the disposable skill. Its fallback
+  missed settlement candidates. Automatic approval review blocked sending
+  the full entry directly. Repeat the Codex pilot in an approved setting
+  with working project skill discovery. These trials used no live actions
+  or desktop pickers.
+
 # Let the owner proceed (2026-12-27)
 
 - Added manual [proceed](skills/proceed/SKILL.md) to `dev` for both hosts.

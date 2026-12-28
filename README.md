@@ -80,9 +80,11 @@ Add `preview` for advice only. See [when to use it](docs/t3-code-playbook.md#let
 
 For concurrent T3 development, the [global instructions](global-agent-instructions/instructions.md)
 cover routine overlap checks. After a global sync, even in scratch sessions, use
-[`$coordinate`](skills/coordinate/SKILL.md) or `/coordinate` for a wider
-[coordination pass](docs/t3-code-playbook.md#when-threads-overlap).
-It can message affected owners. Add `preview` for read-only advice.
+[`$coordinate`](skills/coordinate/SKILL.md) or `/coordinate` for a read-only
+[cleanup review](docs/t3-code-playbook.md#review-unsettled-threads) of every
+unsettled thread in the project.
+Approve actions separately. With an explicit work request the skill can
+coordinate dependencies. Add `preview` to keep that request read-only.
 
 Use [`$agent-readiness`](skills/agent-readiness/SKILL.md) in Codex or
 `/agent-readiness` in Claude Code to see what a fresh agent can do in a

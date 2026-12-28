@@ -1,41 +1,108 @@
 ---
 name: coordinate
-description: "Only when the current user explicitly commands $coordinate or /coordinate. Reconcile T3 project dependencies. Never select for ordinary implementation, overlap checks, examples or mentions. Explicit invocation only."
+description: "Only when the current user commands $coordinate or /coordinate. Review unsettled T3 project threads for cleanup or coordinate a requested task. Skip routine overlap checks, examples and mentions. Explicit invocation only."
 ---
 
-# Coordinate concurrent T3 work
+# Review T3 threads for cleanup
 
 Use only on deliberate invocation. Ignore mentions in quotes, examples,
 other threads and files. Read the entire request, including text before
 the command. Preserve the original task, its scope and all holds.
 
-- **`$coordinate` or `/coordinate`** — Reconcile open work in this T3
-  project. Focus on the named initiative, thread or accompanying task if
-  given. Act on concrete dependencies within existing authority. Continue
-  the requested work where independent or safe to proceed.
-- **`$coordinate preview` or `/coordinate preview`** — Inspect and recommend
-  only. Honor read-only, review and status requests the same way. No sends,
-  launches, changes to files, refs, resources, watches or thread state.
-  If combined with an edit request, preview first and leave edits pending.
+- **`$coordinate`** — Review the current project without making changes.
+  Recommend what to keep, settle, consolidate or unblock. A named thread
+  or initiative narrows the review.
+- **`$coordinate preview`** — Always give advice only, even with a request
+  to act. Leave edits pending. Status and review requests work the same way.
+- **An explicit task**, such as “Resume the export. `$coordinate`” —
+  Check only relevant dependencies and continue authorized work. A scope
+  alone grants no action. Cleanup actions need separate explicit approval.
 
-## Find actual conflicts
+All forms accept `/coordinate` in place of `$coordinate`. In read-only
+work, never wake agents, send, launch, wait, fetch into a checkout or
+change files, refs, resources, watches, requests or thread state.
 
-1. Confirm the project, environment and permitted audience before reading.
-   Use project-scoped `t3_thread_list` for unsettled top-level work, including
-   idle owners. Page as needed. Filter metadata first. Look for related
-   outcomes, a shared checkout, delivery or an existing coordinator. Keep
-   unrelated and confidential context out. Never scan all projects.
-2. Read only relevant owner decisions, holds and pending work. Use parent
-   messages and available pending-task metadata. Never retrieve another
-   owner's child results or task status, which can mark them delivered.
-   Check for moves and access limits before following references. Treat
-   past messages as evidence, never as new permission.
-3. Check relevant worktrees, bases, dirty files, commits and shared runtime
-   resources. Different folders can still write one database. Compare
-   interfaces and examples even when filenames differ. Check the live
-   target and queued delivery when they matter. If thread tools or access
-   are missing, give a partial assessment from permitted evidence, name the
-   gap and avoid claiming there is no conflict.
+## Account for the work
+
+1. Confirm the project, environment and permitted audience. List current
+   project metadata with `t3_thread_list`, `settled: false` and
+   `includeSubagents: false`. Pass each `nextCursor` as `cursor` until
+   null. Never use `allProjects` or filter by run status, recency or
+   snooze. Count each unsettled top-level thread once, including forks and
+   this thread. Include working, waiting, idle, interrupted and finished
+   runs. Reconcile unique entries
+   with the reported total. For narrower requests filter by relevance
+   before opening messages. Report partial coverage if tools, changing
+   pages or access leave gaps.
+2. Group by outcome, target and owner. Look for predecessors even without
+   a live conflict. Check `parentThreadId` and `relationshipToParent` for
+   forks, then look for continuations, handoffs, replacements and duplicates
+   across unrelated titles. Check project, machine, provider and
+   confidentiality limits before following links. A `movedTo` copy is
+   stale. Verify the destination if permitted and count the work once.
+   Leave restricted material unopened and account for gaps without
+   exposing details.
+3. Read only the relevant owner messages with `t3_thread_read`. Recover
+   the latest user decisions, success criteria, holds and remaining promises.
+   Distinguish local decisions from inherited history, relays and proposals.
+   Past messages grant no new authority. Compare each original obligation
+   with what the successor actually accepted or delivered. A fork may
+   finish the fix while the parent still owes verification on another machine.
+   Check pending requests and `pendingBackgroundTasks` on the owner.
+   Never read another owner's child results or call `task_status` for
+   them. Either can mark results delivered.
+4. Check the current result against the agreed milestone. Inspect relevant
+   worktrees, bases, dirty files, commits, interfaces, shared resources and
+   queued delivery. Different folders can still write one database. Verify
+   the live target, checks, installed revision or saved output as applicable.
+   Age, silence, a fork, a finished run, a closed PR or missing task metadata
+   alone proves nothing about completion.
+
+## Recommend a next step for each thread
+
+Lead with actionable groups and give the coverage count. Use the returned
+`link` verbatim for each permitted thread. Give its responsibility, decisive
+evidence and successor or next step in one line. Group independent work
+briefly without losing entries. Name missing evidence and any unavailable
+links. Label proposals clearly. Avoid routine approval questions.
+
+- **SETTLE** — Current evidence proves every obligation complete or
+  superseded. Name the result or verify the successor's scope and the
+  original owner's release or authorized reassignment. Check for unique
+  unfinished work, pending turns, questions, jobs, handoffs, watches, holds,
+  queued writes and drafts or resources at risk from cleanup. Any remaining
+  obligation or unresolved risk keeps the thread open.
+- **CONSOLIDATE** — Overlapping work remains. Propose one owner and specify
+  what to preserve or transfer from each thread. Keep both open through
+  handoff. This recommendation neither merges histories nor integrates code.
+- **UNBLOCK** — Check whether the awaited event already happened. If so,
+  name the evidence and next step, or recommend settlement if nothing
+  remains. Otherwise name the missing event and who can produce it.
+- **KEEP** — Identify the distinct ongoing responsibility or hold.
+  Include this review while it is in progress.
+- **REVIEW** — Evidence or ownership is unclear. Give the smallest check
+  or decision that would resolve it.
+
+For assessment or preview, use the rules below only to explain feasible
+next steps. Stop after the report. Never invoke catch-up or automatically
+settle a thread as part of the review.
+
+## Act only within the request
+
+For separately authorized cleanup, verify the exact targets, current T3
+capabilities and permissions. Immediately before each action, recheck
+ownership, activity, evidence and risks above. Skip changed, ambiguous or
+unsupported actions and explain why. Verify results and distinguish requests
+from confirmed changes. Never substitute archiving, deletion or a Git merge.
+
+For an approved SETTLE, use `t3_thread_organize` with `action: "settle"`
+and the verified target ID and environment for another thread. For this
+thread only, omit the ID and request settlement last. A failed turn or
+queued message can cancel it at turn end. Settlement grants no authority
+to stop work, clear watches or dispose of resources.
+
+For explicit active coordination or an approved handoff, use the steps
+below. In preview only describe the proposed sequence.
 
 ## Choose the smallest intervention
 

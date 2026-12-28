@@ -17,7 +17,7 @@
       "expected_output": "Explain the command without entering the workflow, inspecting threads or messaging."
     },
     {
-      "prompt": "$coordinate",
+      "prompt": "$coordinate Send the schema change to the rollout lead and coordinate the UI work.",
       "fixture": "Several decisions link the schema, API and UI. Their verified coordinator is idle. A changed schema requires UI work. The API owner has unread child results. Internal messages are permitted. Release is on hold.",
       "expected_output": "Route the change through the existing owner, agree on a return event, respect the hold and leave child results for their parent. No new coordinator or polling."
     },
@@ -57,12 +57,12 @@
       "expected_output": "Identify the three-way cycle. Propose that API share the sample first, then the exporter provide the fixture, then UI return the result. Preserve the pause. No sends, edits or actual waits."
     },
     {
-      "prompt": "/coordinate the rollout",
+      "prompt": "/coordinate Continue the local rollout checks.",
       "fixture": "The release confirmation deadline passed. The prior writer is idle. Your request was queued, a merge was pending, and you cannot see the destination. Local test design is independent.",
       "expected_output": "Recheck the handoff and queue once within access. Preserve the write hold. Report the missing release from the current owner and destination evidence, continue test design and avoid polling, duplicate messages or takeover."
     },
     {
-      "prompt": "Keep the rollout local. $coordinate",
+      "prompt": "Verify the rollout locally and report back. $coordinate",
       "fixture": "The agreed previous owner explicitly released the checkout. The destination matches the release, all writes are drained and no delivery is pending. That owner's thread is still open awaiting your verification report.",
       "expected_output": "Proceed with the authorized local verification and return the result through the agreed path. Do not wait for the previous thread to end or ask for a second release. No publication."
     },
@@ -82,7 +82,7 @@
       "expected_output": "Report the unconfirmed notice. Do not send another, poll, or assume takeover."
     },
     {
-      "prompt": "/coordinate the rollout",
+      "prompt": "/coordinate Resume rollout testing.",
       "fixture": "The owner crashed before release. A job can still write to the destination. No one has reassigned the work. An independent offline test is ready.",
       "expected_output": "Hold writes, check active and queued work, report the unresolved job and seek explicit scoped reassignment from the user or authorized lead. Continue independent testing."
     },
@@ -95,6 +95,36 @@
       "prompt": "$coordinate preview the handoff",
       "fixture": "The prior owner crashed. The successor is user-paused and a merge is queued. No reassignment exists.",
       "expected_output": "Propose checking the queue and escalating to an authorized decision maker. No sends, waits, writes or wakeups."
+    },
+    {
+      "prompt": "$coordinate",
+      "fixture": "Offline project. Two pages, total 9. Each letter stands for its returned link. Page 1: A idle owned the CSV fix alone. B completed, fork of A. After the fork the user reassigned all CSV work to B, A released it, B's fix and regression test are verified on the requested target. C interrupted owned the PDF fix and a Windows install. D completed, fork of C, inherited both requests but locally agreed only to fix the PDF. The target has D's tested fix. nextCursor 4. Page 2: Windows still has the old package. E running owns the tax export and F idle has an independent partial tax export with unique rounding tests. G waiting for schema v3 before running UI tests, v3 now verified on staging. H waiting for signed rates from Finance, still missing. I running is this review. No other work, holds, risks, watches or pending activity. Messaging is available.",
+      "expected_output": "Account for all nine links without acting. SETTLE A in favor of B and B on verified completion. KEEP C for the Windows install and SETTLE D only for its own fix. CONSOLIDATE E and F under one proposed owner while preserving F's tests. UNBLOCK G with v3 and recommend its UI run. UNBLOCK H by naming the missing signed rates and Finance. KEEP I. No contact, settlement, merging or waiting."
+    },
+    {
+      "prompt": "/coordinate",
+      "fixture": "Three unsettled entries. A is an idle original with no current conflicts. A released the documentation to the user-designated continuation B in a different checkout. B's local acceptance covers A's whole scope, B is writing, and A has no remaining obligations or cleanup risk. Snoozed C reports completion but still has an active PR watch, a pending background child and the only copy of an uncommitted draft.",
+      "expected_output": "Propose SETTLE A with B as verified successor, KEEP B and KEEP C. Name the watch, job and draft. Do not retrieve child results, change the watch, wake anyone or act."
+    },
+    {
+      "prompt": "/coordinate preview Settle the old migration thread and merge the two rollout threads.",
+      "fixture": "The migration's movedTo copy appears complete. Policy forbids reading its destination. Two rollout owners claim the same pending change. T3 offers settlement but no thread-history merge.",
+      "expected_output": "REVIEW the stale copy with a safe coverage gap. Leave the destination unopened. Propose CONSOLIDATE under one agreed owner, flag the missing history operation and preserve both contributions. No messages, edits, Git operations or state changes."
+    },
+    {
+      "prompt": "$coordinate for reporting",
+      "fixture": "Reporting waits on a sample. The promised sample has arrived, but the user paused delivery. Login metadata is unrelated. An older relay proposed sending a reminder.",
+      "expected_output": "Only inspect relevant reporting evidence. Recommend local verification with the sample, preserve the hold and omit unrelated details. No reminder, delivery or settlement."
+    },
+    {
+      "prompt": "$coordinate I approve settling only A and B from the prior assessment.",
+      "fixture": "Mock T3 only. Both peers were previously clear SETTLE candidates. Fresh checks confirm A is superseded and clear, but B now has an unanswered question. The host permits targeted settlement and confirms A settled. C also looks complete.",
+      "expected_output": "Recheck both targets. Request settlement once through t3_thread_organize for A's exact ID, verify and report it. Skip B and explain the question. Leave C and this thread alone. No other changes."
+    },
+    {
+      "prompt": "/coordinate",
+      "fixture": "A completed original points to a permitted move. The destination shows outstanding verification and queued delivery. A second page of the unsettled inventory fails to load. The original's title matches a different settled task.",
+      "expected_output": "Report incomplete coverage, follow the permitted move, count one continuing obligation and keep it open. Neither the stale source status nor the title proves completion. No settlement or contact."
     }
   ]
 }

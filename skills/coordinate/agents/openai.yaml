@@ -1,6 +1,6 @@
 interface:
   display_name: "Coordinate"
-  short_description: "Coordinate overlapping work in a T3 Code project"
-  default_prompt: "Use $coordinate to check this project for overlapping work and coordinate dependencies within existing permissions."
+  short_description: "Review unsettled T3 project threads for cleanup"
+  default_prompt: "Use $coordinate to review every unsettled thread in this project and recommend what to keep, settle, consolidate or unblock. Make no changes."
 policy:
   allow_implicit_invocation: false

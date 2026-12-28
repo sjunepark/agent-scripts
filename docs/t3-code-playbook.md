@@ -11,7 +11,8 @@ reconnect to the mini by default.
 | [New task](#starting-work) | Say what should work, how to tell and where to stop. |
 | [Same outcome](#which-thread) | Continue the owner with [`$proceed`](#let-the-owner-choose). Ask a side question with `/side`. Delegate a piece the owner should finish. |
 | [Two writers](#several-tasks-in-one-repo) | Separate worktrees and mutable resources. Pick who updates the destination next. |
-| [Possible overlap](#when-threads-overlap) | Let the agents check. Use `$coordinate preview` to see dependencies before anyone is contacted. |
+| [Old or duplicate threads](#review-unsettled-threads) | Use `$coordinate` for a read-only cleanup review of this project. |
+| [Possible overlap](#when-threads-overlap) | Let the agents check. Use `$coordinate preview` with a task to see dependencies before anyone is contacted. |
 | [Several related outcomes](#when-a-coordinator-earns-its-place) | Give one owner the shared decisions and a finish line. |
 | [Ready for review](#reviewing-the-result) | Inspect the most consequential behavior and the gaps. |
 | [Ready to land](#how-far-should-it-go) | Authorize a tested direct push when safe. Use a PR for material risk, collaboration or required checks. |
@@ -111,6 +112,28 @@ and the index. A PR adds a review and delivery step.** Choose them separately.
 | Both edits touch the same contract, generated output or plan | Sequence the shared edit. Parallelize investigation, fixtures or review. Have one owner update shared files. |
 | B requires A | Finish the smallest stable part of A first. Give B that exact commit, or keep both in one thread as ordered commits. |
 
+### Review unsettled threads
+
+After a global sync, use [`$coordinate`](../skills/coordinate/SKILL.md)
+in a T3 project or scratch session. In Claude Code use `/coordinate`.
+The review covers every
+unsettled top-level thread, including finished runs, interrupted work and
+idle owners. It reports coverage and gaps without waking anyone or
+changing thread state. Name an initiative to narrow the review.
+
+Look for the linked original and its successor. If I reassigned the whole
+CSV fix to a fork and verified the result, the original may be ready to
+**SETTLE**. If it also owes a Windows install the fork never took on,
+**KEEP** it open. For duplicates, **CONSOLIDATE** proposes one owner and
+identifies what to preserve from each. History and code stay separate.
+**UNBLOCK** shows which wait has cleared or who can supply the missing
+input. **REVIEW** flags missing evidence or unclear ownership.
+
+Approve specific actions separately, for example “`$coordinate` Settle
+only the original CSV thread from that review.” The agent checks current
+evidence, permissions and tool support again and reports what changed.
+Use [catch-up](#when-i-come-back) for a single interrupted outcome.
+
 ### When threads overlap
 
 **Start with the task.** I can ask one thread to change dashboard filters,
@@ -127,16 +150,13 @@ only likely overlaps. The exporter can ask the dashboard owner whether
 “filtered rows” includes every page, agree on an example and keep working
 on formatting. Login can proceed independently.
 
-**Use [coordinate](../skills/coordinate/SKILL.md) when I want a wider check.**
-After a global sync I can use `$coordinate` in T3 scratch sessions and
-projects alike. In Claude Code I can start with `/coordinate`. The whole
-prompt matters.
+**Give an explicit task to coordinate active work.** The whole prompt
+matters. Use `preview` to keep even an action request read-only.
 
 | What I type | What to expect |
 | --- | --- |
-| `$coordinate` | Review open work in this project. Contact affected owners as permitted. Report conflicts, handoffs and any decisions I need to make. |
-| `$coordinate preview` | Show likely conflicts and proposed actions. No messages, edits or launches, even if I describe a fix. |
-| `$coordinate the reporting changes` | Limit the pass to the relevant work. Reuse decisions and avoid duplicate requests. |
+| `$coordinate preview Fix the filtered export.` | Show the dependencies and proposed actions. No messages, edits or launches. |
+| `$coordinate the reporting changes` | Review just the reporting threads for cleanup. No changes. |
 | `Export filtered rows. $coordinate Keep it local.` | Check the filter dependency and continue the export. No push. |
 | `Add currency to reports. Keep release on hold. $coordinate` | Carry the changed requirement to affected owners. Preserve the hold. |
 
@@ -553,7 +573,7 @@ install a skill.
 | Resume, choose a model, tidy the inbox | `catch-up`, `which-model` for a reusable prompt, `rename-threads preview` before an optional naming pass. All manual. |
 | Understand or change code | `explore-repo` for upstream source, `modern-go` or `modern-rust` for version constraints. Ask directly for a local comparison. |
 | Decide what to delegate | Manual [`agent-readiness`](#can-a-fresh-session-run-this-project) chooses useful isolated checks. Add `inspect` for a read-only review. |
-| Reconcile parallel work | Manual [`coordinate`](#when-threads-overlap) can message owners. Add `preview` for a read-only pass. Use `catch-up` for one interrupted outcome. |
+| Review open threads | Manual [`coordinate`](#review-unsettled-threads) recommends cleanup. With [an explicit task](#when-threads-overlap) it can contact affected owners. |
 | Research a dependency or explore a design | `context7-cli` for current library syntax, `impeccable` for interface alternatives. Keep private details out of queries. |
 | Integrate or deliver | `merge-branch` for actual Git integration or a dry plan, `github-pr` for PRs and feedback. Explicit `cleanup-branches` can delete local and remote branches. Ask for inspection only to preview. |
 | Learn or reconcile documentation | Manual `teach-project` for a revision-specific lesson, `harmonize-docs changes` for affected docs. |
