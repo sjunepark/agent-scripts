@@ -121,6 +121,13 @@ unsettled top-level thread, including finished runs, interrupted work and
 idle owners. It reports coverage and gaps without waking anyone or
 changing thread state. Name an initiative to narrow the review.
 
+Two finished reviews can still leave a decision open. If both found
+dropped zeroes and only one found a missing header, expect two fixes.
+If they disagree on whether to reject empty rows, expect the open choice
+and who can decide it. The report names known owners, checks later
+decisions and flags anything it couldn't verify. A review can be ready
+to settle while another thread still owns the fix.
+
 Look for the linked original and its successor. If I reassigned the whole
 CSV fix to a fork and verified the result, the original may be ready to
 **SETTLE**. If it also owes a Windows install the fork never took on,

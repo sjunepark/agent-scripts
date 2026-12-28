@@ -1,5 +1,15 @@
 # Review unsettled T3 threads (2026-12-28)
 
+- [Cases 26-29](skills/coordinate/evals/evals.json) cover related finished
+  reviews, including an excluded thread. An offline Codex review initially
+  identified a pending decision but missed overlapping verification. We
+  clarified the shared obligation and the consolidation rule. A second
+  reviewer using entry SHA-256 prefix `33896afd6f9f` proposed one lead and
+  retained both checks and the user decision. It also flagged an unavailable
+  comparison, recognized a resolved issue and distinguished a finished
+  review from an open fix. Both synthetic walkthroughs withheld the
+  expected answers. Host discovery and live T3 behavior remain untested
+  for this revision.
 - [Coordinate](skills/coordinate/SKILL.md) now defaults to a read-only
   project cleanup review. The bare command covers the project and a
   named scope narrows it. Approval for a specific action

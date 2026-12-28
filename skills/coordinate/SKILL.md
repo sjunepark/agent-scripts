@@ -18,9 +18,11 @@ the command. Preserve the original task, its scope and all holds.
   Check only relevant dependencies and continue authorized work. A scope
   alone grants no action. Cleanup actions need separate explicit approval.
 
-All forms accept `/coordinate` in place of `$coordinate`. In read-only
-work, never wake agents, send, launch, wait, fetch into a checkout or
-change files, refs, resources, watches, requests or thread state.
+All forms accept `/coordinate` in place of `$coordinate`. Coordination alone
+grants no permission to implement findings, decide substantive disagreements,
+settle threads, edit, cancel, merge, publish or release. In read-only work,
+never wake agents, send, launch, wait, fetch into a checkout or change files,
+refs, resources, watches, requests or thread state.
 
 ## Account for the work
 
@@ -30,10 +32,10 @@ change files, refs, resources, watches, requests or thread state.
    null. Never use `allProjects` or filter by run status, recency or
    snooze. Count each unsettled top-level thread once, including forks and
    this thread. Include working, waiting, idle, interrupted and finished
-   runs. Reconcile unique entries
-   with the reported total. For narrower requests filter by relevance
-   before opening messages. Report partial coverage if tools, changing
-   pages or access leave gaps.
+   runs. Reconcile unique entries with the reported total. Apply explicit
+   exclusions and scope limits before opening messages or following links.
+   Omit excluded threads from analysis and recommendations. Report partial
+   coverage if tools, changing pages or access leave gaps.
 2. Group by outcome, target and owner. Look for predecessors even without
    a live conflict. Check `parentThreadId` and `relationshipToParent` for
    forks, then look for continuations, handoffs, replacements and duplicates
@@ -58,13 +60,36 @@ change files, refs, resources, watches, requests or thread state.
    Age, silence, a fork, a finished run, a closed PR or missing task metadata
    alone proves nothing about completion.
 
+## Compare related conclusions
+
+When related runs have finished but their threads remain unsettled,
+compare their conclusions even if there are no active writers, pending
+tasks or Git conflicts. Start with owner summaries. Read further only to
+clarify a material difference or obligation. Check whether the findings
+concern the same scope and revision and whether later decisions or
+verified changes resolve them.
+
+Report each shared finding once, preserve complementary evidence and
+distinct actions, and spell out any remaining disagreement and its effect.
+For each open item, name the next action and its confirmed owner, or flag
+unknown ownership. Identify a user decision only when the evidence calls
+for one. If a conclusion is unavailable, say what comparison remains
+unverified. Never wake a finished thread to fill a gap.
+
+Judge the thread and the issue separately. A reviewer who delivered the
+requested advice may be done while another owner still owes the fix.
+Unsettled status alone creates no follow-up for the user.
+
 ## Recommend a next step for each thread
 
-Lead with actionable groups and give the coverage count. Use the returned
-`link` verbatim for each permitted thread. Give its responsibility, decisive
-evidence and successor or next step in one line. Group independent work
-briefly without losing entries. Name missing evidence and any unavailable
-links. Label proposals clearly. Avoid routine approval questions.
+Lead with actionable groups and give the in-scope coverage count. Summarize
+what you checked, any actions taken or none, and what remains unverified.
+Keep quiet cases brief after checking both activity and conclusions.
+Use the returned `link` verbatim for each permitted thread in scope.
+Give its responsibility, decisive evidence and successor or next step in
+one line. Group independent work briefly without losing entries. Name
+missing evidence and any unavailable links. Label proposals clearly.
+Avoid routine approval questions.
 
 - **SETTLE** — Current evidence proves every obligation complete or
   superseded. Name the result or verify the successor's scope and the
@@ -72,9 +97,10 @@ links. Label proposals clearly. Avoid routine approval questions.
   unfinished work, pending turns, questions, jobs, handoffs, watches, holds,
   queued writes and drafts or resources at risk from cleanup. Any remaining
   obligation or unresolved risk keeps the thread open.
-- **CONSOLIDATE** — Overlapping work remains. Propose one owner and specify
-  what to preserve or transfer from each thread. Keep both open through
-  handoff. This recommendation neither merges histories nor integrates code.
+- **CONSOLIDATE** — Overlapping work remains. Propose one lead even if a
+  decision also blocks the work. Name that decision and what to preserve
+  or transfer from each thread, including any required independent checks.
+  Keep both open through handoff. Leave histories and code separate.
 - **UNBLOCK** — Check whether the awaited event already happened. If so,
   name the evidence and next step, or recommend settlement if nothing
   remains. Otherwise name the missing event and who can produce it.
@@ -172,7 +198,5 @@ same target or a queued update could still land. Reassignment alone
 grants no new delivery permissions.
 
 One owner verifies the combined behavior and handles the next authorized
-update. Coordination alone grants no permission to edit, cancel, merge,
-publish or release. Report what changed, who owns the next step and what
-remains unconfirmed. In preview, label proposed actions. If nothing needs
-attention, say so briefly. Ask only for unresolved consequential decisions.
+update. Report confirmed changes and remaining gaps separately from
+proposals. Ask only for unresolved consequential decisions.

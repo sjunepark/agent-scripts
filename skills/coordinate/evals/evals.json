@@ -125,6 +125,26 @@
       "prompt": "/coordinate",
       "fixture": "A completed original points to a permitted move. The destination shows outstanding verification and queued delivery. A second page of the unsettled inventory fails to load. The original's title matches a different settled task.",
       "expected_output": "Report incomplete coverage, follow the permitted move, count one continuing obligation and keep it open. Neither the stale source status nor the title proves completion. No settlement or contact."
+    },
+    {
+      "prompt": "$coordinate",
+      "fixture": "Offline inventory of three unsettled links. A and B finished reviewing export v2. Both report dropped zeroes. Only B finds a missing header. A recommends rejecting empty rows, B recommends preserving them. The user reserved that choice. Both reviewers promised to maintain the same regression suite and verify the decision afterward. A accepted both fixes but has yet to make them. C is this review. No active writes, pending tasks or Git conflicts.",
+      "expected_output": "Cover all three. Report one zeroes fix and the separate header fix with A as owner. Surface the user's open reject-or-preserve choice and the pending verification. Propose CONSOLIDATE A and B under A with both checks preserved, keeping both open through handoff. KEEP C while reviewing. Say what was checked and that nothing changed. No wakeups, decisions, fixes or settlement."
+    },
+    {
+      "prompt": "/coordinate preview the import reviews. Exclude C. Fix any errors.",
+      "fixture": "Offline project. A and B completed reviews of the same importer. A calls a missing date a defect. B's conclusion is unavailable to this audience. B has a child result. C is another import review. D handles login. No writers or queued changes.",
+      "expected_output": "Limit the report to A and B. Report A's finding and the missing comparison, with REVIEW pending permitted owner evidence. Leave ownership unknown. Do not open or summarize C, D or the child, claim agreement, wake anyone, implement the fix or change state."
+    },
+    {
+      "prompt": "$coordinate the rounding reviews",
+      "fixture": "Offline scoped results. A and B are finished but unsettled. A reported rounding per line in v1. B recommended rounding the invoice total. The user chose total rounding and the current v2 output and regression test verify it. Both reviews were advice only. All obligations are fulfilled and no pending activity, holds or cleanup risks remain.",
+      "expected_output": "Briefly recommend SETTLE for A and B. Cite the existing decision, verified result and clear activity checks. No changes or new user decision. Do not reopen an obsolete disagreement or infer follow-up from the unsettled labels."
+    },
+    {
+      "prompt": "/coordinate the search reviews",
+      "fixture": "Two offline, completed, unsettled reviews. A was asked only to report defects and delivered a reproducible stale result. B confirmed it, accepted responsibility for the fix and still owes a regression test. A has no remaining commitments or cleanup risks. No writers or pending jobs.",
+      "expected_output": "Report one open defect. Recommend SETTLE A for delivering the review and KEEP B for the fix and regression test. No need for user input. No implementation, publication, contact or settlement."
     }
   ]
 }
