@@ -73,7 +73,6 @@
         "crowe-design",
         "dcf",
         "excel",
-        "kr-real-estate",
         "librarian",
         "mus-sampling",
         "ppa",
@@ -361,12 +360,6 @@
     {
       "name": "kisnet-ytm",
       "source": "kisnet-ytm",
-      "manager": "skills-cli",
-      "mode": "copy"
-    },
-    {
-      "name": "kr-real-estate",
-      "source": "kicpa",
       "manager": "skills-cli",
       "mode": "copy"
     },
