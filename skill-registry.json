@@ -57,6 +57,7 @@
         "pptdif",
         "smbs",
         "todoist-cli",
+        "tone",
         "windows-cleanup",
         "xlclean",
         "xldif",
@@ -507,6 +508,12 @@
     {
       "name": "todoist-cli",
       "source": "todoist-cli",
+      "manager": "skills-cli",
+      "mode": "copy"
+    },
+    {
+      "name": "tone",
+      "source": "agent-scripts",
       "manager": "skills-cli",
       "mode": "copy"
     },

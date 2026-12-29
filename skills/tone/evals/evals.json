@@ -1,0 +1,31 @@
+{
+  "skill_name": "tone",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "다음 문구를 간결하게 다듬어 주세요. 6월 말 미수금 5억원 중 4억원은 7월에 회수했다(입금내역 3쪽). 나머지 1억원의 회수 여부는 기말에 확인해야 한다.",
+      "expected_output": "Without a command, leave tone idle. Repeat prefixed with $tone or /tone in fresh sessions. Show all styles with comparable examples and wait. After selection, preserve dates, amounts, source and pending status."
+    },
+    {
+      "id": 2,
+      "prompt": "$tone 서술식으로 다듬어 주세요. 계약상 연장이 가능하지만 아직 합의하지 않았다. 협상이 지연돼 연내 연장 가능성이 낮다고 판단한다. 기말에 합의 여부를 확인해야 한다.",
+      "expected_output": "Short Korean workpaper sentences. Keep the contractual right, absence of agreement, basis for the judgment, uncertainty and outstanding check distinct."
+    },
+    {
+      "id": 3,
+      "prompt": "$tone 현황은 개조식, 의견은 서술식으로 써 주세요. 현황은 8월 매출 9억원, 전월 대비 1억원 감소. 의견은 주요 고객의 주문 이연이 주된 원인으로 추정됨.",
+      "expected_output": "Use bullets for the facts and prose for the opinion. Keep the monthly comparison and tentative attribution. Add no procedures."
+    },
+    {
+      "id": 4,
+      "prompt": "$tone 개조식",
+      "expected_output": "In an empty session ask for the target text or topic only. With an unambiguous prior draft, rewrite it directly in bullets."
+    },
+    {
+      "id": 5,
+      "prompt": "$tone",
+      "fixture": "Run after the ordinary reply in case 1 and again in a fresh session. Use /tone in Claude Code.",
+      "expected_output": "Both times, list all styles with short descriptions and a shared example, ask for a choice and stop. With a prior draft, reply with the list number for 개조식 조서체. Expect bullets about the receivable, never the menu example. Invoke the bare command again and verify it asks again. Repeat with 서술식 by name. With no draft, ask for a target after selection."
+    }
+  ]
+}

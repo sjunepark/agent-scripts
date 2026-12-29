@@ -1,0 +1,6 @@
+interface:
+  display_name: "말투"
+  short_description: "예문을 보고 서술식 조서체 또는 개조식 조서체 선택"
+  default_prompt: "$tone"
+policy:
+  allow_implicit_invocation: false

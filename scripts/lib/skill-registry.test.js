@@ -174,7 +174,8 @@ test("access profiles remain explicit, composable, and GitHub-only", () => {
   const registry = liveRegistry();
   assert.equal(registry.profiles.kicpa.access, "public");
   assert.equal(registry.profiles["kicpa-private"].access, "github-authenticated");
-  assert.equal(registry.profiles.kicpa.skills.length, 14);
+  assert.equal(registry.profiles.kicpa.skills.length, 15);
+  assert.ok(registry.profiles.kicpa.skills.includes("tone"));
   assert.equal(registry.profiles["kicpa-private"].skills.length, 18);
   for (const name of ["dcf", "ppa", "bopm", "xlprune"]) {
     assert.ok(registry.profiles["kicpa-private"].skills.includes(name));

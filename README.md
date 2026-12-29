@@ -150,6 +150,13 @@ session with the exact prompt and recommended settings. Say “recommendation
 only” to skip the draft and the offer.
 The fixed global baseline installs it for both apps. It runs only when invoked.
 
+In the `kicpa` profile, use [`$tone`](skills/tone/SKILL.md) in Codex or
+`/tone` in Claude Code to see all available Korean writing styles with
+examples. Reply with a number from that list or a style name. To skip the
+menu, use `$tone 서술식` for short workpaper paragraphs (서술식 조서체) or
+`$tone 개조식` for bullets (개조식 조서체). You can also mix styles, as in
+`$tone 현황은 개조식으로, 검토 의견은 서술식으로 써 주세요.`
+
 ## Validation
 
 Validate the published skills before committing:
