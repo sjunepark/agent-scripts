@@ -73,6 +73,7 @@
         "crowe-design",
         "dcf",
         "excel",
+        "kr-real-estate",
         "librarian",
         "mus-sampling",
         "ppa",
@@ -156,6 +157,10 @@
     "kisnet-ytm": {
       "kind": "external",
       "location": "https://github.com/cpaikr/ytm/tree/main/skills/kisnet-ytm"
+    },
+    "kr-real-estate": {
+      "kind": "external",
+      "location": "https://github.com/cpaikr/kr-real-estate/tree/main/skills/kr-real-estate"
     },
     "krx-cli": {
       "kind": "external",
@@ -360,6 +365,12 @@
     {
       "name": "kisnet-ytm",
       "source": "kisnet-ytm",
+      "manager": "skills-cli",
+      "mode": "copy"
+    },
+    {
+      "name": "kr-real-estate",
+      "source": "kr-real-estate",
       "manager": "skills-cli",
       "mode": "copy"
     },

@@ -176,10 +176,12 @@ test("access profiles remain explicit, composable, and GitHub-only", () => {
   assert.equal(registry.profiles["kicpa-private"].access, "github-authenticated");
   assert.equal(registry.profiles.kicpa.skills.length, 15);
   assert.ok(registry.profiles.kicpa.skills.includes("tone"));
-  assert.equal(registry.profiles["kicpa-private"].skills.length, 18);
-  for (const name of ["dcf", "ppa", "bopm", "xlprune"]) {
+  assert.equal(registry.profiles["kicpa-private"].skills.length, 19);
+  for (const name of ["dcf", "ppa", "bopm", "kr-real-estate", "xlprune"]) {
     assert.ok(registry.profiles["kicpa-private"].skills.includes(name));
   }
+  assert.equal(registry.skills.find((skill) => skill.name === "kr-real-estate").source, "kr-real-estate");
+  assert.equal(registry.sources["kr-real-estate"].location, "https://github.com/cpaikr/kr-real-estate/tree/main/skills/kr-real-estate");
   assert.equal(registry.sources.xlprune.location, "https://github.com/cpaikr/xlprune/tree/main/skills/xlprune");
   assert.deepEqual(registry.sources.bopm.formerIdentities, ["github:cpaikr/bopm"]);
   assert.equal(registry.sources.bopm.location, registry.sources.kicpa.location + "/bopm");
