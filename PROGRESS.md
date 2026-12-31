@@ -1,3 +1,26 @@
+# Keep the Monitor as the contact for long runs (2026-12-31)
+
+- The user wants the independent assessment and follow-ups in one place.
+  The Lead still owns delivery. It sends the evidence even when the
+  Monitor already approved the commit, then snoozes. If it can't reach
+  the Monitor, it keeps the result visible itself.
+- The Monitor stays visible after delivery. It answers questions, wakes
+  the same Lead for requested changes and checks for pending work before
+  settling either thread. Only acceptance of the finished run lets it
+  settle the Lead and then itself. This replaces the earlier instruction
+  to settle the Monitor when development ends.
+- Updated both threads in five existing pairs. Four were still working.
+  In the completed pair the Lead snoozed and the Monitor posted its
+  assessment without reopening the work. Neither thread was settled.
+- On this Mac, Codex CLI 0.180.0 (Astra) and Claude Code 2.1.358 (Opus
+  5.6) ran at medium with entry SHA-256 prefix `e3574bec6673`. In disposable
+  projects, neither called T3 on an ordinary question. Codex did read
+  the local entry for advice in one trial. Both previewed without
+  launching and sent the handoff rules in both briefs on a mock launch.
+  Both kept a failed handoff visible and verified the Lead's settlement
+  before requesting their own. A refused settlement left the Monitor
+  open. No live pair was closed to test this.
+
 # Start long runs with a Lead and a Monitor (2026-12-31)
 
 - Added manual [long-run](skills/long-run/SKILL.md) for both hosts. It opens

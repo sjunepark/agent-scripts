@@ -400,9 +400,17 @@ the Monitor on Claude”, so a different model checks the work.
 - Neither can spend money, release, publish, contact anyone, delete what the
   Lead didn't make or lift a hold I set. Those go on a “For the user” list
   in the plan, with anything I have to do in person, and the work moves on.
-- If the Monitor is in my waiting list, its first line says what I have to do
-  in person. If the Lead is, the run is over and its last message has the
-  result. Otherwise the Monitor stays under Snoozed between reports.
+- I go to the Monitor for decisions, results and follow-ups. It snoozes
+  between reviews unless it's answering me or needs me to do something
+  in person. In that case the first line tells me what would help.
+- At the end the Lead verifies delivery, sends the evidence to the Monitor
+  and snoozes. The Monitor stays in my waiting list with its assessment,
+  including what actually landed and anything left for me. If the Lead
+  can't reach the Monitor, it stays visible with the result and the reason.
+- I can ask either thread a question without restarting work. If I ask for
+  more work, the Monitor coordinates it with the same Lead. When I accept
+  the finished run, the Monitor checks that both threads can close and
+  settles the Lead first, then itself.
 - The run goes on past the finish line while the Monitor finds work worth
   doing for the goal. For an open-ended run I say that I'll pick the good
   parts later. Then nothing is merged and it stops only at the usage limit.

@@ -93,6 +93,8 @@ Claude Code to start development that should continue for hours or days.
 It opens two T3 threads. The Lead builds on its own branch. The Monitor
 checks each milestone without editing and decides in your place, including
 merges into `main` in a private repo, so the work doesn't stop to ask you.
+Go to the Monitor for the final assessment and follow-ups. It can wake
+the same Lead for more work.
 Add `preview` to read both briefs before anything starts. The global
 baseline installs it for both apps. See [long runs](docs/t3-code-playbook.md#long-runs)
 for the models, the limits and what to expect.

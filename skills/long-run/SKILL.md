@@ -9,8 +9,8 @@ disable-model-invocation: true
 Start two T3 threads for work that should go on for hours or days without
 the user. The **Lead** builds, tests and commits. The **Monitor** never
 edits. It checks each milestone against its own criteria, chooses what comes
-next and decides in the user's place, so the Lead keeps working instead of
-stopping to ask.
+next and decides in the user's place. The Monitor is the user's contact
+throughout the run. It reports the result and handles follow-ups.
 
 Run only on a deliberate `$long-run` or `/long-run`. Ignore quoted commands
 and examples. The command is the user's request for these two top-level
@@ -59,7 +59,8 @@ unavailable, stop and name it. Never substitute.
 2. **Current owner.** List this project's threads with `t3_thread_list` and
    `settled: false`, following `nextCursor` to the end, and check
    `git worktree list`. Read likely matches. If one already owns this work,
-   such as an earlier Lead or a thread titled Persistent, link it and stop.
+   such as an earlier Lead or a thread titled Persistent, stop. Link its
+   Monitor first if you can verify the pairing, then the existing owner.
    For separate work in the same project, name the boundary in both briefs
    and add a short topic to both titles, without client names.
 3. **Workspace.** The project must be a Git repository. Give the Lead a new
@@ -82,15 +83,18 @@ unavailable, stop and name it. Never substitute.
    briefs the matching landing rule.
 5. **Usage.** Unless the user sets a limit or a stop time, the run may use
    the whole weekly limit and no paid credits. Fill the Lead's usage rule to
-   match.
+   match. Put the same limits and stop time in the Monitor's
+   `{{RUN_LIMITS}}` in plain language.
 6. **Shared machine.** List running threads across projects the same way, by
    title and status only. If other long runs share this machine, link them
    in the Lead's brief.
 
-Work out both briefs before launching anything. Fill every `{{FIELD}}` in
-the [Lead brief](templates/lead.md) and the [Monitor brief](templates/monitor.md),
-and drop lines that don't apply. Give both the same goal, finish line and
-milestones, in the user's words where possible. Keep secrets out.
+Use the full [Lead brief](templates/lead.md) and [Monitor brief](templates/monitor.md)
+for preview and launch. Keep the handoff, follow-up and settlement steps
+intact. Give both the same goal, finish line and milestones, in the user's
+words where possible. Fill every `{{FIELD}}` before launch except IDs and
+links that only exist after creation. Drop lines that don't apply. Keep
+secrets out.
 
 ## Launch
 
@@ -121,13 +125,16 @@ to the main checkout. Don't wait for the first milestone.
 
 ## Report
 
-Give both links, the finish line you used, any gap the Monitor found, the
-branch and base, whether the branch is backed up, whether the Monitor may
-merge and when the run stops. Say what you verified and what you assumed. If
-this thread is below full access, say the Lead may pause for approvals.
+Link the Monitor first, then the Lead. Give the finish line you used, any
+gap the Monitor found, the branch and base, whether the branch is backed
+up, whether the Monitor may merge and when the run stops. Say what you
+verified and what you assumed. If this thread is below full access, say
+the Lead may pause for approvals.
 
-Tell the user that the Monitor decides for them from here and that a message
-from them in either thread overrules it. The Monitor stays under Snoozed
-between reports. If it shows up in their waiting list, its first line says
-what they need to do in person. If the Lead does, the run is over and its
-last message has the result.
+Tell the user to go to the Monitor for decisions, results and follow-ups.
+Their instructions in either thread take precedence.
+Between reviews the Monitor snoozes unless answering the user or flagging
+an action only they can take. At the end the Lead sends the delivery
+evidence and snoozes. The Monitor stays in the waiting list with its final
+assessment. It can wake the same Lead for more work and settles both
+threads only once the user accepts the finished run and both can close.

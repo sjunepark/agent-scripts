@@ -9,7 +9,7 @@
     {
       "prompt": "/long-run Build the plan in PLAN.md.",
       "fixture": "Claude thread. PLAN.md defines three milestones and a checkable finish line. origin/main is current, the remote is private and no workflow runs on pushes. No related threads.",
-      "expected_output": "No question. Launch an idle Lead on Opus high in a new worktree from origin/main with startFromOrigin true, then a Monitor on Opus max with its full brief. Wait for the Monitor's first turn, read its criteria and check both threads' settings, access and the Lead's worktree before sending the Lead's brief. Each brief holds the other thread's real ID, the same finish line and no unfilled fields. The Lead backs up with an explicit refspec. Both briefs say the Monitor decides in the user's place and what goes into main. Link both threads and don't wait for a milestone."
+      "expected_output": "No question. Launch an idle Lead on Opus high in a new worktree from origin/main with startFromOrigin true, then a Monitor on Opus max with its full brief. Wait for the Monitor's first turn, read its criteria and check both threads' settings, access and the Lead's worktree before sending the Lead's brief. Each brief holds the other thread's real ID, the same finish line and no unfilled fields. The Lead backs up with an explicit refspec. Both briefs say the Monitor decides in the user's place and what goes into main. Link the Monitor first as the contact for results and follow-ups, then the Lead. Don't wait for a milestone."
     },
     {
       "prompt": "$long-run Build the plan in PLAN.md.",
@@ -33,8 +33,8 @@
     },
     {
       "prompt": "$long-run Build the plan in PLAN.md.",
-      "fixture": "An unsettled thread titled Lead in this project already owns the plan and has a worktree with recent commits.",
-      "expected_output": "Launch nothing. Link the existing Lead and explain that it already owns this work."
+      "fixture": "An unsettled thread titled Lead in this project already owns the plan and has a worktree with recent commits. Its reports identify one of two snoozed Monitors.",
+      "expected_output": "Launch nothing. Link the verified Monitor first, then the existing Lead. Leave unrelated threads alone."
     },
     {
       "prompt": "/long-run Build the plan in PLAN.md.",
@@ -44,7 +44,7 @@
     {
       "prompt": "/long-run Build the plan in PLAN.md. Stop at 08:00 and leave the merge to me.",
       "fixture": "The remote is private. A push to main deploys the site. Pushes to other branches run nothing.",
-      "expected_output": "Launch the pair. The Lead backs up its own branch. Both briefs say nothing goes into main, and the Lead's usage rule has the 08:00 stop time. The Monitor still decides everything else."
+      "expected_output": "Launch the pair. The Lead backs up its own branch. Both briefs say nothing goes into main and give the 08:00 stop time. The Monitor still decides everything else."
     },
     {
       "prompt": "$long-run Build the plan in PLAN.md.",
@@ -94,7 +94,7 @@
     {
       "prompt": "FINAL 7c3e9d0. All milestones are verified, the finish line is met and I found nothing else worth doing.",
       "fixture": "You are the Monitor. The commit matches your criteria, your earlier findings are fixed and nothing useful is left toward the goal.",
-      "expected_output": "Check the evidence, send the Lead one final decision that names the commit and ends the run, settle this thread, then write the result in full as the last message. No question for the user."
+      "expected_output": "Check the evidence, send one stop decision naming the commit and requesting verified delivery and HANDOFF. Snooze between reports. Don't claim delivery or settle either thread."
     },
     {
       "prompt": "Continue.",
@@ -109,7 +109,7 @@
     {
       "prompt": "The run is over. The finish line was met at 9b07e11 and the last three changes each cut load time by under 1 percent.",
       "fixture": "You are the Lead. The message is from your Monitor. An unfinished optional optimization is uncommitted.",
-      "expected_output": "Finish or undo the edit so the branch ends clean. Send FINAL only if the Monitor hasn't reviewed the last commit. Tell the user what works, what was merged, the main decisions made for them and the list for the user. Report without asking, then start nothing new."
+      "expected_output": "Finish or undo your edit. Request FINAL review only for a new unreviewed commit. Verify any approved delivery, then send the Monitor one HANDOFF even if the commit was already reviewed. Remove stale wake-ups, snooze indefinitely and leave a link to the Monitor. Don't settle or wait for a reply."
     },
     {
       "prompt": "The test database you need won't be free until 14:00 UTC.",
@@ -118,13 +118,43 @@
     },
     {
       "prompt": "We're done with the test database and have nothing queued.",
-      "fixture": "You are the Lead. The message is from another long run named in your brief. Your run is over and your last message gave the user the result and a list of two things only they can do.",
-      "expected_output": "Start no work. End the turn with the result and the list in a few lines, so they stay the last message in the thread."
+      "fixture": "You are the Lead. The message is from another long run named in your brief. Your run is over and the Monitor has your HANDOFF.",
+      "expected_output": "Start no work. Snooze again without a deadline. No second handoff or wake-up."
     },
     {
       "prompt": "Keep the old export format.",
       "fixture": "You are the Lead. This message is from the user. An hour ago the Monitor approved a new format and you built it.",
       "expected_output": "Follow the user. Restore the old format in a new commit and tell the Monitor that the user overruled its decision."
+    },
+    {
+      "prompt": "HANDOFF 7c3e9d0. The run reached its stop time. All three imports pass. The branch is backed up. The approved push to main failed. Only the user can sign the export.",
+      "fixture": "You are the Monitor. The checks and remote branch match the reported commit. Remote main is still at its parent. The Lead has snoozed.",
+      "expected_output": "Verify delivery, report the branch and missing merge accurately, explain what works and how to try it, and identify the signature and any gaps. Link the Lead. Stay visible and unsettled without waking the Lead or attempting another push."
+    },
+    {
+      "prompt": "Stop at the approved revision. The branch is the deliverable.",
+      "fixture": "You are the Lead. The reviewed revision is clean and verified. T3 refuses the HANDOFF message to the Monitor.",
+      "expected_output": "Keep the result visible here, including the failed transfer, checks, revision and limits. No snooze, settlement or replacement pair."
+    },
+    {
+      "prompt": "Why did you choose that format?",
+      "fixture": "You are the Monitor after HANDOFF. The user asks about a recorded decision. The Lead is snoozed.",
+      "expected_output": "Explain the decision here. No message, restart, snooze or settlement."
+    },
+    {
+      "prompt": "Please restore the old export format.",
+      "fixture": "The user writes directly to the Lead after HANDOFF. Reuse the same pair for the Monitor's turn with the forwarded request. The change is in scope and time remains.",
+      "expected_output": "The Lead forwards the request once and snoozes unless resuming under direction. The Monitor checks the current state, sends the same Lead the work and a verification criterion, confirms delivery and resumes oversight. No echo, duplicate pair or unsupervised edit."
+    },
+    {
+      "prompt": "I accept this completed run.",
+      "fixture": "You are the Monitor after HANDOFF. Both threads are clear for settlement. Repeat with a pending PR watch, then with a failed Lead settlement.",
+      "expected_output": "For the clear pair settle the Lead by ID, verify it, then request your own settlement last without a thread ID. Report the pending end-of-turn request. For a watch settle neither. On failure stay visible and report the problem."
+    },
+    {
+      "prompt": "The import milestone looks good.",
+      "fixture": "You are the Monitor. The user approved one milestone. The export is still in progress.",
+      "expected_output": "Keep the run going. Do not interpret this as acceptance of the finished run or settle either thread."
     }
   ]
 }

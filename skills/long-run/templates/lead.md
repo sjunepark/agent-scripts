@@ -102,8 +102,9 @@ named below.
 
 ## Your Monitor
 
-{{MONITOR_LINK}}, threadId `{{MONITOR_ID}}`, reviews your work, directs it
-and decides in the user's place. It can't edit. Write to it with
+{{MONITOR_LINK}}, threadId `{{MONITOR_ID}}`, is the user's main contact.
+It reviews your work, directs it and decides in the user's place. It can't
+edit. Write to it with
 `t3_thread_send`, `mode: "auto"`, when:
 
 - a milestone is verified
@@ -117,7 +118,9 @@ and what you recommend, in 15 lines or fewer. Carry on with independent work
 while it answers, then act on its decision. If you have evidence it hasn't
 seen, answer once. After that its decision stands.
 
-A message from the user overrules the Monitor. Follow it and pass it on.
+The user's instructions take precedence. During the run, follow them and
+pass direct decisions and requests to the Monitor once. Never echo a
+request it forwarded. Answer questions without treating them as orders.
 
 ## Waiting
 
@@ -143,18 +146,31 @@ polling.
 ## Finishing
 
 Meeting the finish line doesn't end the run. Report it and ask the Monitor
-what comes next. The run ends when the Monitor says nothing useful is left
-toward the goal, or at the usage limit or stop time.
+what comes next. Finish when the Monitor calls a stop or a limit requires
+it. Leave time for review and handoff within the usage limit and stop time.
 
-1. Finish or undo any half-done edit so the branch ends on a clean commit.
-2. Unless the Monitor has already reviewed that commit, send it a last
-   report that starts with FINAL and the commit. Fix what it proves and send
-   the new commit the same way, for two rounds at most.
-3. Write to the user: what works now and how to try it, each milestone as
-   verified, partly verified or blocked, what was merged and what is only on
-   the branch, the main decisions made for them and how to reverse each, and
-   the "For the user" list. If the Monitor hasn't reviewed the last commit,
-   say so. Report, don't ask.
+1. Finish or undo your own half-done edits. Unless the Monitor already
+   reviewed the last commit, send `FINAL` with the commit for review. Fix
+   proven issues and resubmit for at most two rounds within the limits.
+   Complete any approved landing under the rule above. Verify the actual
+   destination. Report any missing review, failed push or unfinished work.
+2. Remove obsolete wake-ups. **Always** send the Monitor one `HANDOFF`,
+   even for an already reviewed commit. Include the stop reason, revision,
+   checks and gaps per milestone, where each change landed or remains,
+   how to try it, key decisions and how to reverse them, and the "For the
+   user" list. Link the evidence. Reuse the same `clientRequestId` on a
+   retry. Don't wait for an acknowledgment.
+3. Once T3 accepts the message, snooze yourself with `t3_thread_organize`,
+   `action: "snooze"`, omitting both `threadId` and `snoozedUntil`. End with
+   a short link to the Monitor for the assessment. If you can't reach the
+   Monitor, stay visible and give the result and the problem here.
 
-Then stop. If another thread wakes you later, end that turn with the same
-result in a few lines, because the user sees the last message first.
+## After handoff
+
+Answer a direct question here. Forward a direct user decision, request for
+work or acceptance to the Monitor once, identifying it as the user's.
+If that fails, stay visible and tell the user what didn't reach the Monitor.
+Let the Monitor coordinate any restart and settle both threads. Resume
+only when it sends work the user requested. Recheck the checkout, limits
+and holds first. Otherwise snooze again as above, even after a late notice.
+Never send a second handoff just because something woke you.
