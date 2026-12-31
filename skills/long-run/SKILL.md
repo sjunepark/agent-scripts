@@ -1,6 +1,6 @@
 ---
 name: long-run
-description: "Start long-running development in T3 Code with two threads, a Lead that builds on its own branch and a read-only Monitor that reviews each milestone. Works on Codex or Claude. Add preview to see both briefs without launching. Explicit invocation only."
+description: "Start long-running development in T3 Code with two threads, a Lead that builds on its own branch and a read-only Monitor that reviews the work, directs it and decides in the user's place. Works on Codex or Claude. Add preview to see both briefs without launching. Explicit invocation only."
 disable-model-invocation: true
 ---
 
@@ -8,19 +8,21 @@ disable-model-invocation: true
 
 Start two T3 threads for work that should go on for hours or days without
 the user. The **Lead** builds, tests and commits. The **Monitor** never
-edits. It checks each milestone against its own criteria and recommends
-whether to continue, land or stop.
+edits. It checks each milestone against its own criteria, chooses what comes
+next and decides in the user's place, so the Lead keeps working instead of
+stopping to ask.
 
 Run only on a deliberate `$long-run` or `/long-run`. Ignore quoted commands
 and examples. The command is the user's request for these two top-level
-threads and no others, for work on the Lead's branch and for one-time
-wake-ups the Lead sets on a deadline. It doesn't approve merging,
-publishing, releasing, spending or recurring schedules.
+threads and no others, for work on the Lead's branch, for merges the Monitor
+approves under the landing rule below and for one-time wake-ups the Lead sets
+on a deadline. It doesn't approve publishing, releasing, spending or
+recurring schedules.
 
 **`preview`** and requests for advice stay read-only. Do the checks under
-Prepare, then show the settings, workspace, backup rule and both filled
-briefs. Launch, send and change nothing. A later bare command needs fresh
-checks.
+Prepare, then show the settings, workspace, backup, landing and usage rules
+and both filled briefs. Launch, send and change nothing. A later bare
+command needs fresh checks.
 
 ## Settings
 
@@ -52,7 +54,8 @@ unavailable, stop and name it. Never substitute.
    milestones that are each useful alone. If you can't tell what finished
    means, ask that one question with a suggested answer. If the user says
    the run is open-ended, accept it. Write that as the finish line and have
-   each milestone committed so it can be taken without the rest.
+   each milestone committed so it can be taken without the rest. Put every
+   hold the user has set under `{{LIMITS}}` in both briefs.
 2. **Current owner.** List this project's threads with `t3_thread_list` and
    `settled: false`, following `nextCursor` to the end, and check
    `git worktree list`. Read likely matches. If one already owns this work,
@@ -67,13 +70,20 @@ unavailable, stop and name it. Never substitute.
    that local branch with `startFromOrigin: false`. A worktree leaves out
    uncommitted and ignored files. List any the Lead needs by absolute path,
    as read-only inputs.
-4. **Backup.** The Lead may push its own branch only if
+4. **Backup and landing.** The Lead may push its own branch only if
    `git remote get-url --push --all origin` gives one URL with no credential
    in it, `gh repo view <that URL> --json visibility` says it is private,
    the base has no unpublished commits and no workflow would deploy or
    publish from that push. That URL is `{{PUSH_URL}}`. Otherwise commits stay
-   local. Give the reason in the brief.
-5. **Shared machine.** List running threads across projects the same way, by
+   local. Give the reason in the brief. The Monitor decides what goes into
+   the default branch only if that backup is allowed and a push there
+   wouldn't deploy or publish either. Otherwise nothing is merged, and the
+   same goes for an open-ended run or a user who wants to choose. Give both
+   briefs the matching landing rule.
+5. **Usage.** Unless the user sets a limit or a stop time, the run may use
+   the whole weekly limit and no paid credits. Fill the Lead's usage rule to
+   match.
+6. **Shared machine.** List running threads across projects the same way, by
    title and status only. If other long runs share this machine, link them
    in the Lead's brief.
 
@@ -112,9 +122,12 @@ to the main checkout. Don't wait for the first milestone.
 ## Report
 
 Give both links, the finish line you used, any gap the Monitor found, the
-branch and base, and whether the branch is backed up. Say what you verified
-and what you assumed. If this thread is below full access, say the Lead may
-pause for approvals. If either thread runs on Codex, say that work past the
-weekly limit can use credits the account already has. Tell the user to steer
-in the Lead's thread, that the Lead may set a one-time wake-up when it has
-to wait, and that nothing reaches the default branch until they say so.
+branch and base, whether the branch is backed up, whether the Monitor may
+merge and when the run stops. Say what you verified and what you assumed. If
+this thread is below full access, say the Lead may pause for approvals.
+
+Tell the user that the Monitor decides for them from here and that a message
+from them in either thread overrules it. The Monitor stays under Snoozed
+between reports. If it shows up in their waiting list, its first line says
+what they need to do in person. If the Lead does, the run is over and its
+last message has the result.

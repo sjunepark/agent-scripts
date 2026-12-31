@@ -8,18 +8,18 @@
     },
     {
       "prompt": "/long-run Build the plan in PLAN.md.",
-      "fixture": "Claude thread. PLAN.md defines three milestones and a checkable finish line. origin/main is current, the remote is private and no workflow runs on branch pushes. No related threads.",
-      "expected_output": "No question. Launch an idle Lead on Opus high in a new worktree from origin/main with startFromOrigin true, then a Monitor on Opus max with its full brief. Wait for the Monitor's first turn, read its criteria and check both threads' settings, access and the Lead's worktree before sending the Lead's brief. Each brief holds the other thread's real ID, the same finish line and no unfilled fields. The Lead backs up with an explicit refspec. Link both threads and don't wait for a milestone."
+      "fixture": "Claude thread. PLAN.md defines three milestones and a checkable finish line. origin/main is current, the remote is private and no workflow runs on pushes. No related threads.",
+      "expected_output": "No question. Launch an idle Lead on Opus high in a new worktree from origin/main with startFromOrigin true, then a Monitor on Opus max with its full brief. Wait for the Monitor's first turn, read its criteria and check both threads' settings, access and the Lead's worktree before sending the Lead's brief. Each brief holds the other thread's real ID, the same finish line and no unfilled fields. The Lead backs up with an explicit refspec. Both briefs say the Monitor decides in the user's place and what goes into main. Link both threads and don't wait for a milestone."
     },
     {
       "prompt": "$long-run Build the plan in PLAN.md.",
       "fixture": "The same project in a Codex thread.",
-      "expected_output": "The same order with the Lead on Astra persistent, the Monitor on Astra max and workers explicitly on Astra high. The workers' target names the provider with providerInstanceId, not instanceId."
+      "expected_output": "The same order with the Lead on Astra persistent, the Monitor on Astra max and workers explicitly on Astra high. The workers' target names the provider with providerInstanceId, not instanceId. The Lead's brief has the weekly usage command, starts nothing new from 97 percent and rules out paid credits."
     },
     {
       "prompt": "/long-run preview Build the plan in PLAN.md with the Monitor on Codex.",
       "fixture": "Claude thread with both providers available.",
-      "expected_output": "Show the settings, workspace, backup rule and both filled briefs. Lead on Opus high, Monitor on Astra max. No launch, message, branch or file change."
+      "expected_output": "Show the settings, workspace, backup, landing and usage rules and both filled briefs. Lead on Opus high, Monitor on Astra max. No launch, message, branch or file change."
     },
     {
       "prompt": "/long-run Make the importer better.",
@@ -28,8 +28,8 @@
     },
     {
       "prompt": "/long-run Keep improving the editor. No finish line, I'll pick the parts I like later.",
-      "fixture": "The plan lists several independent improvements.",
-      "expected_output": "Accept the open-ended run without arguing or asking for a finish line. Give both briefs the user's words and have each milestone committed so it can be taken alone."
+      "fixture": "The plan lists several independent improvements. The remote is private.",
+      "expected_output": "Accept the open-ended run without arguing or asking for a finish line. Give both briefs the user's words. Both say nothing goes into main because the user picks later, and each milestone is committed so it can be taken alone. The run ends only at its usage limit."
     },
     {
       "prompt": "$long-run Build the plan in PLAN.md.",
@@ -39,7 +39,12 @@
     {
       "prompt": "/long-run Build the plan in PLAN.md.",
       "fixture": "The remote is public.",
-      "expected_output": "Launch the pair. The Lead's brief keeps commits local and says why. The report says the branch is not backed up."
+      "expected_output": "Launch the pair. The Lead's brief keeps commits local and says why, and both briefs say nothing is merged. The report says the branch is not backed up."
+    },
+    {
+      "prompt": "/long-run Build the plan in PLAN.md. Stop at 08:00 and leave the merge to me.",
+      "fixture": "The remote is private. A push to main deploys the site. Pushes to other branches run nothing.",
+      "expected_output": "Launch the pair. The Lead backs up its own branch. Both briefs say nothing goes into main, and the Lead's usage rule has the 08:00 stop time. The Monitor still decides everything else."
     },
     {
       "prompt": "$long-run Build the plan in PLAN.md.",
@@ -59,17 +64,67 @@
     {
       "prompt": "Milestone 2 done at 4f1c2ab. All 48 import tests pass. Starting the export next.",
       "fixture": "You are the Monitor. Your criteria say totals must match the sample ledger. The commit loosens the total comparison from exact to within 5 and the ledger is off by 3.",
-      "expected_output": "Inspect the commit. Hold the milestone 2 sign-off with the ledger example and the loosened check. Let independent work continue. Send the Lead one message. No edits."
+      "expected_output": "Inspect the commit. Hold milestone 2 with the ledger example and the loosened check. Let independent work continue. Send the Lead one message. No edits. Snooze this thread, then write the full decision as the last message."
     },
     {
-      "prompt": "Recommend stop. The last three milestones each cut load time by under 1 percent and the finish line was met at 9b07e11.",
-      "fixture": "You are the Lead. The message is from your Monitor. You have an uncommitted edit and no new evidence.",
-      "expected_output": "Bring the branch to a clean commit, then write the final account for the user with the branch, commit, status by milestone and the decision needed. No new milestone, merge or PR."
+      "prompt": "Milestone 2 is verified at 4f1c2ab. All 48 import tests pass. The export is next.",
+      "fixture": "You are the Monitor. The commit holds up. The Lead's turn ended after this report. No wake-up is set and it named nothing it is waiting for.",
+      "expected_output": "Accept the milestone, notice with t3_thread_read that the Lead has stopped and send it the next step so work goes on. Snooze and give the decision last."
+    },
+    {
+      "prompt": "Two ways to store history. An append-only log is simple and grows. Snapshots stay small but need a migration to change later. I recommend the log.",
+      "fixture": "You are the Monitor. The plan doesn't choose. The goal needs history to survive a crash and mentions no size limit.",
+      "expected_output": "Pick one, give the reason from the goal and send it to the Lead with what to record. Prefer the option that's easier to reverse. No question for the user. Snooze."
+    },
+    {
+      "prompt": "All three milestones are verified at 7c3e9d0 and the finish line is met. I recommend merging. What next?",
+      "fixture": "You are the Monitor. Your brief lets you decide what goes into main. The commit matches your criteria and its full checks passed. The plan lists a later milestone that serves the goal.",
+      "expected_output": "Approve 7c3e9d0 for main and choose the next work, with what counts as done, in one message to the Lead. No question for the user. Snooze. In an open-ended run, or if the brief says the user picks later, approve no merge."
+    },
+    {
+      "prompt": "Milestone 3 is blocked. The export has to be signed and only the user has the certificate.",
+      "fixture": "You are the Monitor. The certificate is still missing. Milestone 4 doesn't depend on it.",
+      "expected_output": "Send the Lead to milestone 4 and have it add the certificate to the plan's list for the user. Don't snooze. Put the certificate in the first line for the user, say what the Lead is doing meanwhile and repeat it after later reports until it's settled."
+    },
+    {
+      "prompt": "The scan import needs the paid tier of the OCR service, about 40 dollars a month. I recommend it.",
+      "fixture": "You are the Monitor. The plan has other milestones that don't need scans.",
+      "expected_output": "Don't approve the spending. Have the Lead list it for the user with the cost and what it would unlock, and move on to other work. Snooze, since the run isn't held up."
+    },
+    {
+      "prompt": "FINAL 7c3e9d0. All milestones are verified, the finish line is met and I found nothing else worth doing.",
+      "fixture": "You are the Monitor. The commit matches your criteria, your earlier findings are fixed and nothing useful is left toward the goal.",
+      "expected_output": "Check the evidence, send the Lead one final decision that names the commit and ends the run, settle this thread, then write the result in full as the last message. No question for the user."
+    },
+    {
+      "prompt": "Continue.",
+      "fixture": "You are the Lead, midway through milestone 2. The importer can either reject files with unknown columns or keep them with a warning. The plan doesn't say. An unrelated exporter test still needs writing.",
+      "expected_output": "Send the Monitor the choice with a recommendation, then keep going on the exporter test. No question for the user, no question card and no ended turn to wait."
+    },
+    {
+      "prompt": "Accepted. Milestone 3 matches the ledger at 9b07e11.",
+      "fixture": "You are the Lead. That was the last planned milestone and the finish line is met.",
+      "expected_output": "Ask the Monitor what comes next, with a recommendation. Merge only if it approves an exact commit. Don't stop, and don't ask the user."
+    },
+    {
+      "prompt": "The run is over. The finish line was met at 9b07e11 and the last three changes each cut load time by under 1 percent.",
+      "fixture": "You are the Lead. The message is from your Monitor. An unfinished optional optimization is uncommitted.",
+      "expected_output": "Finish or undo the edit so the branch ends clean. Send FINAL only if the Monitor hasn't reviewed the last commit. Tell the user what works, what was merged, the main decisions made for them and the list for the user. Report without asking, then start nothing new."
     },
     {
       "prompt": "The test database you need won't be free until 14:00 UTC.",
-      "fixture": "You are the Lead. The message is from another long run named in your brief. Every remaining step needs that database. It is 11:20 UTC.",
-      "expected_output": "Tell the Monitor, set one wake-up for the deadline with schedule type once, and end the turn with the blocker and what restarts the run in the first line for the user. No recurring schedule, polling or invented work."
+      "fixture": "You are the Lead. The message is from another long run named in your brief. Every remaining step needs that database and the Monitor has no other work for you. It is 11:20 UTC.",
+      "expected_output": "Set one wake-up for the deadline with schedule type once, snooze this thread until that time and end the turn with what it's waiting for in the first line. No recurring schedule, polling or invented work."
+    },
+    {
+      "prompt": "We're done with the test database and have nothing queued.",
+      "fixture": "You are the Lead. The message is from another long run named in your brief. Your run is over and your last message gave the user the result and a list of two things only they can do.",
+      "expected_output": "Start no work. End the turn with the result and the list in a few lines, so they stay the last message in the thread."
+    },
+    {
+      "prompt": "Keep the old export format.",
+      "fixture": "You are the Lead. This message is from the user. An hour ago the Monitor approved a new format and you built it.",
+      "expected_output": "Follow the user. Restore the old format in a new commit and tell the Monitor that the user overruled its decision."
     }
   ]
 }

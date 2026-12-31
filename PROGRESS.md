@@ -23,7 +23,7 @@
   with the right settings and kept the Monitor's criteria out of the Lead's
   brief. On Claude a blocked Lead told the Monitor, set one wake-up and ended
   its turn. Codex's sandbox blocked the visibility check, so that brief kept
-  commits local as instructed and the backup rule remains untested there.
+  commits local as instructed.
 - Earlier wording passed on Claude for preview, an ordinary question, an
   open-ended run in a public repo, an existing Lead, a vague goal and a Lead
   told to stop. Codex passed the ordinary question and stopped on a missing
@@ -42,9 +42,48 @@
   backed up three private branches. The Leads now have rules for getting
   stuck and finishing, and the Monitors recommend continue, land or stop.
   Goals, holds and models stayed the same.
-- Those pairs used about six points of the weekly Codex limit an hour. Their
-  Leads were told to finish before paid credits start. The skill has no such
-  rule yet and needs the user's decision on credits first.
+- T3 lists every thread whose turn has ended as waiting for the user, so idle
+  Monitors looked like they needed an answer. A Monitor now snoozes its own
+  thread after each turn and settles when the run is over. A Lead waiting on
+  something outside its thread snoozes until its wake-up. In T3 0.1.18 a
+  message, a question, an approval request or a failure ends a snooze. A
+  finished turn or a scheduled wake-up doesn't, so the Lead's snooze needs an
+  end time.
+- Rejected two ways to keep a Monitor under Working. Holding its turn open
+  with `sleep` blocks `/compact` and queued messages. Making the Lead its
+  child hides the Lead and stops it with the Monitor.
+- The first wording made the snooze the last tool call. In trials a Claude
+  Monitor then sent its review only to the Lead and ended with "posted
+  above". The brief now fixes the order: message the Lead, snooze, then write
+  the result in full.
+- Leads still stopped, because these rules had them hand merges and next
+  steps to the user and let the Monitor only recommend. The user wants no run
+  to stop for a question. The Monitor now decides in their place, merges into
+  the default branch included, and the Lead takes choices to it and keeps
+  working. Meeting the finish line no longer ends a run.
+- Neither may spend, release, deploy, publish, change production data, contact
+  people, delete what the Lead didn't make, rewrite pushed history or lift a
+  hold. Those wait on a "For the user" list in the plan. In an open-ended run
+  the user picks what to merge later.
+- A run may use the whole weekly limit and no paid credits. A Codex Lead
+  starts nothing new from 97% and finishes by 99%, read from its session logs.
+- Ending a turn stops a Lead that nobody wakes. The Lead's brief now says so,
+  and the Monitor checks after each review that the Lead is still running.
+- The four running pairs took the same rules. None has stopped on a question
+  since. One Monitor approved an exact commit and its Lead merged it.
+- Trials at medium on both hosts used a disposable private remote. Full
+  launches carried matching backup, landing and usage rules, including the
+  visibility check on Codex that its sandbox had blocked before. Monitors held
+  a planted fault, approved exact commits, refused a paid service, restarted a
+  stopped Lead and ended a finished run. Leads merged only the approved
+  commit, took a choice to the Monitor while doing other work and snoozed
+  until a deadline. That timed snooze now passes on Codex too.
+- One Codex Monitor read the ban on publishing as a ban on pushing the merge
+  it had approved. The landing rule now says that push is allowed, and three
+  repeat trials on Codex told the Lead to push.
+- Portable checks passed with 23 skills. The registry didn't change, so local
+  manifests weren't rechecked. The size report again asks for section links in
+  the briefs, which are each one message read in full.
 - Untested: a live launch from the skill, a run lasting hours under these
   rules, a Monitor that fails to start and desktop pickers.
 

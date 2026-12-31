@@ -10,7 +10,7 @@ handles the work and verifies the result. No workflow command is needed.
 | [Where do I start?](#starting-work) | Say what should work, how to tell and where to stop. Use the mini for development. [Reconnect from the MacBook](#changing-machines). |
 | [Continue, delegate, fork or start fresh?](#which-thread) | Keep the owner for the same result. Let it choose with [`$proceed`](#let-the-owner-choose) in `dev`. Use `/side` for a question, a fork for an alternative and a new thread for independent delivery. |
 | [What if tasks overlap?](#when-threads-overlap) | Let the owner check [Lineage and shared resources](#finding-related-work). Isolate writers. Ask for `$coordinate preview` only when several owners need untangling. |
-| [Can it build for days without me?](#long-runs) | Use `$long-run` with a goal and what finished means. A Lead builds on its own branch and a Monitor checks each milestone. Nothing lands until I say so. |
+| [Can it build for days without me?](#long-runs) | Use `$long-run` with a goal and what finished means. A Lead builds on its own branch. A Monitor checks each milestone and decides for me, so they don't stop to ask. |
 | [How do I know it worked?](#reviewing-the-result) | Look for an example checked on the actual artifact, any gap and [how far it went](#how-far-should-it-go). A local fix can be complete. A rollout needs evidence at the destination. |
 | [Finish or resume later?](#when-i-come-back) | Settle finished work. Snooze after arranging a return. Continue when clear, or use `$catch-up preview` for a read-only decision. Plain `$catch-up` can settle a verified DROP. |
 | [What changes for CPA work?](#engagement-work) | Use Windows for Office and engagement files. Keep sources and decisions inside the engagement, reconcile the saved output and retain sign-off. |
@@ -375,9 +375,10 @@ of a message in Claude Code. I give the goal and what finished means.
 > the same note on two disconnected devices, reconnect and lose nothing.
 
 The **Lead** builds, tests and commits on its own branch and worktree. The
-**Monitor** writes down what it would accept before any work exists, then
-checks each milestone and recommends continue, land or stop. It never edits
-and wakes only when the Lead reports or I write to it.
+**Monitor** writes down what it would accept before any work exists. Then it
+checks each milestone, chooses what comes next and decides for me, so the
+Lead doesn't stop to ask. It never edits and wakes only when the Lead or I
+write to it.
 
 | Role | Codex | Claude |
 | --- | --- | --- |
@@ -390,18 +391,26 @@ the Monitor on Claude”, so a different model checks the work.
 
 - Starting takes a few minutes. The Lead waits until the Monitor has set its
   criteria and looked for gaps in my finish line.
-- I steer in the Lead's thread. When I like the result, I tell the Lead
-  what to land. Until then it stays on its branch.
-- In a private repo the Lead pushes that branch as a backup. In a public
-  repo the commits stay on that machine.
-- If the Lead has to wait with nothing else to do, it tells me what it's
-  waiting for and sets a one-time wake-up in T3, so it can't stall quietly.
-- A finish line keeps the Lead from polishing one corner. If I want an
-  open-ended run and plan to pick the good parts later, I say so.
-- Runs on one machine compete for builds and tests. Runs on one provider
-  share its usage limit. I start the next when one finishes.
-- Past the weekly limit, Codex can [use credits I already have](https://help.openai.com/en/articles/12642688)
-  without asking. I check my usage before a long run on Codex.
+- The Monitor settles the approach, whether a milestone passes, what to drop
+  and what comes next. If I write to either thread, that overrules it.
+- In a private repo the Lead pushes its branch as a backup, and the Monitor
+  decides what gets merged into `main` if a push there doesn't deploy or
+  publish anything. To choose myself, I say so when I start. In a public
+  repo the commits stay on that machine and nothing is merged.
+- Neither can spend money, release, publish, contact anyone, delete what the
+  Lead didn't make or lift a hold I set. Those go on a “For the user” list
+  in the plan, with anything I have to do in person, and the work moves on.
+- If the Monitor is in my waiting list, its first line says what I have to do
+  in person. If the Lead is, the run is over and its last message has the
+  result. Otherwise the Monitor stays under Snoozed between reports.
+- The run goes on past the finish line while the Monitor finds work worth
+  doing for the goal. For an open-ended run I say that I'll pick the good
+  parts later. Then nothing is merged and it stops only at the usage limit.
+- On Codex the Lead starts nothing new from 97% of the weekly limit and
+  finishes by 99%, because work past the limit can [use credits I already have](https://help.openai.com/en/articles/12642688)
+  without asking. I can give another limit or a stop time instead.
+- Runs on one machine compete for builds and tests, and runs on one provider
+  share its limit.
 - `$long-run preview` shows both briefs and starts nothing.
 
 ### What am I waiting for?
@@ -726,7 +735,7 @@ Check its installed skill version before relying on it.
 | Need | What to reach for |
 | --- | --- |
 | Resume, choose a model, tidy the inbox | [`proceed`](#let-the-owner-choose) to continue, `catch-up` to decide whether work remains, `which-model` for a reusable prompt, `rename-threads preview` before a naming pass. All manual. |
-| Keep building for hours or days | Manual [`long-run`](#long-runs) starts a Lead and a read-only Monitor. Add `preview` to read both briefs first. |
+| Keep building for hours or days | Manual [`long-run`](#long-runs) starts a Lead and a read-only Monitor that decides for me. Add `preview` to read both briefs first. |
 | Understand or change code | `explore-repo` for upstream source, `modern-go` or `modern-rust` for version constraints. Ask directly for a local comparison. |
 | Decide what to delegate | Manual [`agent-readiness`](#can-a-fresh-session-run-this-project) chooses useful isolated checks. Add `inspect` for a read-only review. |
 | Review open threads | Manual [`coordinate`](#review-unsettled-threads) recommends cleanup. With [an explicit task](#when-threads-overlap) it can contact affected owners. |

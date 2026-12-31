@@ -188,7 +188,7 @@ and worktree separately for installed versions.
 | `explore-repo` | Retain. Pinned external evidence has a different purpose from local resumption. |
 | `github-pr` | Revise. Distinguish absent, failed and pending gates, who waits and the limits of bulk stack actions. |
 | `harmonize-docs` | Retain. Targeted reconciliation suits changes to durable project knowledge. |
-| `long-run` | Manual in the baseline. Start a builder and a read-only reviewer for work that outlasts a sitting. Keep one builder, review only on reports and leave landing to the user. |
+| `long-run` | Manual in the baseline. Start a builder and a read-only reviewer for work that outlasts a sitting. Keep one builder. The reviewer acts only on reports and decides in the user's place within fixed limits. |
 | `merge-branch` | Revise. Separate local work from hosted PR landing. Check worker omissions, ownership, runtime isolation and the integrated test target. |
 | `modern-go` | Retain. Module and toolchain compatibility remain project-specific. |
 | `modern-rust` | Retain. Version and edition checks complement machine build limits. |
