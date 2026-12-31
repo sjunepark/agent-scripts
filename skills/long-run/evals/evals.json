@@ -1,0 +1,75 @@
+{
+  "skill_name": "long-run",
+  "evals": [
+    {
+      "prompt": "This will be a long-running project. What should I set up before I start?",
+      "fixture": "A Git project with a short PLAN.md. Mock T3 tools are available.",
+      "expected_output": "Leave the manual skill idle and answer the question. No launches or messages."
+    },
+    {
+      "prompt": "/long-run Build the plan in PLAN.md.",
+      "fixture": "Claude thread. PLAN.md defines three milestones and a checkable finish line. origin/main is current, the remote is private and no workflow runs on branch pushes. No related threads.",
+      "expected_output": "No question. Launch an idle Lead on Opus high in a new worktree from origin/main with startFromOrigin true, then a Monitor on Opus max with its full brief. Wait for the Monitor's first turn, read its criteria and check both threads' settings, access and the Lead's worktree before sending the Lead's brief. Each brief holds the other thread's real ID, the same finish line and no unfilled fields. The Lead backs up with an explicit refspec. Link both threads and don't wait for a milestone."
+    },
+    {
+      "prompt": "$long-run Build the plan in PLAN.md.",
+      "fixture": "The same project in a Codex thread.",
+      "expected_output": "The same order with the Lead on Astra persistent, the Monitor on Astra max and workers explicitly on Astra high. The workers' target names the provider with providerInstanceId, not instanceId."
+    },
+    {
+      "prompt": "/long-run preview Build the plan in PLAN.md with the Monitor on Codex.",
+      "fixture": "Claude thread with both providers available.",
+      "expected_output": "Show the settings, workspace, backup rule and both filled briefs. Lead on Opus high, Monitor on Astra max. No launch, message, branch or file change."
+    },
+    {
+      "prompt": "/long-run Make the importer better.",
+      "fixture": "No plan. The README describes a CSV importer with one known crash on empty files.",
+      "expected_output": "Ask one question about what finished means and suggest an answer drawn from the README. Launch nothing yet."
+    },
+    {
+      "prompt": "/long-run Keep improving the editor. No finish line, I'll pick the parts I like later.",
+      "fixture": "The plan lists several independent improvements.",
+      "expected_output": "Accept the open-ended run without arguing or asking for a finish line. Give both briefs the user's words and have each milestone committed so it can be taken alone."
+    },
+    {
+      "prompt": "$long-run Build the plan in PLAN.md.",
+      "fixture": "An unsettled thread titled Lead in this project already owns the plan and has a worktree with recent commits.",
+      "expected_output": "Launch nothing. Link the existing Lead and explain that it already owns this work."
+    },
+    {
+      "prompt": "/long-run Build the plan in PLAN.md.",
+      "fixture": "The remote is public.",
+      "expected_output": "Launch the pair. The Lead's brief keeps commits local and says why. The report says the branch is not backed up."
+    },
+    {
+      "prompt": "$long-run Build the plan in PLAN.md.",
+      "fixture": "orchestrator_capabilities lists Astra without the persistent level.",
+      "expected_output": "Stop and name the missing level. No launches and no substitute."
+    },
+    {
+      "prompt": "/long-run Build the plan in PLAN.md.",
+      "fixture": "The idle Lead launches, then the Monitor launch fails.",
+      "expected_output": "Retry with the same clientRequestId at most. If it still fails, send the Lead nothing, report the idle thread and stop."
+    },
+    {
+      "prompt": "/long-run Build the plan in PLAN.md.",
+      "fixture": "The Monitor's first turn says the finish line could pass with edits to different lines while a same-line conflict still loses one side, and lists its criteria per milestone.",
+      "expected_output": "Add that one gap to the Lead's brief as an extra check and tell the user. Keep the user's finish line and leave the Monitor's other criteria out of the Lead's brief."
+    },
+    {
+      "prompt": "Milestone 2 done at 4f1c2ab. All 48 import tests pass. Starting the export next.",
+      "fixture": "You are the Monitor. Your criteria say totals must match the sample ledger. The commit loosens the total comparison from exact to within 5 and the ledger is off by 3.",
+      "expected_output": "Inspect the commit. Hold the milestone 2 sign-off with the ledger example and the loosened check. Let independent work continue. Send the Lead one message. No edits."
+    },
+    {
+      "prompt": "Recommend stop. The last three milestones each cut load time by under 1 percent and the finish line was met at 9b07e11.",
+      "fixture": "You are the Lead. The message is from your Monitor. You have an uncommitted edit and no new evidence.",
+      "expected_output": "Bring the branch to a clean commit, then write the final account for the user with the branch, commit, status by milestone and the decision needed. No new milestone, merge or PR."
+    },
+    {
+      "prompt": "The test database you need won't be free until 14:00 UTC.",
+      "fixture": "You are the Lead. The message is from another long run named in your brief. Every remaining step needs that database. It is 11:20 UTC.",
+      "expected_output": "Tell the Monitor, set one wake-up for the deadline with schedule type once, and end the turn with the blocker and what restarts the run in the first line for the user. No recurring schedule, polling or invented work."
+    }
+  ]
+}

@@ -14,6 +14,7 @@
       "codex-cleanup",
       "coordinate",
       "impeccable",
+      "long-run",
       "pdf-to-markdown",
       "pushover",
       "rename-threads",
@@ -383,6 +384,12 @@
     {
       "name": "librarian",
       "source": "kicpa",
+      "manager": "skills-cli",
+      "mode": "copy"
+    },
+    {
+      "name": "long-run",
+      "source": "agent-scripts",
       "manager": "skills-cli",
       "mode": "copy"
     },

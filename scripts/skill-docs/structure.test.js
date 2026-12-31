@@ -7,7 +7,7 @@ const { spawnSync } = require("node:child_process");
 const test = require("node:test");
 const { splitEntry } = require("./size");
 
-for (const name of ["agent-readiness", "catch-up"]) {
+for (const name of ["agent-readiness", "catch-up", "long-run"]) {
   test(`${name} requires explicit invocation in both hosts`, () => {
     const dir = path.resolve(__dirname, "../../skills", name);
     const entry = splitEntry(fs.readFileSync(path.join(dir, "SKILL.md"), "utf8"));

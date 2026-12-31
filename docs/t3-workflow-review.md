@@ -174,7 +174,7 @@ the registry and resolver, both marketplaces, hook behavior, installation,
 validation and release paths. Unrelated Go and packaging code received a
 structural review only.
 
-The original table covered 17 skills. The current inventory includes 21.
+The original table covered 17 skills. The current inventory includes 23.
 Decisions describe source direction. Check each machine
 and worktree separately for installed versions.
 
@@ -188,6 +188,7 @@ and worktree separately for installed versions.
 | `explore-repo` | Retain. Pinned external evidence has a different purpose from local resumption. |
 | `github-pr` | Revise. Distinguish absent, failed and pending gates, who waits and the limits of bulk stack actions. |
 | `harmonize-docs` | Retain. Targeted reconciliation suits changes to durable project knowledge. |
+| `long-run` | Manual in the baseline. Start a builder and a read-only reviewer for work that outlasts a sitting. Keep one builder, review only on reports and leave landing to the user. |
 | `merge-branch` | Revise. Separate local work from hosted PR landing. Check worker omissions, ownership, runtime isolation and the integrated test target. |
 | `modern-go` | Retain. Module and toolchain compatibility remain project-specific. |
 | `modern-rust` | Retain. Version and edition checks complement machine build limits. |
@@ -199,6 +200,7 @@ and worktree separately for installed versions.
 | `storage-cleanup` | Retain. Group Mac approval after separate previews. Preserve recoverability and active builds. |
 | `t3-settings-sync` | Retain as catalog-only. A selective settings merge is independent of thread moves. |
 | `teach-project` | Retain. A lesson tied to a revision has a longer life than a catch-up. |
+| `tone` | Manual in `kicpa`. Korean workpaper styles are independent of T3. |
 | `which-model` | Revise. Use the picker for simple changes. Respect model constraints, worktrees and dirty inputs on an approved launch. |
 | `windows-cleanup` | Retain. Performance diagnosis has a separate scope from freeing storage. |
 

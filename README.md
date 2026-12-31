@@ -88,6 +88,14 @@ unsettled thread in the project.
 Approve actions separately. With an explicit work request the skill can
 coordinate dependencies. Add `preview` to keep that request read-only.
 
+Use [`$long-run`](skills/long-run/SKILL.md) in Codex or `/long-run` in
+Claude Code to start development that should continue for hours or days.
+It opens two T3 threads. The Lead builds on its own branch and the Monitor
+checks each milestone without editing. Nothing reaches `main` until you say
+so. Add `preview` to read both briefs before anything starts. The global
+baseline installs it for both apps. See [long runs](docs/t3-code-playbook.md#long-runs)
+for the models and what to expect.
+
 Use [`$agent-readiness`](skills/agent-readiness/SKILL.md) in Codex or
 `/agent-readiness` in Claude Code to see what a fresh agent can do in a
 project and where it would need help. This manual skill in `dev` inspects

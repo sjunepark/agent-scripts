@@ -1,3 +1,43 @@
+# Start long runs with a Lead and a Monitor (2026-12-31)
+
+- Added manual [long-run](skills/long-run/SKILL.md) for both hosts. It opens
+  two T3 threads. The Lead builds on its own branch and worktree, at
+  Persistent on Codex and High on Claude. The Monitor reviews each milestone
+  at Max on either host and never edits. The builder is called Lead because
+  Persistent is also a Codex reasoning level. The
+  [playbook](docs/t3-code-playbook.md#long-runs) covers everyday use.
+- It's in the global baseline because long runs often start in projects
+  without a manifest, where a `dev` copy would be missing.
+- The Lead is created idle. The Monitor sets its criteria first, and only a
+  gap in the finish line reaches the Lead's brief. T3 0.1.18's source at
+  `54edf6a` holds messages until the new worktree is ready and refuses them
+  if it can't be made, so the Lead can't start in the main checkout.
+- The Lead backs up only its own branch, and only to an address confirmed
+  private. Every push names the address and branch because T3's new branches
+  track the default branch. In a public repo the commits stay local.
+- A Lead with nothing left to do names the blocker to the user and sets a
+  one-time wake-up. The command covers those and no recurring schedule.
+- Mac trials used disposable repos and a mock T3 server that recorded calls.
+  Claude Code 2.1.358 (Opus 5.6) and Codex CLI 0.180.0 (Astra) ran at medium.
+  On entry SHA-256 prefix `fd4059951166`, both launched in the right order
+  with the right settings and kept the Monitor's criteria out of the Lead's
+  brief. On Claude a blocked Lead told the Monitor, set one wake-up and ended
+  its turn. Codex's sandbox blocked the visibility check, so that brief kept
+  commits local as instructed and the backup rule remains untested there.
+- Earlier wording passed on Claude for preview, an ordinary question, an
+  open-ended run in a public repo, an existing Lead, a vague goal and a Lead
+  told to stop. Codex passed the ordinary question and stopped on a missing
+  level. The Monitor caught a planted lost edit and a loosened test on both.
+- Two independent Codex reviews found 16 defects. Fixed 15. Kept a plain push
+  for creating the branch instead of `--force-with-lease`, since unattended
+  work shouldn't carry a force option.
+- Validation passed for 23 skills and 28 local manifests. The size report
+  asks for section links in the Lead brief. It is one message, read in full,
+  so it has none.
+- Untested: a live T3 launch, the Max and Persistent levels, a run lasting
+  hours, a Monitor that fails to start, desktop pickers and other machines.
+  Not published or installed. The user reviews it first.
+
 # Review unsettled T3 threads (2026-12-28)
 
 - [Cases 26-29](skills/coordinate/evals/evals.json) cover related finished

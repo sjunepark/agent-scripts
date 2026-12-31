@@ -1,0 +1,6 @@
+interface:
+  display_name: "Long Run"
+  short_description: "Start a Lead and a Monitor for long development"
+  default_prompt: "Use $long-run to start a Lead and a Monitor for this project's plan. Tell me the finish line you used."
+policy:
+  allow_implicit_invocation: false

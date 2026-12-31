@@ -54,6 +54,7 @@ test("version 5 resolves one fixed global baseline with target exceptions", () =
       "codex-cleanup",
       "coordinate",
       "impeccable",
+      "long-run",
       "pdf-to-markdown",
       "pushover",
       "rename-threads",

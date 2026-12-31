@@ -85,6 +85,11 @@ for both apps. Sync globally on each machine before syncing projects that
 use `dev`. Project sync quarantines the redundant local copies. Review
 history stays on each machine across the move.
 
+The baseline installs [long-run](../skills/long-run/SKILL.md) for both apps.
+Long runs often start in projects without a manifest, where a `dev` copy
+would be missing. It requires explicit invocation and needs T3 Code. Keep
+it out of project profiles and direct lists.
+
 The baseline also installs [aitasks](https://github.com/cpaikr/aitasks), which
 reads figures from a Windows tray app. The set stays the same on every machine,
 so other systems receive the skill too, but its command works only on Windows.
