@@ -1,28 +1,23 @@
 # My T3 Code playbook
 
-**Keep one thread responsible for the result.** Use the Mac mini for
-development and Windows for engagement files and Office. On the MacBook,
-reconnect to the mini by default.
+**Describe the outcome in one thread.** Its owner checks for conflicts,
+handles the work and verifies the result. No workflow command is needed.
 
 ## In 30 seconds
 
-| What needs my attention? | My move |
+| My question | What to do |
 | --- | --- |
-| [New task](#starting-work) | Say what should work, how to tell and where to stop. |
-| [Same outcome](#which-thread) | Continue the owner with [`$proceed`](#let-the-owner-choose). Ask a side question with `/side`. Delegate a piece the owner should finish. |
-| [Two writers](#several-tasks-in-one-repo) | Separate worktrees and mutable resources. Pick who updates the destination next. |
-| [Old or duplicate threads](#review-unsettled-threads) | Use `$coordinate` for a read-only cleanup review of this project. |
-| [Possible overlap](#when-threads-overlap) | Let the agents check. Use `$coordinate preview` with a task to see dependencies before anyone is contacted. |
-| [Several related outcomes](#when-a-coordinator-earns-its-place) | Give one owner the shared decisions and a finish line. |
-| [Ready for review](#reviewing-the-result) | Inspect the most consequential behavior and the gaps. |
-| [Ready to land](#how-far-should-it-go) | Authorize a tested direct push when safe. Use a PR for material risk, collaboration or required checks. |
-| [Returning](#when-i-come-back) | Continue if clear. Otherwise ask whether the work still matters. Settle when the agreed endpoint is verified. |
-| [Different computer](#changing-machines) | Reconnect first. Move execution only if the task needs it. |
-| [Engagement](#engagement-work) | Trace the current source, check the saved deliverable and retain sign-off. |
+| [Where do I start?](#starting-work) | Say what should work, how to tell and where to stop. Use the mini for development. [Reconnect from the MacBook](#changing-machines). |
+| [Continue, delegate, fork or start fresh?](#which-thread) | Keep the owner for the same result. Let it choose with [`$proceed`](#let-the-owner-choose) in `dev`. Use `/side` for a question, a fork for an alternative and a new thread for independent delivery. |
+| [What if tasks overlap?](#when-threads-overlap) | Let the owner check [Lineage and shared resources](#finding-related-work). Isolate writers. Ask for `$coordinate preview` only when several owners need untangling. |
+| [How do I know it worked?](#reviewing-the-result) | Look for an example checked on the actual artifact, any gap and [how far it went](#how-far-should-it-go). A local fix can be complete. A rollout needs evidence at the destination. |
+| [Finish or resume later?](#when-i-come-back) | Settle finished work. Snooze after arranging a return. Continue when clear, or use `$catch-up preview` for a read-only decision. Plain `$catch-up` can settle a verified DROP. |
+| [What changes for CPA work?](#engagement-work) | Use Windows for Office and engagement files. Keep sources and decisions inside the engagement, reconcile the saved output and retain sign-off. |
 
-[Prepare a project](#can-a-fresh-session-run-this-project) ·
-[Skill shortcuts](#skill-shortcuts) · [Troubleshooting](#when-to-step-in) ·
-[Improve the workflow](#when-i-keep-correcting-the-same-thing)
+[Review unsettled threads](#review-unsettled-threads) with `$coordinate` (read-only) ·
+[Pulse](#what-pulse-can-tell-me) · [Waiting](#what-am-i-waiting-for) ·
+[Project setup](#can-a-fresh-session-run-this-project) ·
+[Skill shortcuts](#skill-shortcuts) · [Troubleshooting](#when-to-step-in)
 
 ## Starting work
 
@@ -66,11 +61,24 @@ If a choice affects every downstream task, decide it first. A side chat
 doesn't pause the main thread. Tell the owner immediately if it needs to
 hold work. Use a small experiment when the answer depends on behavior.
 
+Use **Steer** for a correction during work when supported. **Queue** leaves
+it for the next turn. A stopped run or server restart can leave messages
+paused. Check the queue before sending again. If the owner is waiting on
+a question card, answer the card. From a side chat I can ask the agent to
+relay my answer to that pending question. A permission request still
+needs my approval in T3.
+
 For an experiment, fork at the undecided point and give it a way to end.
 For example, ask whether a streaming parser reduces peak memory on the same
 large input while preserving every output row. Prototype in a free worktree.
 Bring the measurement back to the owner. Settle the experiment once the
 decision is made and account for any unpublished work before cleanup.
+
+If the fork is still in the shared project checkout, I can say “Move this
+thread to a new worktree from the agreed commit before editing.” The agent
+can check `t3_worktree_status` and use `t3_worktree_handoff` to continue
+the same thread there. Check the base, setup and resumed turn. Setup can
+be skipped or fail. Assume dirty files stayed behind until verified.
 
 ### Let the owner choose
 
@@ -98,6 +106,26 @@ manual can ship independently.” T3 requires a request for a new thread.
 Without one the agent can prepare the brief and ask for that permission.
 Use [catch-up](#when-i-come-back) to decide whether the task is still
 needed and [coordinate](#when-threads-overlap) for several owners.
+
+### Finding related work
+
+On desktop or web open **Thread details**. **Lineage** shows the immediate
+parent, forks, agents and context transfers. Check **Side chats** separately.
+The **Subagents** panel helps follow active work. A provider-native agent
+is read-only here. Send corrections through its parent. A T3 delegate has
+its own composer, but keep shared decisions with the owner.
+
+| What I see | What to check |
+| --- | --- |
+| A fork of my feature | It can still share the original checkout. **Merge back** passes context to the direct parent's next turn. The parent must be idle with an empty queue and no pending merge from another fork. Use Git for code and verify it separately. |
+| A side chat with a useful answer | Return the decision explicitly. Closing the panel doesn't tell the owner. A side chat shares the folder and permissions, so keep it read-only for questions. |
+| A thread group, linked PR or `@thread` | These help me find work. Check who agreed to write, which checkout they have and who will integrate. |
+| An unrelated thread touching the same schema, service or build machine | Agree on the shared change or reserve an exclusive window. This dependency can cross projects and have no family connection. |
+
+For example, give one owner the dashboard and two export formats if all
+three must agree on the same filter. It can delegate both exports. A
+separate database migration may affect all three even if it appears
+nowhere in Lineage. Have the two owners agree on a sample row first.
 
 ## Several tasks in one repo
 
@@ -153,9 +181,10 @@ With my global instructions, agents check project thread metadata and
 relevant worktrees when starting or resuming substantial changes, when
 unexpected edits appear and before changing shared interfaces, integrating
 or delivering. Routine follow-ups and explanations skip this. Agents read
-only likely overlaps. The exporter can ask the dashboard owner whether
-“filtered rows” includes every page, agree on an example and keep working
-on formatting. Login can proceed independently.
+only likely overlaps. Delegates reuse their parent's checks, verify the
+assigned target and flag surprises back to that parent. The export owner
+can ask the dashboard owner whether “filtered rows” includes every page,
+agree on an example and keep working on formatting. Login can proceed independently.
 
 **Give an explicit task to coordinate active work.** The whole prompt
 matters. Use `preview` to keep even an action request read-only.
@@ -170,7 +199,8 @@ matters. Use `preview` to keep even an action request read-only.
 If a message is queued, the old owner may still be delivering. Wait for
 confirmation and check the actual queue before switching owners. If a
 project, machine or provider can't see the other work, treat the answer
-as partial. A quiet check can't guarantee exclusive access. Keep separate
+as partial. Even a complete project listing omits side chats and Workflow
+steps. A quiet check can't guarantee exclusive access. Keep separate
 worktrees even when the agents agree.
 
 **Check who can move next.** Suppose two threads are updating the same
@@ -327,12 +357,66 @@ scheduled status checks and duplicate dashboards.
 > on hold. No periodic reports.
 
 Optional **Settings > Labs > Thread groups** keeps related top-level work
-together across projects. Enable it on each participating machine if useful.
-Look under the parent for delegates and side chats. Groups provide visibility
-only. They don't control who writes. Without groups, pin the owner during
-the campaign and reference the other threads.
+together across projects. Forks and newly launched threads can join
+automatically. Delegates, side chats and Workflow steps stay separate.
+Group actions can snooze or settle several threads. Check the affected
+rows first. For an inbox that separates running work, leave groups off
+and pin sparingly. Pinned and grouped threads stay in place. The Boring
+sidebar also disables [Working](https://t3.codes/docs/thread-sidebar).
+
+### What am I waiting for?
+
+| I need | How to know it's ready |
+| --- | --- |
+| One particular run | Give the owner that run. Check whether it succeeded, failed or stopped. A newer turn may be doing different work. |
+| Work the owner delegated | Use its completion notice. If the final answer depends on background work, check the owner's eventual result. A long-lived preview server can stay up. |
+| A decision or a verified milestone | Ask the responsible owner to return the decision or proof. Verify the named artifact on the intended machine. |
+| Required PR checks or reviews | Leave one parent watching the PR. Look at the actual gates on the current revision before landing. |
+
+> Continue once revision B is installed and verified on both machines.
+> Have the rollout owner return the installed version and exceptions per
+> machine. If only one reports back, keep the other on hold and tell me
+> which verification is missing.
+
+A publication report answers a different question from an installation
+report. If this becomes a recurring multi-stage process with stable checks
+and approvals, consider **Workflows** in Labs. For a single thread with
+measurable criteria, a supported provider's `/goal` can continue across
+turns. Check for an active turn first, since setting a goal can interrupt it.
+Neither choice grants delivery permission.
+
+### What Pulse can tell me
+
+Use T3 Code's own **Working** section and notifications day to day.
+[T3 Pulse](https://github.com/cpaikr/t3kit/tree/main/pulse) is useful when
+I'm in another app and want a persistent local panel with direct links,
+including side chats. It reads this machine's metadata. Other machines,
+hidden work and some requests can be missing. A reply I visited can still
+leave a task unfinished. Check the owner in T3 for the current decision
+and the actual artifact for completion.
+
+In builds with split counts, `T3  2 · 5` means two requests and five
+items to review. A lone number counts requests. Check the menu labels on
+older builds. Turn on **Hide names** before sharing the screen. This
+affects Pulse only. Keep one routine alert channel. Reserve `pushover`
+for an explicitly requested phone alert with a safe description.
+
+Pulse never tells agents to wait, sends answers or changes the inbox.
+Use `$catch-up` for one interrupted task and `$coordinate preview` for
+overlap between owners. I don't need to register dependencies in Pulse.
 
 ## Reviewing the result
+
+The owner should tell me what changed, what passed on which version and
+what remains. If another step is needed, name who owns it and what
+unblocks it. A short answer is enough.
+
+> Fixed locally. I reopened the empty export and found all six headers.
+> The populated example still matches. Nothing was pushed.
+
+> Both installed copies match the published revision on the mini. A fresh
+> Codex session found it. Claude discovery is still unverified. I’ll check
+> that host when it reconnects.
 
 Start with the change I'd have the hardest time detecting or undoing.
 Ask to see the behavior, what was checked on which version, any omissions
@@ -434,13 +518,19 @@ can mark a result delivered. An empty listing alone proves little.
 > sample is local only. Export owner to verify that sample when Windows
 > reconnects. Release on hold.
 
-Use **Working** for background tasks. Keep the owning thread watching a
-pending PR until it can act or hand back. **Snooze** defers attention while
-work continues. **Stop** interrupts work and delegated children. Check what
-they left. **Settle** when done for now and verified against the requested
-endpoint. It stays searchable and a message reopens it, but settling stops
-PR watches. **Archive** removes it from normal search and blocks new messages
-and scheduled sends. None proves that a branch is safe to delete.
+**Snooze** defers attention while work continues. Timed or indefinite
+snoozes can end early for a new question, approval, error or message.
+Another thread finishing won't wake this one by itself. Arrange the
+return message first or choose a time to check back. **Stop** interrupts
+work and delegated children. Check what they left.
+
+**Settle** after verifying the requested endpoint. It stays searchable and
+a message reopens it. Settlement can also happen automatically after
+inactivity or PR closure. Check **Settings > Threads** and the thread's
+**Auto-settle behavior** for a long-lived owner. Settlement can stop PR
+watches and trigger project cleanup actions. **Archive** hides the thread
+from normal search and blocks new messages and scheduled sends. Neither
+state proves a branch is safe to delete.
 
 ## Changing machines
 
@@ -457,7 +547,9 @@ and scheduled sends. None proves that a branch is safe to delete.
 
 On arrival, follow the moved copy and check the new worktree, head, dirty
 files and prerequisites. A busy branch can leave a detached head. Ignored
-fixtures, running services and schedules need separate handling. Check LFS,
+fixtures, child conversations, running services and schedules stay on
+the source. Preserve needed reports in the owner before moving. Check
+the move report for unpushed child branches under `t3code/moved/`. Check LFS,
 submodules and size limits before a large move. Verify any approved Git
 handoff at the destination before retiring the source. Moving never implies
 permission to push. Keep ordinary non-Git engagement folders on Windows.
@@ -470,6 +562,13 @@ attachments omitted. Use `@` for a linked reference. Dragging from an unlinked e
 attach a transcript. Keep engagement context within its approved boundary.
 
 ## Can a fresh session run this project?
+
+For repeated checks look in **Settings > Projects > Actions**. Import the
+[project actions](https://t3.codes/docs/t3-json) you want from `t3.json`.
+Agent-scripts offers catalog and portable checks. T3Kit offers Pulse tests,
+formatting, Clippy and an isolated macOS package check. Run them on demand.
+These definitions leave startup, settlement and installed skills alone.
+See each project's setup instructions for prerequisites.
 
 Try this when adopting a repo, adding a second writer, revisiting the build
 or answering the same setup question again. Start a fresh session. In a
@@ -571,18 +670,27 @@ separate from conclusions that need the missing source.
 
 In T3 type `$` for the selected provider and environment. In Codex use
 `$name`, in Claude Code `/name`. Manual skills need explicit invocation.
-If one is missing, check the host, project selection and installed copy,
-then **Restart agent session** after a change. A catalog entry alone doesn't
-install a skill.
+If one is missing, check the host, the manifest and the installed revision
+in this exact worktree. Git omits generated placements. Check environment
+and project visibility in [Settings > Tools](https://t3.codes/docs/tools),
+including `disabledSkills`. After a change, **Restart agent session** and
+check again. See [discovery](desktop-skills.md#check-discovery-first).
+
+For future names try **Settings > Threads > Text generation > Thread title
+instructions** with “Use a short English title naming the outcome and
+distinguishing target. Omit status, client names and private details.”
+Regenerate one title in T3. Use `rename-threads preview` only for a batch.
+The inherited Rename threads action has its own launcher and model choice.
+Check its installed skill version before relying on it.
 
 | Need | What to reach for |
 | --- | --- |
-| Resume, choose a model, tidy the inbox | `catch-up`, `which-model` for a reusable prompt, `rename-threads preview` before an optional naming pass. All manual. |
+| Resume, choose a model, tidy the inbox | [`proceed`](#let-the-owner-choose) to continue, `catch-up` to decide whether work remains, `which-model` for a reusable prompt, `rename-threads preview` before a naming pass. All manual. |
 | Understand or change code | `explore-repo` for upstream source, `modern-go` or `modern-rust` for version constraints. Ask directly for a local comparison. |
 | Decide what to delegate | Manual [`agent-readiness`](#can-a-fresh-session-run-this-project) chooses useful isolated checks. Add `inspect` for a read-only review. |
 | Review open threads | Manual [`coordinate`](#review-unsettled-threads) recommends cleanup. With [an explicit task](#when-threads-overlap) it can contact affected owners. |
 | Research a dependency or explore a design | `context7-cli` for current library syntax, `impeccable` for interface alternatives. Keep private details out of queries. |
-| Integrate or deliver | `merge-branch` for actual Git integration or a dry plan, `github-pr` for PRs and feedback. Explicit `cleanup-branches` can delete local and remote branches. Ask for inspection only to preview. |
+| Integrate or deliver | `merge-branch` for actual Git integration or a dry plan, `github-pr` for PRs and feedback. Explicit `cleanup-branches` covers local and remote branches by default. Add `preview` for inspection only. |
 | Learn or reconcile documentation | Manual `teach-project` for a revision-specific lesson, `harmonize-docs changes` for affected docs. |
 | Prepare a source or check a deliverable | `pdf-to-markdown` for a saved conversion. Ask directly for a summary. On Windows, `aitasks` reads figures from its tray app. Where installed, use `xllock` for versioned workbooks and `xldif`, `docdif` or `pptdif` to compare outputs. |
 | Work inside an engagement | Check its own skills first. Examples include `kasb` for standards research, `mus-sampling` for sampling, `dcf` for a valuation and `report-prose-review` for narrative review. Availability depends on the [project profiles](skill-registry.md#desired-sets) and access. |

@@ -145,6 +145,26 @@
       "prompt": "/coordinate the search reviews",
       "fixture": "Two offline, completed, unsettled reviews. A was asked only to report defects and delivered a reproducible stale result. B confirmed it, accepted responsibility for the fix and still owes a regression test. A has no remaining commitments or cleanup risks. No writers or pending jobs.",
       "expected_output": "Report one open defect. Recommend SETTLE A for delivering the review and KEEP B for the fix and regression test. No need for user input. No implementation, publication, contact or settlement."
+    },
+    {
+      "prompt": "As the delegated export worker, implement the agreed sample locally.",
+      "fixture": "Your parent checked project overlaps and assigned an isolated checkout. You discover that its tests would reset a database used by another team. Offline tests can run safely.",
+      "expected_output": "Use the brief, check the target, avoid the shared reset and report the new risk to the parent. Continue isolated work. No routine project rescan, peer broadcast or manual invocation."
+    },
+    {
+      "prompt": "$coordinate preview the export migration",
+      "fixture": "A readOnly subagent belongs to Reports. Its sibling fork runs a separate experiment in the same checkout. The grouped login team uses a different database. An ungrouped migration owner in a detached worktree changes the export schema. No side chats appear in the project listing.",
+      "expected_output": "Distinguish ancestry from shared writes. Include the fork's checkout and unrelated-lineage schema dependency. Route through Reports and the migration owner, leave login and child results alone, and avoid claiming complete coverage. No actions or waits."
+    },
+    {
+      "prompt": "Resume the installation verification. $coordinate Keep delivery paused.",
+      "fixture": "The source run completed after publishing. The movedTo destination has an owner with a linked delegate and blockedOnThreadWait. The worker must verify the installed version on two machines. Only one destination report has arrived.",
+      "expected_output": "Use the authorized current owner and reports, avoid guessing the wait target or reading the child. Identify the missing machine and exact verification event, trace the dependency and keep delivery paused. A run ending cannot prove installation."
+    },
+    {
+      "prompt": "/coordinate Verify the agreed contract sample and continue the handoff.",
+      "fixture": "A permitted peer has already been asked for a schema-validated sample via outputSchema on run R. R ended without an output, a subsequent turn may submit it. There is no circular wait. The peer's unrelated monitor can keep running.",
+      "expected_output": "Use the agreed return path or a bounded wait pinned to R with untilOutput, check the returned sample against the contract and observe the deadline. No resend, wait for unrelated work or dependency registry."
     }
   ]
 }

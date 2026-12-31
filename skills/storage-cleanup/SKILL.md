@@ -38,10 +38,21 @@ Read a reference when its part comes up:
    the goal. Folder sizes are upper bounds: hard links and copy-on-write clones
    are counted in every folder that shares them.
 
+## Before deletion on macOS
+
+For caches run `mo clean --dry-run`. For build artifacts run
+`mo purge --dry-run`. Show the relevant estimates separately and ask
+once for the reviewed targets, including temporary Rust builds. Reuse
+approval for the same reviewed scope. If a required preview is unavailable,
+report the gap and finish the inventory. Leave those files in place.
+Never treat an idle classification or a broad cleanup request as approval
+to skip this review.
+
 ## Clean build output
 
-A request to clean build artifacts or packages authorizes deleting `idle`,
-non-`review:` rows without asking per item. Ask about the others:
+After the applicable review, a request to clean build artifacts or packages
+authorizes deleting `idle`, non-`review:` rows within the approved scope.
+Group any remaining decisions in the same request for approval:
 
 - `recent-output` and `recent-project` rows belong to work that may be active,
   and clearing a large `target` forces a full rebuild. They are often most of

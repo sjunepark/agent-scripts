@@ -26,6 +26,13 @@ refs, resources, watches, requests or thread state.
 
 ## Account for the work
 
+Reuse fresh evidence. Delegates check their target and report new risks
+to the parent. Lineage can omit side chats and Workflow steps. Check
+decisions returned to the owner. Route remote delegates through
+`delegatedFrom`. A provider's `readOnly` child cannot receive messages.
+Compare shared resources across families, including detached checkouts
+listed by `git worktree list`.
+
 1. Confirm the project, environment and permitted audience. List current
    project metadata with `t3_thread_list`, `settled: false` and
    `includeSubagents: false`. Pass each `nextCursor` as `cursor` until
@@ -132,39 +139,38 @@ below. In preview only describe the proposed sequence.
 
 ## Choose the smallest intervention
 
-- Leave independent work alone. For duplicate efforts, identify reusable
-  results and agree on one owner before changing course. Preserve all edits.
-- For one dependency, contact only the affected owner when permitted. Name
-  the changed fact, proposed division of work, a concrete example or commit,
-  the needed response and any hold. Let unaffected work proceed. Sequence
-  shared writes and isolate other writers, tests and outputs.
-- For several linked decisions, route them through one accountable owner.
-  Verify an existing coordinator's scope and reuse it, even if idle. If none
-  fits, let this thread or an existing feature owner lead. Launch a dedicated
-  top-level coordinator only when justified, the user requests a new thread
-  and the host permits it. Recheck for an owner first. Reuse the same request
-  ID on retries. Resolve competing claims before issuing assignments.
-- Give the lead the relevant owners, dependencies, finish condition and
-  next event. Agree on a return path for changed decisions, blockers and
-  verified commits, including checks and omitted edits. Keep the coordinator
-  available but idle between events. No polling, registration broadcasts,
-  forwarding loops or separate tracking files.
+- Leave independent work alone. Resolve duplicate claims with one owner.
+  Preserve edits, isolate concurrent writes and sequence shared updates.
+- For one dependency contact only the affected owner when permitted. Give
+  the changed fact, example or commit, proposed division, hold and needed
+  response. Keep independent work moving.
+- For linked decisions reuse a suitable lead, even if idle. Otherwise use
+  this thread or a feature owner. Launch only for a justified, user-requested
+  new thread when permitted. Recheck ownership and reuse request IDs on retry.
+- Agree on scope, owners, finish condition and one return path for blockers,
+  changed decisions and verified commits with checks and omissions. Stay
+  idle between events. No broadcasts, polling, forwarding loops or registries.
 
 ## Check before waiting
 
-Name the smallest event that unblocks the work, who can produce it and
-how you'll hear back. Follow the relevant waits, including your proposed
-wait. If the chain leads back to any participant, don't join the cycle.
-Have one owner order the steps around an action that can happen now.
-For example, share an agreed API example before waiting for the UI test
-that needs it. Keep independent work moving.
+Name the event, who can prove it and a deadline. Trace the wait including
+your proposed edge. `blockedOnThreadWait` doesn't identify a target.
+`pendingBackgroundTasks` can reveal work after a turn. An empty list,
+a finished run or inbox state cannot prove an install. Check the destination.
 
-Wait only for that event. Set a deadline or use one bounded wait. If it
-expires, recheck the dependency and actual work once. Don't restart the
-same wait or resend the request. Use new evidence to unblock the next
-step or report the blocker, the responsible owner and the missing event.
-If access is incomplete or no safe order exists, keep conflicting work
-on hold and raise the unresolved decision.
+Break cycles before waiting. For example, supply the agreed API sample
+before waiting for the UI test that needs it. Pick one return path.
+
+- Use the delegate completion notice or owner's PR watch when applicable.
+- For a peer's run, pin `runId` in a bounded `t3_thread_wait`. Include
+  `untilDelegatedWorkSettled` only for required background work.
+- For `outputSchema`, use `untilOutput: true` with the **original runId**.
+  A later turn may submit the result against that request. Verify its contents.
+
+Follow host wake instructions. At expiry check once. Never repeat the
+same wait or resend the request. Proceed on new evidence or report the
+blocker, owner and missing event. Hold conflicting work if ordering or
+authority remains unclear.
 
 ## Verify the handoff
 
@@ -172,8 +178,9 @@ A send can wake idle work or steer a running turn. Check prior exchanges.
 Send only new information to authorized recipients. An idle coordinator
 may wake for a real dependency. Leave paused or finished tasks alone.
 Never interrupt a turn to restart it, override a hold or contact outside
-parties through this command. A queued message proves neither agreement
-nor a stopped push.
+parties through this command. Use `t3_queue` list/read for pending prompts
+when relevant. Check pending Git delivery separately. A queued message
+proves neither agreement nor a stopped push.
 
 The owner stays responsible until release or authorized reassignment.
 Agree on the successor, scope and return path. The current owner stops

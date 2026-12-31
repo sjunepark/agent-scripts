@@ -6,7 +6,11 @@ disable-model-invocation: true
 
 # Rename T3 Code threads
 
-Run one pass on explicit invocation. Choose one mode.
+Use this for an explicit batch pass. For advice on future titles, point to
+T3's Thread title instructions. For one title, use the thread's rename or
+regenerate control. Neither needs a project scan.
+
+Choose one mode for the requested pass.
 
 - `changed` (default) reads only new or changed threads. On first use
   there is no history, so it reviews all eligible threads.

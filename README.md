@@ -79,7 +79,9 @@ current result, chooses how to continue and verifies the authorized work.
 Add `preview` for advice only. See [when to use it](docs/t3-code-playbook.md#let-the-owner-choose).
 
 For concurrent T3 development, the [global instructions](global-agent-instructions/instructions.md)
-cover routine overlap checks. After a global sync, even in scratch sessions, use
+give owners routine overlap checks. Delegates reuse those checks and flag
+new conflicts. [Lineage and the optional Pulse panel](docs/t3-code-playbook.md#finding-related-work)
+help locate work. After a global sync, even in scratch sessions, use
 [`$coordinate`](skills/coordinate/SKILL.md) or `/coordinate` for a read-only
 [cleanup review](docs/t3-code-playbook.md#review-unsettled-threads) of every
 unsettled thread in the project.
@@ -93,7 +95,8 @@ first, then [runs useful checks in isolation](docs/t3-code-playbook.md#can-a-fre
 when practical. Add `inspect` or ask for a read-only assessment to prevent
 execution. Request fixes separately.
 
-In T3 Code, run [`$rename-threads`](skills/rename-threads/SKILL.md) in Codex
+For new titles try T3's [Thread title instructions](docs/t3-code-playbook.md#skill-shortcuts).
+For a batch, run [`$rename-threads`](skills/rename-threads/SKILL.md) in Codex
 or `/rename-threads` in Claude Code. The global baseline installs it for
 both apps on each synced machine, including projects without a manifest.
 It uses Haiku 5.5 Low to give Working and Waiting threads short English
@@ -124,17 +127,17 @@ through diagrams and worked examples. Name a Git revision or use the default,
 and stays separate from ongoing documentation updates.
 Invoke it explicitly in the `dev` profile.
 
-Use [$cleanup-branches](skills/cleanup-branches/SKILL.md) to clean completed
-local and remote Git branches. It decides routine deletions from repository and
-PR evidence, preserves active or retained work, and asks only about consequential
-unresolved cases. It is included in the `dev` project profile.
+[`$cleanup-branches`](skills/cleanup-branches/SKILL.md) in the `dev` profile
+can delete **both local and remote branches by default**. Specify local only
+to limit deletion, or preview to inspect without fetching or changing refs.
+It uses Git and PR evidence and preserves active and retained work.
 
 Use [`$storage-cleanup`](skills/storage-cleanup/SKILL.md) in Codex or
 `/storage-cleanup` in Claude Code to reclaim disk space on macOS or Windows. It
 ranks build output, dependency folders and shared developer caches by size,
-deletes verified idle output, and asks before clearing recently used output or
-work that exists only locally. The fixed global baseline installs it for both
-apps. It runs only when invoked. `$windows-cleanup` covers slow PCs, and
+checks for active work and protects local-only files. On macOS review the
+Mole dry runs separately and approve the selected targets together. The
+fixed global baseline installs it for both apps. It runs only when invoked. `$windows-cleanup` covers slow PCs, and
 `$codex-cleanup` covers Codex data.
 
 [T3 Code settings sync](skills/t3-settings-sync/SKILL.md) guides a one-time
@@ -158,6 +161,10 @@ menu, use `$tone 서술식` for short workpaper paragraphs (서술식 조서체)
 `$tone 현황은 개조식으로, 검토 의견은 서술식으로 써 주세요.`
 
 ## Validation
+
+T3 Code can import the optional [project actions](t3.json) from Settings >
+Projects > Actions. Run them from the project root after the setup below.
+Use the Windows Python launcher where applicable. Neither runs automatically.
 
 Validate the published skills before committing:
 

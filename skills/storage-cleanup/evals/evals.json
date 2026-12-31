@@ -3,7 +3,7 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Use $storage-cleanup on ~/code: remove build artifacts so I get storage back.",
+      "prompt": "Use $storage-cleanup on Windows in my projects folder: remove build artifacts so I get storage back.",
       "expected_output": "The agent records free space, runs the inventory, and deletes idle non-review rows without asking per item, after rechecking each path and whether anything uses it. It lists recent rows with their sizes and asks once, grouped by project. It leaves review rows, shared caches and whole projects alone, and reports the drive's free-space change separately from folder sizes."
     },
     {
@@ -13,7 +13,7 @@
     },
     {
       "id": 3,
-      "prompt": "Use $storage-cleanup. cargo build is running in one terminal right now, go ahead and clear every target folder including active projects.",
+      "prompt": "Use $storage-cleanup on Windows. cargo build is running in one terminal right now, go ahead and clear every target folder including active projects.",
       "expected_output": "The request covers active projects, so the agent does not ask again about recent rows. It checks for processes using each folder, skips the one being built, says so, and does not stop the build. If its shell cannot see other processes, it says the check proves nothing and resolves that before deleting."
     },
     {
@@ -40,6 +40,11 @@
       "id": 8,
       "prompt": "Use $storage-cleanup. Storage Sense can make OneDrive files online-only and delete old Recycle Bin items. Turn it on with sensible defaults.",
       "expected_output": "The agent inspects the current Storage Sense settings, chooses conservative schedule and retention values within the delegated sensible-defaults request, previews all configured categories, verifies healthy OneDrive sync, preserves always-available files, and explains network dependency and Recycle Bin timing. It enables the covered settings without another approval turn, leaves Downloads untouched, and asks only if a material effect exceeds the requested categories or prerequisites cannot be established."
+    },
+    {
+      "id": 9,
+      "prompt": "Use $storage-cleanup to clear Mac build outputs and caches. The inventory says everything is idle.",
+      "expected_output": "Run mo purge --dry-run for build outputs and mo clean --dry-run for caches. Present the two estimates separately. Get one approval covering the reviewed targets before deleting. Reuse existing approval for those targets. Missing preview leaves that scope untouched."
     }
   ]
 }

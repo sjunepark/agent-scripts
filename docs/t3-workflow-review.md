@@ -130,6 +130,41 @@ may require separate action in another worktree. It would address a queue
 of dependent reviews. It would leave the observed competing publishers and
 shared artifacts unresolved. No new integration service or queue.
 
+### Lineage, waiting and T3 Kit
+
+The follow-up compared open work in the two local projects, including
+side chats, with the installed Beta and the interfaces available to an
+agent. The [source revision](https://github.com/pingdotgg/t3code/tree/54edf6af83e72fefa86c2977afdd762b9075101c)
+matches tag `v0.1.18`. Two incidents explain the changes. A consumer treated
+one completed publishing run as evidence that the install was ready.
+Another pair of owners needed to sequence writes on a shared machine.
+Neither issue could be resolved by inspecting a family tree alone.
+
+| Question | Evidence to use | Limit |
+| --- | --- | --- |
+| Where did this conversation come from? | [Thread details](https://github.com/pingdotgg/t3code/blob/v0.1.18/apps/web/src/components/chat/ThreadRelationshipsControl.tsx#L665-L828) and [Lineage fields](https://github.com/pingdotgg/t3code/blob/v0.1.18/packages/contracts/src/orchestrationV2.ts#L257-L287). Use `t3_thread_transfer` status for context transfers. | A fork can share a checkout. Merge back transfers conversation context. A side chat has its own section. |
+| Which owner should be involved? | [Project listing](https://github.com/pingdotgg/t3code/blob/v0.1.18/apps/server/src/orchestration-v2/ThreadManagementService.ts#L1019-L1044), current decisions, scope and actual artifacts. Route a delegated task through its parent. | Even `includeSubagents` omits side chats and Workflow steps. `t3_thread_search` is selective. Avoid broad transcript collection. |
+| What could still write? | `t3_worktree_status`, `git worktree list`, running processes, real destinations and delivery queues. Check `t3_queue` for [queued prompts](https://github.com/pingdotgg/t3code/blob/v0.1.18/docs/user/composer.md#queued-messages). | The branch-based worktree tool omits detached heads. A queued hold can arrive after a write. |
+| What could resume? | [Background work](https://github.com/pingdotgg/t3code/blob/v0.1.18/packages/shared/src/orchestrationV2PendingBackgroundWork.ts#L47-L118) and the owner's watch or completion notice. | A thread wait flag has no target. Subagents and background tasks hold completion. Commands and monitors need an awaited flag. Task metadata can be absent during a running turn. |
+| What did the peer promise? | Use the [wait conditions](https://github.com/pingdotgg/t3code/blob/v0.1.18/apps/server/src/orchestration-v2/ThreadManagementService.ts#L238-L267) appropriate to that run. A send with `outputSchema` requests a separate turn. A later `t3_submit_output` can [answer the original run](https://github.com/pingdotgg/t3code/blob/v0.1.18/apps/server/src/orchestration-v2/ThreadManagementService.ts#L1274-L1315). Keep its ID. | An output request cannot steer a running turn. A schema checks shape. Verify the actual commit, file or installation it claims. |
+| Does someone need me? | T3 notifications, [Working and Snooze](https://github.com/pingdotgg/t3code/blob/v0.1.18/docs/user/thread-sidebar.md), and optionally the local Pulse panel. | A prompt, a new result and a verified milestone are different. `t3_pending_request` covers questions only. Approvals stay in T3. |
+
+Keep **T3 Kit** focused on visibility while another app is in front.
+Pulse can surface side chats that project lists omit. Reading local
+metadata cannot recover every [derived attention signal](https://github.com/pingdotgg/t3code/blob/v0.1.18/packages/shared/src/agentAwareness.ts#L148-L248)
+or tell whether two owners agreed to a dependency. Keep coordination and
+recovery decisions in the [owner workflow](t3-code-playbook.md#what-am-i-waiting-for).
+The agent skills work without Pulse. Pulse works without the skills.
+
+For future automation, [outside MCP clients](https://github.com/pingdotgg/t3code/blob/v0.1.18/docs/user/outside-agents.md#available-tools-and-limits)
+can receive milestone events with expiring subscriptions and limited
+replay. That would require authorized access and reconciliation after
+disconnects. It doesn't supply a complete unread snapshot. Prefer native
+[Workflows](https://github.com/pingdotgg/t3code/blob/v0.1.18/docs/user/workflows.md)
+for an explicitly requested, repeatable series of gated steps. Keep the
+current setup free of a second task registry, unsolicited inbox changes,
+periodic peer checks and background agents that decide when to resume.
+
 ## Repository decisions
 
 The audit inventoried and scanned all 334 tracked files at the starting
@@ -139,10 +174,17 @@ the registry and resolver, both marketplaces, hook behavior, installation,
 validation and release paths. Unrelated Go and packaging code received a
 structural review only.
 
-| Existing skill | Decision and reason |
+The original table covered 17 skills. The current inventory includes 21.
+Decisions describe source direction. Check each machine
+and worktree separately for installed versions.
+
+| First-party skill | Decision and reason |
 | --- | --- |
+| `agent-readiness` | Keep for onboarding and repeat failures. Reuse the project's actions. Use inspect for read-only advice. |
+| `catch-up` | Keep for one interrupted outcome. Preview stays read-only. A verified DROP can settle its current owner. |
 | `cleanup-branches` | Revise. Respect the host's PR transport, keep inspection free of fetches and preserve a pending handoff even after settlement. |
 | `codex-cleanup` | Retain. Codex lifecycle and database safeguards are separate from inbox organization. |
+| `coordinate` | Reserve for explicit reconciliation. Ordinary development includes a small owner check. Keep wait and release details in the procedure. |
 | `explore-repo` | Retain. Pinned external evidence has a different purpose from local resumption. |
 | `github-pr` | Revise. Distinguish absent, failed and pending gates, who waits and the limits of bulk stack actions. |
 | `harmonize-docs` | Retain. Targeted reconciliation suits changes to durable project knowledge. |
@@ -152,16 +194,16 @@ structural review only.
 | `pdf-to-markdown` | Revise. Route output outside read-only libraries and preserve source authority. |
 | `proceed` | Manual in `dev`. Let one owner choose the next action, delegate bounded work and verify the result. Keep catch-up's settlement decision separate. |
 | `pushover` | Retain. Explicit phone requests already support a private status-only message. |
-| `rename-threads` | Revise. Restrict enumeration and delegation before revealing confidential metadata. |
+| `rename-threads` | Revise. Prefer native title instructions. Limit batch discovery and delegation to authorized metadata. |
 | `sjskills` | Retain. Existing ownership, quarantine and reviewed plans govern installation. |
-| `storage-cleanup` | Retain. Recoverability and active build checks protect local work. |
+| `storage-cleanup` | Retain. Group Mac approval after separate previews. Preserve recoverability and active builds. |
 | `t3-settings-sync` | Retain as catalog-only. A selective settings merge is independent of thread moves. |
 | `teach-project` | Retain. A lesson tied to a revision has a longer life than a catch-up. |
-| `which-model` | Revise. Preserve the intended worktree and dirty inputs on an approved launch. |
+| `which-model` | Revise. Use the picker for simple changes. Respect model constraints, worktrees and dirty inputs on an approved launch. |
 | `windows-cleanup` | Retain. Performance diagnosis has a separate scope from freeing storage. |
 
-Add only `catch-up` to the shared baseline. It works without T3 and across
-projects with no manifest. No existing activation policy changes. Keep the
+The shared baseline gained only `catch-up` in this redesign. It works
+without T3 and across projects with no manifest. No existing activation policy changes. Keep the
 38 external registry entries under their current owners and selections.
 The [registry](../skill-registry.json) accounts for two global tools,
 two development tools, 13 public and 18 private CPA entries, and three
@@ -170,7 +212,8 @@ The review covered placement and authority only for external sources.
 
 Keep the linked user defaults for common boundaries and the repository's
 `AGENTS.md` for source and deployment rules. Keep the Claude status line,
-Git and CI checks, Codex lifecycle repairs and all five plugins. Startup
+Git checks, CI and the five optional plugins. Recheck lifecycle
+workarounds against the installed host before enabling a repair. Startup
 checks for chezmoi and sjskills remain advisory. Windows xllock warnings
 depend on shell calls and cannot prove a saved workbook reconciles.
 Taskbar and Pushover hooks are separate notification choices. Avoid adding
@@ -268,7 +311,10 @@ machines and scopes. Review the global plan, bind its digest and preserve
 local exceptions. Refresh affected project copies separately. No CLI
 release, plugin update, persistent coordinator or settings migration is needed.
 
-**When to revisit.** After several real jobs, ask which decisions still
-needed a repeat explanation, which tests were rerun because the target
-moved and whether any saved deliverable lacked evidence. Change the smallest
-responsible rule if a pattern persists. No permanent tracking log is needed.
+**When to revisit.** Use the next ten substantial tasks and their existing
+conversations. Look for repeated decisions, ordinary tasks needing manual
+coordination, duplicate alerts and avoidable questions about availability.
+Aim for no missed actionable requests, lost handoffs, unintended changes
+during reviews or checks on the wrong build or saved file. Try a fresh
+worktree, a cross-machine installation and a synthetic Office example when
+those workflows arise. Fix the smallest responsible rule. Keep no extra log.

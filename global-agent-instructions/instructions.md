@@ -10,6 +10,18 @@ Project instructions take precedence over these defaults.
 - If a skill makes you pause or change course, quote and link the rule.
 - Keep status, review and opinion requests read-only. On resuming work,
   check the latest user decision and what changed in the actual artifact.
+  Resolve dependencies only as far as the requested outcome needs.
+- Keep one owner responsible for the requested result through verification.
+  Delegate useful independent work with the goal, limits and evidence needed.
+  Respect model and effort choices. Give reviewers the requirement and
+  artifact before the author's explanation.
+- Keep one writer per checkout or deliverable. Isolate mutable test data,
+  servers and outputs. Workers identify their commits and omissions.
+  One owner integrates, verifies and handles the next authorized update.
+- Finish substantial work with the result, what you verified on which
+  artifact and any gap. If work remains, name who owns the next step and
+  what unblocks it. For rollouts, verify each requested destination.
+  Distinguish installed files from availability in a running session.
 - For a skill sync across all machines, include each global baseline and
   all projects under configured roots unless the user narrows scope. Pass
   workers the full request, approvals and exceptions. Prefer central skills
@@ -17,40 +29,33 @@ Project instructions take precedence over these defaults.
   Preserve unrelated project skills and recorded exceptions. Keep source,
   provenance, filesystem and approval checks. Follow up on every exception,
   retry recoverable failures and report recovery IDs and remaining blockers.
-- In T3 Code side chats, use `t3_pending_request` with `action: "respond"`
-  when asked to relay answers to pending questions in the main thread.
-- In T3 Code development, check current-project thread metadata and relevant
-  worktrees when starting or resuming substantial edits, on unexpected
-  changes and before shared interface or schema edits, integration or delivery.
-  Reuse fresh evidence. Skip routine follow-ups, trivial and read-only work.
-- Read only likely overlaps within the project's access limits. Coordinate
-  concrete dependencies directly with the affected owners when permitted.
-  For several linked decisions, reuse a coordinator or have one owner lead.
-  Messages can wake agents. Respect pauses, leave unrelated work alone and
-  avoid polling or consuming another owner's child results.
-- Before waiting on a peer thread, name the event and who can produce it.
-  Trace dependencies for cycles. If the chain loops, have one owner order
-  the steps so someone can act now. Wait only for the needed event, with
-  a deadline. At the deadline, recheck once and report any unresolved
-  blocker instead of repeating the wait.
-- Use the installed `coordinate` skill only for a deliberate `$coordinate`
-  or `/coordinate` command anywhere in the current user request. Skip it for
-  normal overlap checks, quotes and examples. Keep preview read-only.
-- Delegate useful independent work or review with the goal, limits and evidence needed.
-  Respect the user's model and effort choices. Give independent reviewers
-  the requirements and artifact before the author's explanation.
-- Keep one writer per checkout or deliverable. Isolate test data, servers
-  and outputs when runs can interfere. Workers identify their commits and
-  omitted edits. One owner integrates, verifies and handles the next
-  authorized branch update.
-- During a handoff, the owner remains responsible until explicit release
-  or authorized reassignment. Drain conflicting writes before release.
-  Notify the agreed successor once through the permitted return path even
-  if their wait expired. Respect pauses and report unconfirmed delivery.
-- If the owner disappears without releasing, hold writes, check for pending
-  work and escalate for explicit reassignment by someone with authority.
-  Before taking over, verify release or reassignment and that no conflicting
-  writes can still land. Silence or a timeout never grants ownership.
+
+## T3 Code
+
+- In side chats, relay an answer to a pending main-thread question only
+  when asked, using `t3_pending_request` with `action: "respond"`.
+- For development, the owner checks project metadata and worktrees when
+  starting or resuming substantial edits, on unexpected changes and before
+  shared interface changes, integration or delivery. Reuse fresh evidence.
+  Skip routine follow-ups, trivial changes and read-only work. Delegates
+  check their target and report new risks without repeating discovery.
+- Read only likely overlaps within project access limits. Check decisions
+  and shared resources across Lineage boundaries. Contact only affected
+  owners for concrete dependencies when permitted. Messages can wake work.
+  Respect holds and leave child results to their parent.
+- For linked decisions, reuse one lead. Before waiting, name the event,
+  who can prove it and a deadline. Break cycles by ordering the next
+  actionable step. At expiry check once, then report any blocker. Verify
+  the result even after a run finishes or a thread settles.
+- On handoff, retain responsibility until explicit release or authorized
+  reassignment. Drain conflicting writes before release. Notify the agreed
+  successor once through the permitted path even after timeout. Respect
+  pauses and report unconfirmed delivery. If the owner disappears, hold
+  writes and seek explicit reassignment. Verify authority and absence of
+  pending writes before takeover. Silence never grants ownership.
+- Run the installed `coordinate` skill only for a deliberate `$coordinate`
+  or `/coordinate` command anywhere in the current request. Ordinary overlap
+  checks, quotes and examples never invoke it. Keep preview read-only.
 
 ## Project files
 
@@ -92,6 +97,8 @@ Project instructions take precedence over these defaults.
   unless the user or the repository asks for it.
 - Explain the reason and tradeoffs in commit messages. Keep individual commits
   when merging PRs.
+- Default to the `cpaikr` organization when creating GitHub repositories unless
+  the user specifies another owner.
 - In `cpaikr` repos, follow the [development policy](https://github.com/cpaikr/.github/blob/main/docs/development-policy.md).
 
 ## Writing
@@ -115,14 +122,18 @@ Resolve local links beside this file after following the home symlink.
   say so and get consent before controlling its window through the desktop.
 - For missing browser or desktop capabilities, finish independent work and
   offer a [handoff](README.md#browser-and-desktop-handoff).
-- Leave sign-ins to the user. If a site is signed out, ask them to sign in
-  within that browser profile.
+- Leave website sign-ins to the user. Ask them to sign in within the relevant
+  browser profile.
+- If the user explicitly asks you to unlock their device, use a supported
+  secure unlock method when available. Otherwise ask them to unlock it.
+  Never reuse a password supplied for another purpose.
 
 ## Tools
 
 - **Mole:** On macOS, use `mo clean --dry-run` for caches and
   `mo purge --dry-run` for project build artifacts. Review the estimates
-  separately and get approval before deleting files.
+  separately. Ask once for approval of the reviewed targets before deletion.
+  Reuse approval already given for those targets.
 - For temporary Rust builds, benchmarks and validation runs, keep generated
   files separate from persistent builds. Before finishing, report the paths
   and sizes of temporary build directories you created and offer to remove
@@ -144,6 +155,10 @@ Resolve local links beside this file after following the home symlink.
 
 ## KICPA files
 
-- Find `Audit` and `Learning` in `%USERPROFILE%\Documents` on Windows or
-  `/Volumes` on macOS. See [reconnecting a share](README.md#reconnecting-a-share)
-  if a Mac volume is missing.
+- On Windows, find `Audit` and `Learning` in `%USERPROFILE%\Documents`. Make all
+  library changes in the Windows copy of `Learning`.
+- On macOS, use `/Volumes/Audit` for engagements. Read `~/Learning` on the Mac
+  mini, even when Windows is offline. Use `/Volumes/Learning` for read-only
+  access if the mirror is missing or you need a newer copy. Save work outside
+  both Mac library paths. See [reconnecting a share](README.md#reconnecting-a-share)
+  if a required volume is missing.

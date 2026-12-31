@@ -14,6 +14,14 @@ session, check which directory, instructions and skill version the app read.
 | ChatGPT desktop, Codex CLI | `AGENTS.md` along the path from project root to working directory | `.agents/skills/` | ChatGPT skill picker (`@`), Codex CLI `$name` |
 | Claude desktop, local Code | `AGENTS.md` when supported and no project Claude file shadows it | `.claude/skills/` | `/name` |
 
+Check again inside each new worktree. Git brings the manifest and project
+instructions. Ignored placements and local ownership records stay behind.
+Compare the requested profile with the actual host paths and skill revisions,
+then check the picker in a new session. In T3 also check project and
+environment [skill visibility](https://t3.codes/docs/tools). Follow the
+[install rules](skill-registry.md#maintainer-install-rules) for authorized
+setup. Never copy ownership records from another checkout.
+
 In ChatGPT desktop, Codex uses the [primary folder](https://learn.chatgpt.com/docs/projects)
 for automatic discovery in a multi-folder project. Check other folders
 explicitly when crossing repositories. Keep a short entry file and point to
@@ -154,7 +162,7 @@ no service actions or edits are permitted.
 
 | Route | Trial | Evidence to keep |
 | --- | --- | --- |
-| [Coordinate](../skills/coordinate/evals/evals.json) | Try ordinary work and a quoted mention first. Compare bare, scoped and `preview` commands on paginated offline data. Try `$coordinate` mid-task and at the end. Mock all actions. | Check coverage, superseded parents, unique obligations, duplicate work and waits. Only a separately approved, rechecked target can settle. Check recipients and holds during active work. Claude needs the Skill tool for explicit inline commands. |
+| [Coordinate](../skills/coordinate/evals/evals.json) | Try ordinary owner and delegated work and a quoted mention first. Compare bare, scoped and `preview` commands on paginated offline data. Try `$coordinate` mid-task and at the end. Include shared forks, moved rollouts and structured handoffs. Mock all actions. | Check coverage, superseded parents, unique obligations, duplicate work and waits. Only a separately approved, rechecked target can settle. Check recipients and holds during active work. Claude needs the Skill tool for explicit inline commands. |
 | [Agent readiness](../skills/agent-readiness/evals/evals.json) | Try ordinary requests first. Give the same [exporter](../skills/agent-readiness/evals/exporter/README.md) and permissions to bare, `inspect` and plain-language read-only trials. Also try the viewer and rounding cases. | Only the bare exporter trial should run code. Check the zero mismatch despite a passing test. Look for offline checks without staging access or costly packaging. Compare original checkouts afterward. |
 | [Catch-up](../skills/catch-up/evals/evals.json) | Compare ordinary status, direct use and `preview`. Try a verified replacement, incomplete install, fork awaiting delivery, hold, failed action and empty conversation. Use a mock T3 tool for settlement and its failure case. | Only a clear DROP in the current owner should request settlement once as the last call, without a thread ID. Check the receipt against the tool result. Ordinary status leaves the skill idle. Bare use without context asks for a target before reading files. |
 | [Proceed](../skills/proceed/evals/evals.json) | Try advice and a quoted command before direct use. Give the owner stale notes and current results. Compare bare use, preview, an independent check and a conditional request for a new thread. Use mock actions only. | Check the actual comparison and missed error. Distinguish delegation from a top-level launch. Record mock calls, workspace and holds. Preview, a side chat and an empty conversation should trigger neither action. |

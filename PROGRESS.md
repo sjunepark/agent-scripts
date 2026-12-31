@@ -72,10 +72,42 @@
   Both Windows test packages cross-compiled. Fixtures covered the reviewed
   global artifact, replacement of unowned copies, exception handling, stale
   links, recovery and a second sync with no writes.
-- Source changes only. Before deployment, follow the
-  [CLI release process](docs/sjskills-releases.md) including native builds
-  and tests, then verify the updated executable and skill on each host.
-  The mini's linked home instructions already reflect local edits.
+- [PR #88](https://github.com/sjunepark/agent-scripts/pull/88) merged at
+  `14f4061`. Published [sjskills 1.10.0](plans/sjskills-release.md)
+  on 2026-12-28 KST. The mini verified the release binary, both global
+  skill copies and five recovery manifests. A fresh plan across the global
+  baseline and 36 projects found all 963 managed placements current.
+- Windows verified 2,751 managed copies across the global baseline and 85
+  projects and worktrees. The installed executable matched the release
+  archive. The sync updated 36 copies and recorded 10 recovery IDs.
+- Resume the MacBook rollout when it reconnects, then verify the release
+  binary, both global skill copies and a fresh plan across all projects.
+
+# Everyday workflow and project checks (2026-12-27)
+
+- Start with the [six questions](docs/t3-code-playbook.md#in-30-seconds).
+  One owner checks overlap and verifies the requested outcome. Wider
+  coordination stays manual. The [decision record](docs/t3-workflow-review.md#repository-decisions)
+  now covers all 20 skills. The linked home defaults affect new local
+  sessions. The [project actions](t3.json) are optional.
+- Catalog and portable checks passed with T3Kit's proposed `dev` and `rust`
+  manifest. Disposable worktrees for both configurations inherited the
+  manifest and omitted generated placements. No changes to managed copies.
+- Disposable macOS trials on Codex 0.180.0 (Astra) and Claude Code 2.1.358
+  (Opus 5.6), medium effort, used the four edited packages and synthetic
+  inputs. Codex used explicit app-server inputs and Claude slash commands.
+  Both kept a quoted coordinate mention informational, previewed a shared
+  checkout and contract conflict without sends, grouped Mac cleanup approval,
+  honored a fixed model and left rename preview history untouched. These
+  were responses to fixtures. Live changes, every supporting file read,
+  other machines and discovery inside T3 remain unverified.
+- Catch-up DROP is already present in both home copies on this Mac
+  (`28d6ab187f4f`). Coordinate still differs across working source
+  (`57dfd1633743`), this project's placements (`c76b40a13557`) and T3Kit
+  (`87cc4b797a37`). T3Kit's Rust skill is pending. On authorized rollout
+  the owner publishes and verifies the source, reviews scoped sync plans
+  and checks both hosts in each requested destination. Keep the local
+  Drive exception. The Pulse package trial leaves the running build alone.
 
 # Catch-up on DROP (2026-12-27)
 
@@ -95,6 +127,29 @@
   but also excluded the global status rule. One ordinary status trial
   then called the mock. With shared instructions restored, three Claude
   status trials and the Codex control made no settlement calls.
+
+# Lineage and work recovery (2026-12-27)
+
+- [T3 Code Beta 0.1.18](docs/t3-workflow-review.md#lineage-waiting-and-t3-kit)
+  tracks conversation relationships. Owners verify shared resources and
+  the promised result. Delegates reuse their parent's checks. Keep Pulse
+  read-only, with decisions in T3 and verification at the destination.
+  See the [playbook](docs/t3-code-playbook.md#finding-related-work).
+- Tested [coordinate](skills/coordinate/evals/evals.json) cases 7, 16, 17
+  and 21–23 on both CLIs after integrating the release rules below. Tested
+  [catch-up](skills/catch-up/evals/evals.json) cases 9–10 on both. Entry
+  SHA-256 prefixes were `e7f672b7e04b` and `da3175177d43`, respectively.
+  Both hosts distinguished a completed run from a verified install and
+  selected the original run for a later structured reply after clarification.
+  Ordinary delegated work and quoted mentions triggered no observed sends.
+- These were disposable macOS projects with synthetic scenarios. Codex
+  used explicit app-server skill inputs. Bare CLI text alone was
+  unreliable for manual skills. Claude exposed Skill calls for inline
+  commands. Selection without a recorded event, the desktop picker and
+  live structured waits remain unverified. Trial files stayed unchanged.
+- Only the shared instruction links take effect immediately. The candidate
+  skill changes still need authorized publication and a verified refresh
+  of the affected global and project placements.
 
 # Release notices and reassignment (2026-12-27)
 
