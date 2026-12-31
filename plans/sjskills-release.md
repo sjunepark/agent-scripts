@@ -1,10 +1,19 @@
 # sjskills standalone release delivery
 
-`sjskills-v1.9.4` was published as an immutable release on 2026-12-23 (KST).
+`sjskills-v1.10.0` was published as an immutable release on 2026-12-28 (KST).
 Hosted verification works. Unattended publication still needs a suitable
 GitHub identity.
 
 ## Published releases
+
+- [sjskills-v1.10.0](https://github.com/sjunepark/agent-scripts/releases/tag/sjskills-v1.10.0)
+  points to `14f40618e4c3a51f418e4c77d68befdf471051c4` and adds central
+  skill precedence with recoverable replacement of conflicting copies.
+- The [v1.10.0 verification run](https://github.com/sjunepark/agent-scripts/actions/runs/52128291257)
+  passed native tests and installer checks on all three targets with
+  `publish=false`. The administrator session verified the archives and tag,
+  published release ID `499689981` and matched all six asset digests before
+  and after publication.
 
 - [sjskills-v1.9.4](https://github.com/sjunepark/agent-scripts/releases/tag/sjskills-v1.9.4)
   points to `d440bd21628606fdde9eee210aef0b535bb2c241`, which excludes

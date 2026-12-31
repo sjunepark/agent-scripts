@@ -76,12 +76,12 @@ Place it before the checkout's `bin/` so the development wrapper does not shadow
 the installed executable and rebuild the CLI on every invocation.
 Use the same installer and destination to update or reinstall a chosen version.
 Status checks offer an advisory update notice linking to the selected stable
-release. Updates are explicit unless the user enables the
-[automatic startup maintenance hook](sjskills-startup-hook.md), which supplies
-standing update authority to the session agent. A failed download, checksum, or
-binary identity check leaves an existing executable untouched. Symlink and
-directory destinations are refused; remove an old checkout symlink explicitly
-before migrating that path, or select another directory.
+release. The [startup check](sjskills-startup-hook.md) reports drift and available
+updates. Installing a release requires user authorization even when the
+hook is enabled. A failed download, checksum or binary identity check leaves
+an existing executable untouched. The installer refuses symlink and directory
+destinations. Before migrating, remove an old checkout symlink explicitly
+or select another directory.
 
 For offline installation, download the selected archive and `SHA256SUMS` along
 with the installer. Use `sh install.sh X.Y.Z INSTALL_DIR ARCHIVE_DIR` or
