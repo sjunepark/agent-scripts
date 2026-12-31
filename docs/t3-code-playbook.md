@@ -46,6 +46,9 @@ For a design choice, give a relevant reference and a task I can try.
 Try the difficult case in both versions. Send feedback while the design is
 still cheap to change. For an important interface, ask for one critique of
 the rendered result and a focused refinement pass on the chosen option.
+Before I look, agents follow [interface review](https://github.com/sjunepark/mytech/blob/main/practices/interface-review.md).
+They try the build as a newcomer, fix what's clearly wrong and send one
+message with a replay, a link and what to try.
 
 ## Which thread?
 
@@ -483,7 +486,7 @@ example and the project's required checks.
 | Change | What I inspect |
 | --- | --- |
 | Bug fix | The original failure and the same case after the fix. |
-| Interface | The real build at a narrow width, keyboard use and an empty or error state. |
+| Interface | The replay, then what the agent suggests trying in the live build. Ask whether it covered a narrow width, keyboard use and an empty or error state. |
 | Calculation | Independent expected amounts, including a case where a plausible wrong answer still balances. |
 | Test, fixture or CI change | Whether the original mistake would still fail. Ask why any expected result or required check changed. |
 

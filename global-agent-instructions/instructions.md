@@ -81,12 +81,19 @@ Project instructions take precedence over these defaults.
 - Prefer one code path and a minimal data model. Add compatibility layers
   only for real rollouts and dependencies only to reduce lasting complexity.
   Update affected docs.
+- For interface work, first read mytech's
+  [interface preferences](https://github.com/sjunepark/mytech/blob/main/practices/interface-preferences.md)
+  and [interface review](https://github.com/sjunepark/mytech/blob/main/practices/interface-review.md).
+  The project's own documents take precedence.
 - Preserve uncommitted work. Publish only with authorization. Default to
   `main` without a permanent `dev` branch. Version tags mark production
   unless the project documents another release path.
 - When authorized to land work in a solo-maintained repo, push tested, easily
   reversible changes of any size directly, in reviewable commits. Fetch first,
   check the outgoing commits and push only a fast-forward.
+- Don't hold reversible interface changes for the user's check. If `main`
+  publishes a site others can see, keep them on a branch with a preview
+  until the user has looked.
 - Use a PR for high risk, difficult recovery, collaboration or checks that must
   pass before landing. Judge risk by how costly or hard to notice a mistake
   would be, not by diff size.

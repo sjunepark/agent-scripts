@@ -1,3 +1,23 @@
+# Review interfaces before the user looks (2026-12-31)
+
+- Judging interfaces by hand held up most projects. The taste that repeats
+  across them and the review steps are now two pages in mytech, and two
+  lines in the global instructions send agents there. Each project keeps
+  its own command for opening the app.
+- Reversible interface changes land before the user has seen them. The user
+  added the exception for a site that `main` publishes. Hard-to-undo
+  changes still wait.
+- No new skill, in line with the
+  [workflow review](docs/t3-workflow-review.md). Consider a manual one once
+  the steps have worked on a second project, ideally a desktop app. So far
+  they've run on one website, with three first-use tests.
+- Tried on this Mac with fresh read-only sessions of Claude Code 2.1.358
+  (Sonnet 5.6) and Codex CLI 0.180.0 (Astra) at their configured defaults.
+  Both opened both pages for a settings redesign and neither did for a code
+  question. Both would land a finished desktop change without waiting and
+  keep the same change to a deployed site on a branch.
+- Other machines get the lines when they pull this repo.
+
 # Keep the Monitor as the contact for long runs (2026-12-31)
 
 - The user wants the independent assessment and follow-ups in one place.
