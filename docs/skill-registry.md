@@ -260,6 +260,11 @@ uses isolated version-only configuration; tokens remain transient and are not
 written into it. sjskills never starts interactive login, switches accounts,
 or copies credentials into staging.
 
+On macOS, gh can keep its login in the keychain. sjskills 1.10.0 hides the home
+folder from gh, so that lookup fails and private sources report "authenticated
+Git fetch failed" even though gh itself works. Pass the login for that one
+command with `GH_TOKEN="$(gh auth token)" sjskills plan`.
+
 Missing tooling/configuration is reported directly. Fetch failure asks the
 operator to check login, repository access, ref, and network without exposing
 helper output or guessing whether a not-found response means denied access.

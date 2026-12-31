@@ -34,9 +34,19 @@
 - Validation passed for 23 skills and 28 local manifests. The size report
   asks for section links in the Lead brief. It is one message, read in full,
   so it has none.
-- Untested: a live T3 launch, the Max and Persistent levels, a run lasting
-  hours, a Monitor that fails to start, desktop pickers and other machines.
-  Not published or installed. The user reviews it first.
+- Published in `7d1d216`. The Mac mini installed both global copies and its
+  30 configured projects were already current. The MacBook and Windows were
+  offline and still need the sync.
+- Brought four Codex pairs that were already running in line with it. Renamed
+  the builders to Lead, moved two off local `main` onto their own branches and
+  backed up three private branches. The Leads now have rules for getting
+  stuck and finishing, and the Monitors recommend continue, land or stop.
+  Goals, holds and models stayed the same.
+- Those pairs used about six points of the weekly Codex limit an hour. Their
+  Leads were told to finish before paid credits start. The skill has no such
+  rule yet and needs the user's decision on credits first.
+- Untested: a live launch from the skill, a run lasting hours under these
+  rules, a Monitor that fails to start and desktop pickers.
 
 # Review unsettled T3 threads (2026-12-28)
 
