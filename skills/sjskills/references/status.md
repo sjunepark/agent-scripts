@@ -20,13 +20,17 @@ executable for plan and apply; older loaders may reject the new advisory field.
 An `override-unmanaged` update means the old copy will be quarantined before
 a new installation. Inspect `plan` for ignored duplicates, preserved entries
 and exceptions even when status reports no drift.
+Check `status.globalProfiles` for machine-selected profiles. An empty list
+is omitted. Missing project setup does not prevent global discovery.
+If both scopes fail configuration inspection, check the machine's
+`~/.config/sjskills/local.toml` before changing a project manifest.
 A `registry-stale` warning means the published registry could not be refreshed
 and a cached one, named by commit and age, was used; treat its findings as
 possibly outdated.
 A `manifest-outside-repository` warning means the selected `sjskills.toml` is
 above the current Git repository, so Claude Code and Codex do not load its
-skills here. Do not report them as installed for this repository; configure the
-repository at its own root when the user wants them.
+project copies here. Global copies remain available. Check the global plan
+before recommending a repository manifest.
 Use `--no-status-check` to skip discovery, inspection, fetching, and cache
 writes; status then reports checks disabled, while other commands retain their
 primary verification but lose the cached-registry fallback when offline.

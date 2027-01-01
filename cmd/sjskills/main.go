@@ -27,10 +27,10 @@ type cli struct {
 	JSON          bool `name:"json" help:"Emit one JSON result document."`
 	Version       bool `name:"version" help:"Print the sjskills version."`
 
-	Sync     syncCommand     `cmd:"" help:"Reconcile all configured projects and the fixed global baseline."`
+	Sync     syncCommand     `cmd:"" help:"Reconcile all configured projects and global skills."`
 	Status   statusCommand   `cmd:"" default:"1" help:"Report CLI version, project, and global skill status (default)."`
 	Init     initCommand     `cmd:"" help:"Create a project manifest without overwriting one."`
-	Profiles profilesCommand `cmd:"" help:"List selectable project profiles."`
+	Profiles profilesCommand `cmd:"" help:"List profiles available for project or global selection."`
 	Plan     planCommand     `cmd:"" help:"Resolve desired state and verified expected content without changing managed roots."`
 	Apply    applyCommand    `cmd:"" help:"Apply verified changes with recoverable quarantine for displaced skills."`
 	Restore  restoreCommand  `cmd:"" help:"Restore a committed project or global quarantine without overwriting managed placements."`
@@ -49,12 +49,12 @@ func (c *statusCommand) Run(ctx *commandContext) error {
 }
 
 type planCommand struct {
-	Global   bool `name:"global" help:"Resolve the fixed global baseline."`
+	Global   bool `name:"global" help:"Resolve the baseline plus profiles from ~/.config/sjskills/local.toml."`
 	Override bool `help:"Also preview unowned direct copies and extra links. Central skills already take precedence."`
 }
 
 type applyCommand struct {
-	Global             bool   `name:"global" help:"Apply the fixed global baseline."`
+	Global             bool   `name:"global" help:"Apply the baseline plus profiles from ~/.config/sjskills/local.toml."`
 	Override           bool   `help:"Also quarantine unowned direct copies and extra links. Central skills already take precedence."`
 	Yes                bool   `name:"yes" help:"Apply without prompting for confirmation."`
 	ApprovedPlan       string `name:"approved-plan" type:"path" help:"Reviewed JSON plan artifact required for global apply."`
@@ -63,7 +63,7 @@ type applyCommand struct {
 
 type restoreCommand struct {
 	ID     string `arg:"" name:"quarantine-id" help:"Manifest-backed quarantine identifier."`
-	Global bool   `name:"global" help:"Restore a fixed-global quarantine."`
+	Global bool   `name:"global" help:"Restore a global quarantine."`
 	Yes    bool   `name:"yes" help:"Restore without prompting for confirmation."`
 }
 
@@ -383,6 +383,23 @@ func (a *application) prepare(ctx context.Context, global bool, operation sjskil
 		project = &discovered
 		envelope.Path = discovered.ManifestPath
 	}
+	home, err := a.selectedGlobalHome()
+	if err != nil {
+		return nil, a.unavailable(operation, errors.New("global home is unavailable"))
+	}
+	request.GlobalProfiles, err = sjskills.ReadGlobalProfiles(home)
+	if err != nil {
+		return nil, a.invalid(operation, err)
+	}
+	// A manifest in the home directory would let a project apply quarantine
+	// its own global replacements without a reviewed global plan.
+	if project != nil && a.homeDirectory != nil {
+		homeInfo, homeErr := os.Stat(home)
+		projectInfo, projectErr := os.Stat(project.Root)
+		if homeErr != nil || projectErr != nil || os.SameFile(homeInfo, projectInfo) {
+			return nil, a.invalid(operation, errors.New("project root must be separate from the global home"))
+		}
+	}
 	plan, err := sjskills.BuildPlan(request)
 	if err != nil {
 		return nil, a.invalid(operation, err)
@@ -451,11 +468,6 @@ func (a *application) prepare(ctx context.Context, global bool, operation sjskil
 	prepared.syncPlan(plan)
 
 	if global {
-		home, homeErr := a.selectedGlobalHome()
-		if homeErr != nil {
-			envelope = unavailableWithPlan(prepared.envelope, errors.New("global home is unavailable"))
-			return nil, prepared.finish(envelope, "home")
-		}
 		layout, layoutErr := sjskills.LayoutForGlobal(home)
 		if layoutErr != nil {
 			envelope = unavailableWithPlan(prepared.envelope, layoutErr)
@@ -528,6 +540,7 @@ func (a *application) prepare(ctx context.Context, global bool, operation sjskil
 		plan = translated
 		prepared.syncPlan(plan)
 		prepared.project = &sjskills.ProjectApplySession{
+			GlobalHome:   home,
 			Override:     a.override,
 			Layout:       layout,
 			Desired:      plan.Desired,
@@ -1333,6 +1346,7 @@ func renderHuman(stdout, stderr io.Writer, envelope sjskills.Envelope) {
 	case sjskills.CommandOperationPlan, sjskills.CommandOperationApply:
 		if envelope.Plan != nil {
 			fmt.Fprintf(stdout, "%s: %s (%d skills)\n", envelope.Operation, envelope.Result, len(envelope.Plan.Desired.Skills))
+			renderGlobalProfiles(stdout, envelope.Plan.Desired.GlobalProfiles)
 			renderOperationCounts(stdout, envelope.Plan.Operations)
 			renderPlanOperations(stdout, envelope.Plan.Operations)
 		} else {
@@ -1387,6 +1401,12 @@ func renderOperationCounts(output io.Writer, operations []sjskills.PlanOperation
 	}
 	if len(parts) > 0 {
 		fmt.Fprintf(output, "operations: %s\n", strings.Join(parts, ", "))
+	}
+}
+
+func renderGlobalProfiles(output io.Writer, profiles []string) {
+	if len(profiles) > 0 {
+		fmt.Fprintln(output, "  Global profiles:", strings.Join(profiles, ", "))
 	}
 }
 

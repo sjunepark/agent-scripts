@@ -271,7 +271,7 @@ func TestDefaultStatusNestedAndUnsafeConfiguration(t *testing.T) {
 }
 
 func TestDefaultStatusDiscoveryFailuresAndOptOut(t *testing.T) {
-	for _, kind := range []string{"deleted", "file", "inaccessible", "home", "registry", "registry-missing", "registry-malformed", "disabled"} {
+	for _, kind := range []string{"deleted", "file", "inaccessible", "home", "local-config", "registry", "registry-missing", "registry-malformed", "disabled"} {
 		t.Run(kind, func(t *testing.T) {
 			f := newStatusCLIFixture(t, "version = 1\nprofiles = [\"go\"]\n")
 			service := sjskills.StatusService{CacheRoot: f.cache, Refresh: func(context.Context, []sjskills.DesiredSkill) (sjskills.StatusSnapshot, error) {
@@ -296,6 +296,14 @@ func TestDefaultStatusDiscoveryFailuresAndOptOut(t *testing.T) {
 				}
 			case "home":
 				app.homeDirectory = func() (string, error) { return "", errors.New("no home") }
+			case "local-config":
+				path := filepath.Join(f.home, sjskills.LocalConfigRelativePath)
+				if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(path, []byte("profiles = ["), 0600); err != nil {
+					t.Fatal(err)
+				}
 			case "registry", "registry-missing", "registry-malformed":
 				app.registries = registryFunc(func() (sjskills.PublishedRegistry, error) {
 					return sjskills.PublishedRegistry{}, errors.New("no registry")
@@ -321,8 +329,18 @@ func TestDefaultStatusDiscoveryFailuresAndOptOut(t *testing.T) {
 			}
 			want := sjskills.ProjectUnavailable
 			switch kind {
-			case "home":
+			case "home", "local-config":
 				want = sjskills.ProjectConfigured
+				message := "global home is unavailable"
+				if kind == "local-config" {
+					message = "cannot inspect global profiles in " + sjskills.LocalConfigRelativePath
+				}
+				for _, scope := range []sjskills.Scope{sjskills.ScopeProject, sjskills.ScopeGlobal} {
+					a := advisoryFor(t, e, scope)
+					if a.Freshness != sjskills.AdvisoryUnavailable || a.Error != message {
+						t.Errorf("%s advisory = %+v, want unavailable with %q", scope, a, message)
+					}
+				}
 			case "registry-missing":
 				want = sjskills.ProjectNotConfigured
 			case "disabled":

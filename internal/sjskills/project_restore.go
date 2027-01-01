@@ -498,10 +498,11 @@ func (tx *restoreTransaction) preflight(ctx context.Context) error {
 	tx.statePreimage = state
 	var preserves []GlobalPreserve
 	if tx.global != nil {
-		preserves, err = readGlobalPreserves(tx.global.layout)
+		config, err := readLocalConfig(tx.global.layout)
 		if err != nil {
 			return restoreConflict("local preservation settings are unavailable")
 		}
+		preserves = config.preserves
 		tx.global.preserves = preserves
 	}
 	tx.entries = make([]restoreEntry, 0, len(tx.quarantine.manifest.Entries))
@@ -991,8 +992,8 @@ func (tx *restoreTransaction) commitRestoredProvenance() error {
 		return restoreConflict("provenance state changed before commit")
 	}
 	if tx.global != nil {
-		currentPreserves, err := readGlobalPreserves(tx.global.layout)
-		if err != nil || !slices.Equal(currentPreserves, tx.global.preserves) {
+		config, err := readLocalConfig(tx.global.layout)
+		if err != nil || !slices.Equal(config.preserves, tx.global.preserves) {
 			return restoreConflict("local preservation settings changed before commit")
 		}
 	}

@@ -111,6 +111,11 @@ func (a *application) collectStatus(ctx context.Context) statusCollection {
 	if errors.As(registryErr, &registryIssue) && registryIssue.Code == sjskills.IssueRegistryVersion {
 		registryUnavailable = registryIssue.Message
 	}
+	home, homeErr := a.selectedGlobalHome()
+	var configErr error
+	if homeErr == nil {
+		report.result.GlobalProfiles, configErr = sjskills.ReadGlobalProfiles(home)
+	}
 	results := make([]*sjskills.Advisory, 2)
 	var group sync.WaitGroup
 	// CLI evidence and both skill scopes share one foreground deadline.
@@ -136,12 +141,7 @@ func (a *application) collectStatus(ctx context.Context) statusCollection {
 			}
 			if global {
 				scopeName = sjskills.ScopeGlobal
-				var homeErr error
-				directory, homeErr = a.selectedGlobalHome()
-				if homeErr != nil {
-					unavailable("global home unavailable")
-					return
-				}
+				directory = home
 			} else {
 				switch report.result.ProjectConfiguration {
 				case sjskills.ProjectNotConfigured:
@@ -158,8 +158,20 @@ func (a *application) collectStatus(ctx context.Context) statusCollection {
 				unavailable(registryUnavailable)
 				return
 			}
-			scope, resolveErr := sjskills.ResolveStatusScope(directory, registry, global)
+			if homeErr != nil {
+				unavailable("global home is unavailable")
+				return
+			}
+			if configErr != nil {
+				unavailable("cannot inspect global profiles in " + sjskills.LocalConfigRelativePath)
+				return
+			}
+			scope, resolveErr := sjskills.ResolveStatusScope(directory, registry, global, report.result.GlobalProfiles...)
 			if resolveErr != nil {
+				if issue := issueFromError(resolveErr, sjskills.IssueMalformedInput); strings.HasPrefix(issue.Path, sjskills.LocalConfigRelativePath) {
+					unavailable(issue.Error())
+					return
+				}
 				if !global {
 					report.result.ProjectConfiguration = sjskills.ProjectUnavailable
 				}
@@ -312,6 +324,9 @@ func renderStatusReport(output io.Writer, result sjskills.StatusResult, values [
 			summary += " against stale evidence"
 		}
 		fmt.Fprintf(output, "%s: %s%s\n", label, summary, statusSuffix(value, now))
+		if value.Scope == sjskills.ScopeGlobal {
+			renderGlobalProfiles(output, result.GlobalProfiles)
+		}
 		if value.Error != "" {
 			fmt.Fprintf(output, "  %s\n", value.Error)
 		}

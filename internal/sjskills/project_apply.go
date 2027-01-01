@@ -70,6 +70,8 @@ func applyConflict(reason string) error {
 // verified materialization session. ApplyProjectChanges owns the session
 // only for the duration of the call; the CLI cleans it on every return path.
 type ProjectApplySession struct {
+	// GlobalHome binds project precedence to the machine selection during apply.
+	GlobalHome   string
 	Override     bool
 	Layout       DerivedLayout
 	Desired      DesiredState
@@ -79,7 +81,7 @@ type ProjectApplySession struct {
 	global       *globalApplyBoundary
 }
 
-// GlobalApplySession is the reviewed fixed-baseline plan plus its verified
+// GlobalApplySession is the reviewed global plan plus its verified
 // materialization session. It uses the same transaction engine as projects,
 // but carries the registry and fixed-home boundary needed for locked replans.
 type GlobalApplySession struct {
@@ -284,9 +286,7 @@ func ApplyProjectChanges(ctx context.Context, session *ProjectApplySession, deps
 	return applyChanges(ctx, session, deps)
 }
 
-// ApplyGlobalChanges applies only the fixed desired baseline. Former profile
-// placements remain report-only migration evidence and are never converted to
-// removal operations by this boundary.
+// ApplyGlobalChanges applies the reviewed global selection within the fixed home boundary.
 func ApplyGlobalChanges(ctx context.Context, session *GlobalApplySession, deps ApplyDeps) (ApplyResult, error) {
 	if session == nil {
 		return ApplyResult{}, scopeApplyFailure(applyUnavailable("materialization session is unavailable"), ScopeGlobal)
@@ -609,7 +609,7 @@ func validateApplySession(session *ProjectApplySession) error {
 		if session.global == nil {
 			return applyUnavailable("global apply requires the fixed global boundary")
 		}
-		resolved, err := ResolveGlobal(session.global.registry)
+		resolved, err := ResolveGlobal(session.global.registry, session.Desired.GlobalProfiles...)
 		if err != nil || !sameDesiredState(resolved, session.Desired) {
 			return applyConflict("global desired identity changed")
 		}
@@ -823,6 +823,17 @@ func findPlanOperation(operations []PlanOperation, key string) (PlanOperation, b
 	return PlanOperation{}, false
 }
 
+func (s *ProjectApplySession) checkGlobalProfiles() error {
+	if s.GlobalHome == "" && len(s.Desired.GlobalProfiles) == 0 {
+		return nil
+	}
+	profiles, err := ReadGlobalProfiles(s.GlobalHome)
+	if err != nil || !slices.Equal(profiles, s.Desired.GlobalProfiles) {
+		return applyConflict("global profile selection changed after planning")
+	}
+	return nil
+}
+
 func refreshApplyPlan(session *ProjectApplySession) (Plan, error) {
 	if session.global != nil {
 		inventory, err := InspectGlobal(session.global.layout)
@@ -847,6 +858,9 @@ func refreshApplyPlan(session *ProjectApplySession) (Plan, error) {
 			return Plan{}, applyConflict("global translation changed after planning")
 		}
 		return plan, nil
+	}
+	if err := session.checkGlobalProfiles(); err != nil {
+		return Plan{}, err
 	}
 	inventory, err := InspectProject(session.Layout)
 	if err != nil {
@@ -1786,6 +1800,9 @@ func (tx *applyTransaction) revalidateCandidate(session *ProjectApplySession, ca
 			return applyConflict("global classification changed before commit")
 		}
 		return tx.revalidateManagedCandidate(session, classification.Managed, candidate)
+	}
+	if err := session.checkGlobalProfiles(); err != nil {
+		return err
 	}
 	inventory, err := InspectProject(tx.layout)
 	if err != nil || !inventory.StateTrusted {

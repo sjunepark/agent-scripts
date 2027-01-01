@@ -47,11 +47,11 @@ fallback.
 
 ## Desired sets
 
-`global.baseline` is one fixed, machine-independent set. It is the only
-selection resolved by `sjskills plan --global`; global machine profiles and
-hostname inference do not exist.
+`global.baseline` is one fixed, machine-independent set. By default
+`sjskills plan --global` selects just this set. A machine can also opt into
+[registry profiles](#machine-local-global-profiles).
 
-`profiles` contains composable project selections such as `dev`, `go`,
+`profiles` contains composable selections such as `dev`, `go`,
 `rust`, `kicpa`, and `kicpa-private`. A project's committed `sjskills.toml`
 selects those profiles and may add direct third-party declarations. Profile
 membership does not make a skill global. Required profiles remain public;
@@ -113,6 +113,55 @@ The default targets are `.agents` and `.claude`, mapping to the
 home. `targetExceptions` records the small set of skills that support only
 one target. The reconciler never synthesizes a Pi placement and never invokes
 the Skills CLI with `--all`.
+
+## Machine-local global profiles
+
+Check for `local.toml` in `sjskills plan --help` on each machine. Older
+executables can reject the setting or treat profile copies as extras.
+Publishing the registry or skill alone does not upgrade the executable.
+
+Use `sjskills profiles` to check names and access. To add `dev` to the
+baseline on this machine, edit `~/.config/sjskills/local.toml`. Put the
+top-level list before any [exceptions](#local-exceptions-and-one-time-overrides).
+
+```toml
+profiles = ["dev"]
+```
+
+Use unique registry names in alphabetical order, for example
+`profiles = ["dev", "go"]`. The list accepts no direct sources. The registry
+still defines the skills, target exceptions, authentication and provisioning
+rules. A private selection requires access on this machine and makes its
+installed content available across projects. Nothing is inferred from a
+hostname, checkout or installed copy.
+
+Run `sjskills plan --global` and follow the [reviewed global apply
+procedure](../skills/sjskills/references/global-rollout.md). The CLI installs
+one copy per supported host in the home directory. New sessions can discover
+those skills in independent Git repositories, including ones without
+`sjskills.toml`. This works outside the roots for batch sync. No project
+files change during global apply. Existing project copies may still take
+precedence in the host until you reconcile those projects.
+
+Plans show the selection in `plan.desired.globalProfiles`. Explicit status
+shows it in `status.globalProfiles`. Both omit an empty list. Global apply
+rechecks the selection against the reviewed registry revision, under the
+mutation lock and before commit. A changed selection needs fresh review.
+Both scopes need readable, valid machine settings to determine precedence.
+
+A global profile wins over the same project profile (`profile-shadowed`)
+and duplicate direct declarations (`direct-shadowed`). Leave the manifest
+portable for other machines. Project `preserve` still leaves local copies
+untouched. Other shadows are quarantined only after verifying the global
+copy for that host. Use `sync --all` for configured projects or reconcile
+them individually. Do not use the home directory itself as a project.
+
+To opt out, remove a name from the list. An absent list or `profiles = []`
+selects only the baseline. Review the global plan again. Former global
+copies go to recoverable quarantine on apply. Projects that still select
+the profile resume installing it locally on their next reconciliation.
+To avoid a gap there, reconcile those projects after editing the list and
+before applying the global removal. Retain every quarantine ID.
 
 ## Skill and source records
 
@@ -363,13 +412,13 @@ targets = [".agents", ".claude"]
 
 Use a regular file of up to 64 KiB under real directories. Each placement
 needs a portable skill name and an explicit target. Duplicate placements,
-unknown fields and overlap with a baseline placement or trusted installation
+unknown fields and overlap with a selected global placement or trusted installation
 record fail planning. The exception leaves the exact global path outside
 inventory even with `--override`. It neither installs missing skills nor
 follows links. The plan lists each exception under `global-protected`.
 Removing an entry puts that path back in scope for the next plan. Project
-manifests and the published registry stay unchanged. Older binaries ignore
-this file. Check for `--override` in `sjskills plan --help` before syncing.
+manifests and the published registry stay unchanged. Older binaries can ignore
+this file. Check for `local.toml` in `sjskills plan --help` before syncing.
 
 Central replacements need no flag. Use `sjskills plan --override` and
 `sjskills apply --override` to extend a single authorized run to unowned
@@ -467,7 +516,7 @@ remove only `objects/` and `sources/` while no sync is running. Preserve
 ## Automatic status evidence
 
 `sjskills` and `sjskills status` share one explicit report of the running CLI
-version, nearest project, and fixed global baseline. Project discovery follows
+version, nearest project, and configured global skills. Project discovery follows
 the nearest ancestor
 `sjskills.toml`, independently of Git boundaries, and displays its resolved root.
 Claude Code and Codex instead stop looking for skills at the Git repository root.
@@ -476,7 +525,8 @@ When the manifest is outside the current repository, `status`, `plan`, and
 An inspectable directory without a manifest gets optional setup guidance through
 `profiles` and `init`; no manifest or project cache entry is created. Invalid or
 unreadable configuration and invalid starting directories are unavailable
-inspection, with review/repair guidance. Each scope survives failure of its peer.
+inspection, with review/repair guidance. A project discovery failure leaves
+global inspection available.
 Absent global installation roots ordinarily mean missing skills, not missing setup.
 
 Explicit human reports go to stdout, CLI before project before global. Fresh
@@ -653,9 +703,9 @@ one repository-source record and rejects missing sources, unused sources,
 invalid desired-set membership, unsupported target exceptions, and invalid
 manager/source combinations.
 
-Use `sjskills plan` in a project and `sjskills plan --global` for the fixed
-baseline. Planning establishes current remote content in temporary storage but
-does not change managed roots. `scripts/audit-global-skills` remains only as a
+Use `sjskills plan` in a project and `sjskills plan --global` for the baseline
+plus any machine-local profiles. Planning establishes current remote content
+in temporary storage and leaves managed roots unchanged. `scripts/audit-global-skills` remains only as a
 read-only compatibility wrapper for the global plan; its version 3 profile and
 mutation arguments are retired.
 
@@ -681,8 +731,10 @@ sync never bypasses provenance, conflict, or filesystem checks.
 With sjskills 1.9.0 or later, list trusted project folders in
 `~/.config/sjskills/roots.txt`, one absolute path per line in UTF-8. A folder
 can be a project or a parent with nested projects. Alternatively, repeat
-`--root` to replace the saved list for one run. The fixed global baseline
-is always included. For example, in PowerShell:
+`--root` to replace the saved list for one run. The baseline and any profiles
+selected in `local.toml` are always included on builds with global profile
+support. If no project has a manifest, use the reviewed global plan and
+apply commands directly. For example, in PowerShell:
 
 ```powershell
 sjskills sync --all --root "$HOME/Documents/IT" --dry-run
@@ -711,7 +763,7 @@ before plans, apply attempts, quarantine IDs and final checks in
 Global changes still require both `--approved-plan` and
 `--approved-plan-sha256` from a separately reviewed
 `sjskills plan --global --json` using the same registry revision.
-An unchanged global baseline needs no artifact.
+An unchanged global selection needs no artifact.
 
 Global apply and verification run first. Independent projects can proceed
 even if global changes are blocked. Each eligible scope rechecks its preview

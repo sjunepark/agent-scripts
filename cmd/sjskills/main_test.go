@@ -1998,34 +1998,20 @@ func TestApplicationMaterializationFailuresAndLifecycle(t *testing.T) {
 		}
 	})
 
-	t.Run("global home failure cleans up before return", func(t *testing.T) {
-		materializer, parent := testInjectedMaterializer(t)
-		var stagedRoot string
+	t.Run("global home failure stops before staging", func(t *testing.T) {
 		app := &application{
 			directory: t.TempDir(),
 			homeDirectory: func() (string, error) {
 				return "", errors.New("home lookup failed")
 			},
-			materialize: func(ctx context.Context, skills []sjskills.DesiredSkill) (*sjskills.MaterializationPlan, error) {
-				materialized, err := materializer.Materialize(ctx, skills)
-				if err == nil {
-					stagedRoot = materialized.Root()
-				}
-				return materialized, err
+			materialize: func(context.Context, []sjskills.DesiredSkill) (*sjskills.MaterializationPlan, error) {
+				t.Fatal("staged sources before resolving global profiles")
+				return nil, nil
 			},
 		}
 		envelope := app.plan(context.Background(), true)
 		if envelope.Result != sjskills.ResultUnavailable || envelope.Error == nil || envelope.Error.Code != sjskills.IssueUnavailable || envelope.Error.Message != "global home is unavailable" {
 			t.Fatalf("envelope=%#v", envelope)
-		}
-		if stagedRoot == "" {
-			t.Fatal("materializer did not return a staging root")
-		}
-		if _, err := os.Stat(stagedRoot); !os.IsNotExist(err) {
-			t.Fatalf("staging root still exists after home failure: %q err=%v", stagedRoot, err)
-		}
-		if entries, err := os.ReadDir(parent); err != nil || len(entries) != 0 {
-			t.Fatalf("temporary parent after home failure: entries=%d err=%v", len(entries), err)
 		}
 	})
 

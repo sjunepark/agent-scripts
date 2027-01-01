@@ -157,24 +157,26 @@ type DesiredSkill struct {
 }
 
 type DesiredState struct {
-	Scope  Scope          `json:"scope"`
-	Skills []DesiredSkill `json:"skills"`
-	// Project reconciliation needs the baseline's target boundaries, but
+	Scope          Scope          `json:"scope"`
+	Skills         []DesiredSkill `json:"skills"`
+	GlobalProfiles []string       `json:"globalProfiles,omitempty"`
+	// Project reconciliation needs the global target boundaries, but
 	// must never stage global sources into a project.
 	GlobalCopies map[string][]Target `json:"globalCopies,omitempty"`
 	Preserve     []string            `json:"preserve,omitempty"`
 }
 
 // ResolveRequest is the pure boundary consumed by planning adapters. Global
-// requests ignore Manifest and always select the fixed baseline; project
-// requests require it and select only its profile/direct union. ProjectRoot,
+// requests ignore Manifest. Both scopes use the same machine selection
+// in addition to the registry baseline. ProjectRoot,
 // the absolute directory containing the manifest, anchors relative local
 // direct sources.
 type ResolveRequest struct {
-	Registry    Registry
-	Manifest    *Manifest
-	ProjectRoot string
-	Global      bool
+	GlobalProfiles []string
+	Registry       Registry
+	Manifest       *Manifest
+	ProjectRoot    string
+	Global         bool
 }
 
 // PlanAction is the stable action vocabulary shared by pure resolution,
@@ -379,6 +381,7 @@ const (
 // have no root or advisories; missing setup has only the global skill advisory,
 // alongside independent CLI evidence.
 type StatusResult struct {
+	GlobalProfiles       []string             `json:"globalProfiles,omitempty"`
 	ProjectConfiguration ProjectConfiguration `json:"projectConfiguration"`
 	ProjectRoot          string               `json:"projectRoot,omitempty"`
 }

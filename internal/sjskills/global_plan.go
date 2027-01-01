@@ -109,9 +109,9 @@ func validateGlobalClassificationInputs(registry Registry, desired DesiredState,
 	if err := ValidateRegistry(registry); err != nil {
 		issues = append(issues, Issue{Code: IssueMalformedInput, Path: "registry", Message: "global classification requires a valid version 5 registry"})
 	}
-	resolved, resolveErr := ResolveGlobal(registry)
+	resolved, resolveErr := ResolveGlobal(registry, inventory.GlobalProfiles...)
 	if resolveErr != nil || !reflect.DeepEqual(resolved, desired) {
-		issues = append(issues, Issue{Code: IssueMalformedInput, Path: "desired", Message: "global desired state must equal the registry fixed baseline"})
+		issues = append(issues, Issue{Code: IssueMalformedInput, Path: "desired", Message: "global desired state must match the registry baseline and current local profiles"})
 	}
 	desiredByName := make(map[string]DesiredSkill, len(desired.Skills))
 	if desired.Scope != ScopeGlobal {
