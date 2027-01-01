@@ -103,6 +103,7 @@ func translateManagedClassification(plan Plan, classification ProjectClassificat
 }
 
 func cloneDesiredState(state DesiredState) DesiredState {
+	state.GlobalProfiles = copyStrings(state.GlobalProfiles)
 	state.Preserve = copyStrings(state.Preserve)
 	if state.GlobalCopies != nil {
 		copies := make(map[string][]Target, len(state.GlobalCopies))

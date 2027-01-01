@@ -59,6 +59,7 @@ const (
 // contain exactly the two managed targets. LegacyRoot is enumerated only for
 // migration reporting, while Protected is never enumerated.
 type GlobalInventory struct {
+	GlobalProfiles    []string                     `json:"globalProfiles,omitempty"`
 	LocalPreserves    []GlobalPreserve             `json:"localPreserves,omitempty"`
 	Home              string                       `json:"home"`
 	Roots             []ProjectSkillsRootInventory `json:"roots"`
@@ -78,27 +79,22 @@ type GlobalInventory struct {
 // InspectGlobal inventories only paths named by GlobalLayout. It never scans
 // the selected home, follows a root symlink, or enumerates a protected path.
 func InspectGlobal(layout GlobalLayout) (GlobalInventory, error) {
-	home, err := establishGlobalInspectionBoundary(layout)
+	layout, err := canonicalGlobalLayout(layout)
 	if err != nil {
 		return GlobalInventory{}, err
 	}
-	// The OS home may be reached through a stable platform alias such as
-	// macOS /var -> /private/var. Inventory uses the canonical boundary and a
-	// freshly derived layout so every descendant proof shares one identity.
-	layout, err = LayoutForGlobal(home)
-	if err != nil {
-		return GlobalInventory{}, err
-	}
-	preserves, err := readGlobalPreserves(layout)
+	home := layout.Home
+	config, err := readLocalConfig(layout)
 	if err != nil {
 		return GlobalInventory{}, err
 	}
 	protectedPaths := []string{layout.ClaudeSyncedSkillsPath, layout.ClaudeSkillsTrashPath}
-	for _, placement := range preserves {
+	for _, placement := range config.preserves {
 		protectedPaths = append(protectedPaths, filepath.Join(home, string(placement.Target), ManagedSkillsDirectoryName, placement.Name))
 	}
 	inventory := GlobalInventory{
-		LocalPreserves:   preserves,
+		GlobalProfiles:   config.profiles,
+		LocalPreserves:   config.preserves,
 		Home:             home,
 		Roots:            make([]ProjectSkillsRootInventory, 0, 2),
 		StatePath:        layout.ProvenanceStatePath,
@@ -153,6 +149,16 @@ func InspectGlobal(layout GlobalLayout) (GlobalInventory, error) {
 		}
 	}
 	return detachGlobalInventory(inventory), nil
+}
+
+// A platform alias such as macOS /var -> /private/var must resolve to the
+// same boundary for local configuration and all inventory path proofs.
+func canonicalGlobalLayout(layout GlobalLayout) (GlobalLayout, error) {
+	home, err := establishGlobalInspectionBoundary(layout)
+	if err != nil {
+		return GlobalLayout{}, err
+	}
+	return LayoutForGlobal(home)
 }
 
 func establishGlobalInspectionBoundary(layout GlobalLayout) (string, error) {
@@ -389,6 +395,7 @@ func sortedProvenanceRecords(records []ProvenanceRecord) []ProvenanceRecord {
 }
 
 func detachGlobalInventory(inventory GlobalInventory) GlobalInventory {
+	inventory.GlobalProfiles = copyStrings(inventory.GlobalProfiles)
 	inventory.LocalPreserves = append([]GlobalPreserve(nil), inventory.LocalPreserves...)
 	inventory.Roots = cloneInventoryRoots(inventory.Roots)
 	for index := range inventory.Roots {

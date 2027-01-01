@@ -2,6 +2,7 @@ package sjskills
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 )
 
@@ -9,14 +10,14 @@ import (
 // request boundary for later filesystem/process adapters.
 func Resolve(request ResolveRequest) (DesiredState, error) {
 	if request.Global {
-		return ResolveGlobal(request.Registry)
+		return ResolveGlobal(request.Registry, request.GlobalProfiles...)
 	}
 	if request.Manifest == nil {
 		return DesiredState{}, &ValidationErrors{Issues: []Issue{{
 			Code: IssueEmptySelection, Path: "manifest", Message: "project resolution requires a manifest",
 		}}}
 	}
-	return ResolveProject(request.Registry, *request.Manifest, request.ProjectRoot)
+	return ResolveProject(request.Registry, *request.Manifest, request.ProjectRoot, request.GlobalProfiles...)
 }
 
 // BuildPlan derives stable warnings/evidence without reading files, invoking
@@ -35,6 +36,11 @@ func BuildPlan(request ResolveRequest) (Plan, error) {
 		},
 	}
 	if desired.Scope == ScopeProject {
+		for _, profile := range request.Manifest.Profiles {
+			if contains(desired.GlobalProfiles, profile) {
+				plan.Warnings = append(plan.Warnings, Warning{Code: "profile-shadowed", Message: fmt.Sprintf("profile %s is selected globally by local.toml", profile)})
+			}
+		}
 		for _, name := range desired.Preserve {
 			plan.Warnings = append(plan.Warnings, Warning{Code: "project-preserved", Message: fmt.Sprintf("leaving %s untouched in both project roots per manifest.preserve", name)})
 		}
@@ -45,6 +51,8 @@ func BuildPlan(request ResolveRequest) (Plan, error) {
 			origin := ""
 			if contains(request.Registry.Global.Baseline, direct.Name) {
 				origin = "global baseline"
+			} else if profile := globalProfileFor(request, direct.Name); profile != "" {
+				origin = "global profile:" + profile
 			} else {
 				for _, skill := range desired.Skills {
 					if skill.Name == direct.Name && skill.Origin != "direct" {
@@ -72,65 +80,98 @@ func BuildPlan(request ResolveRequest) (Plan, error) {
 	return plan, nil
 }
 
-// ResolveGlobal selects only the fixed baseline. It is intentionally
-// independent of project manifests and contains no machine/profile input.
-func ResolveGlobal(registry Registry) (DesiredState, error) {
+func globalProfileFor(request ResolveRequest, name string) string {
+	for _, profile := range request.GlobalProfiles {
+		if contains(request.Registry.Profiles[profile].Skills, name) {
+			return profile
+		}
+	}
+	return ""
+}
+
+// ResolveGlobal adds only explicitly selected registry profiles to the baseline.
+func ResolveGlobal(registry Registry, profiles ...string) (DesiredState, error) {
 	if err := ValidateRegistry(registry); err != nil {
 		return DesiredState{}, err
 	}
-	state := DesiredState{Scope: ScopeGlobal, Skills: make([]DesiredSkill, 0, len(registry.Global.Baseline))}
-	seen := make(map[string]string, len(registry.Global.Baseline))
-	for _, name := range registry.Global.Baseline {
-		if previous, exists := seen[name]; exists {
-			return DesiredState{}, collisionError("global baseline", name, previous)
+	return resolveGlobalSelection(registry, profiles)
+}
+
+// Registry validation guarantees disjoint membership across all central sets.
+func resolveGlobalSelection(registry Registry, profiles []string) (DesiredState, error) {
+	const path = LocalConfigRelativePath + ".profiles"
+	var issues []Issue
+	validateNamesList(path, profiles, &issues)
+	for _, profile := range profiles {
+		if _, ok := registry.Profiles[profile]; !ok {
+			addIssue(&issues, IssueMissingReference, path, "unknown profile %q", profile)
 		}
-		seen[name] = "global baseline"
+	}
+	if err := newValidationErrors(issues); err != nil {
+		return DesiredState{}, err
+	}
+	state := DesiredState{Scope: ScopeGlobal, GlobalProfiles: copyStrings(profiles)}
+	for _, name := range registry.Global.Baseline {
 		declaration := declarationByName(registry, name)
 		state.Skills = append(state.Skills, resolveCentralSkill(registry, declaration, ScopeGlobal, "global baseline"))
+	}
+	for _, profile := range profiles {
+		for _, name := range registry.Profiles[profile].Skills {
+			state.Skills = append(state.Skills, resolveProfileSkill(registry, name, profile, ScopeGlobal))
+		}
+	}
+	for _, skill := range state.Skills {
+		if skill.Name == "synced" && slices.Contains(skill.Targets, TargetClaude) {
+			return DesiredState{}, &Issue{Code: IssueCollision, Path: path, Message: "synced belongs to Claude"}
+		}
 	}
 	sortDesiredSkills(state.Skills)
 	return state, nil
 }
 
-// ResolveProject prefers the baseline and selected profiles over direct
+func resolveProfileSkill(registry Registry, name, profile string, scope Scope) DesiredSkill {
+	skill := resolveCentralSkill(registry, declarationByName(registry, name), scope, "profile:"+profile)
+	skill.Access = registry.Profiles[profile].Access.Effective()
+	return skill
+}
+
+// ResolveProject prefers global skills and selected profiles over direct
 // entries. Validate the entire manifest before skipping shadowed sources.
-func ResolveProject(registry Registry, manifest Manifest, projectRoot string) (DesiredState, error) {
+func ResolveProject(registry Registry, manifest Manifest, projectRoot string, globalProfiles ...string) (DesiredState, error) {
 	if err := ValidateManifest(registry, manifest); err != nil {
+		return DesiredState{}, err
+	}
+	global, err := resolveGlobalSelection(registry, globalProfiles)
+	if err != nil {
 		return DesiredState{}, err
 	}
 	state := DesiredState{
 		Scope: ScopeProject, Skills: []DesiredSkill{},
-		Preserve:     copyStrings(manifest.Preserve),
-		GlobalCopies: make(map[string][]Target),
+		GlobalProfiles: global.GlobalProfiles,
+		Preserve:       copyStrings(manifest.Preserve),
+		GlobalCopies:   make(map[string][]Target),
 	}
-	selected := make(map[string]string)
-	declarations := make(map[string]SkillDeclaration, len(registry.Skills))
-	for _, declaration := range registry.Skills {
-		declarations[declaration.Name] = declaration
-	}
-	for _, name := range registry.Global.Baseline {
-		selected[name] = "global baseline"
-		if declarations[name].Manager == ManagerSkillsCLI {
-			state.GlobalCopies[name] = effectiveTargets(registry, name)
+	selected := make(map[string]bool)
+	for _, skill := range global.Skills {
+		selected[skill.Name] = true
+		if skill.Manager == ManagerSkillsCLI {
+			state.GlobalCopies[skill.Name] = skill.Targets
 		}
 	}
 	for _, profileName := range manifest.Profiles {
+		if contains(globalProfiles, profileName) {
+			continue
+		}
 		for _, name := range registry.Profiles[profileName].Skills {
-			origin := "profile:" + profileName
-			if previous, exists := selected[name]; exists {
-				return DesiredState{}, collisionError(origin, name, previous)
-			}
-			selected[name] = origin
+			selected[name] = true
 			if contains(manifest.Preserve, name) {
 				continue
 			}
-			skill := resolveCentralSkill(registry, declarations[name], ScopeProject, origin)
-			skill.Access = registry.Profiles[profileName].Access.Effective()
-			state.Skills = append(state.Skills, skill)
+			state.Skills = append(state.Skills, resolveProfileSkill(registry, name, profileName, ScopeProject))
 		}
 	}
 	for index, direct := range manifest.Direct {
-		if _, exists := selected[direct.Name]; exists || contains(manifest.Preserve, direct.Name) {
+		if selected[direct.Name] || contains(manifest.Preserve, direct.Name) {
 			continue
 		}
 		skill := resolveDirectSkill(registry, direct)
@@ -224,12 +265,4 @@ func copyStrings(values []string) []string {
 		return nil
 	}
 	return append([]string(nil), values...)
-}
-
-func collisionError(origin, name, previous string) error {
-	return &ValidationErrors{Issues: []Issue{{
-		Code:    IssueCollision,
-		Path:    fmt.Sprintf("desired.%s", name),
-		Message: fmt.Sprintf("%s collides with %s", origin, previous),
-	}}}
 }

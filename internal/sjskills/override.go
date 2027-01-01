@@ -15,7 +15,7 @@ const (
 	symlinkHashAlgorithm = "symlink-sha256-v1"
 )
 
-// ShadowsGlobal reports whether a project copy would mask a baseline
+// ShadowsGlobal reports whether a project copy would mask a global
 // installation in this host. Target exceptions never authorize the other host.
 func (d DesiredState) ShadowsGlobal(target Target, name string) bool {
 	return d.Scope == ScopeProject && slices.Contains(d.GlobalCopies[name], target) && !contains(d.Preserve, name)
@@ -42,7 +42,7 @@ func ClassifyProjectWithOverride(desired DesiredState, expected map[string]TreeH
 	return classifyProject(desired, expected, inventory, true)
 }
 
-// ClassifyGlobalWithOverride leaves the fixed baseline and protected paths intact.
+// ClassifyGlobalWithOverride leaves the global selection and protected paths intact.
 func ClassifyGlobalWithOverride(registry Registry, desired DesiredState, expected map[string]TreeHash, inventory GlobalInventory) (GlobalClassification, error) {
 	return classifyGlobal(registry, desired, expected, inventory, true)
 }

@@ -140,8 +140,8 @@ type StatusScope struct {
 	Plan     Plan
 }
 
-func ResolveStatusScope(directory string, registry Registry, global bool) (StatusScope, error) {
-	request := ResolveRequest{Registry: registry, Global: global}
+func ResolveStatusScope(directory string, registry Registry, global bool, globalProfiles ...string) (StatusScope, error) {
+	request := ResolveRequest{Registry: registry, Global: global, GlobalProfiles: globalProfiles}
 	root := directory
 	if !global {
 		project, err := DiscoverProjectRoot(directory)

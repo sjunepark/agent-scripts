@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 	"sync"
 
@@ -12,7 +13,7 @@ import (
 )
 
 type syncCommand struct {
-	All                bool     `required:"" help:"Include the fixed global baseline and all discovered projects."`
+	All                bool     `required:"" help:"Include global skills and all discovered projects."`
 	Root               []string `help:"Trusted absolute project tree (repeatable, replaces ~/.config/sjskills/roots.txt)."`
 	Jobs               int      `default:"2" help:"Concurrent scopes (1-8)."`
 	DryRun             bool     `help:"Review plans without changing managed skills."`
@@ -119,9 +120,18 @@ func (a *application) syncAll(ctx context.Context, c syncCommand) sjskills.Envel
 			s.Error = syncConflict("global changes require --approved-plan and --approved-plan-sha256 from plan --global --json")
 		}
 	})
+	// Parallel planners can observe different edits of local.toml. Never
+	// combine previews from different global selections into one sync.
+	profiles, err := sjskills.ReadGlobalProfiles(home)
+	if err != nil {
+		return a.invalid(op, err)
+	}
 	changes := 0
 	for i := range scopes {
 		s := &scopes[i]
+		if s.Before.Plan != nil && !slices.Equal(profiles, s.Before.Plan.Desired.GlobalProfiles) {
+			return a.conflict(op, syncConflict("global profiles changed during sync preview"))
+		}
 		if s.Error == nil && needsSync(s.Before.Plan) {
 			changes++
 		}
@@ -213,6 +223,9 @@ func renderSync(w io.Writer, e sjskills.Envelope) {
 		}
 		fmt.Fprintln(w)
 		if p := s.Before.Plan; p != nil {
+			if p.Desired.Scope == sjskills.ScopeGlobal {
+				renderGlobalProfiles(w, p.Desired.GlobalProfiles)
+			}
 			renderOperationCounts(w, p.Operations)
 			if s.After == nil {
 				renderPlanOperations(w, p.Operations)
