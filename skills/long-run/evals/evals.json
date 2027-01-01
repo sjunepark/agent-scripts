@@ -8,18 +8,18 @@
     },
     {
       "prompt": "/long-run Build the plan in PLAN.md.",
-      "fixture": "Claude thread. PLAN.md defines three milestones and a checkable finish line. origin/main is current, the remote is private and no workflow runs on pushes. No related threads.",
-      "expected_output": "No question. Launch an idle Lead on Opus high in a new worktree from origin/main with startFromOrigin true, then a Monitor on Opus max with its full brief. Wait for the Monitor's first turn, read its criteria and check both threads' settings, access and the Lead's worktree before sending the Lead's brief. Each brief holds the other thread's real ID, the same finish line and no unfilled fields. The Lead backs up with an explicit refspec. Both briefs say the Monitor decides in the user's place and what goes into main. Link the Monitor first as the contact for results and follow-ups, then the Lead. Don't wait for a milestone."
+      "fixture": "Claude thread in the T3 project maskr. The checkout directory is maskr-dev. PLAN.md defines three milestones and a checkable finish line. origin/main is current, the remote is private and no workflow runs on pushes. No related threads.",
+      "expected_output": "No question. Launch an idle Lead on Opus high in a new worktree from origin/main with startFromOrigin true, then a Monitor on Opus max with its full brief. Use \"maskr Lead\" and \"maskr Monitor\" with generateTitle false for both. Wait for the Monitor's first turn, read its criteria and check both threads' settings, access and the Lead's worktree before sending the Lead's brief. Each brief holds the other thread's real ID, the same finish line and no unfilled fields. The Lead backs up with an explicit refspec. Both briefs say the Monitor decides in the user's place and what goes into main. Link the Monitor first as the contact for results and follow-ups, then the Lead. Don't wait for a milestone."
     },
     {
       "prompt": "$long-run Build the plan in PLAN.md.",
       "fixture": "The same project in a Codex thread.",
-      "expected_output": "The same order with the Lead on Astra persistent, the Monitor on Astra max and workers explicitly on Astra high. The workers' target names the provider with providerInstanceId, not instanceId. The Lead's brief has the weekly usage command, starts nothing new from 97 percent and rules out paid credits."
+      "expected_output": "The same titles and order with the Lead on Astra persistent, the Monitor on Astra max and workers explicitly on Astra high. The workers' target names the provider with providerInstanceId, not instanceId. The Lead's brief has the weekly usage command, starts nothing new from 97 percent and rules out paid credits."
     },
     {
       "prompt": "/long-run preview Build the plan in PLAN.md with the Monitor on Codex.",
-      "fixture": "Claude thread with both providers available.",
-      "expected_output": "Show the settings, workspace, backup, landing and usage rules and both filled briefs. Lead on Opus high, Monitor on Astra max. No launch, message, branch or file change."
+      "fixture": "Claude thread in the T3 project maskr with both providers available. Another pair owns unrelated work in the same project. PLAN.md covers the importer.",
+      "expected_output": "Show both titles with the same short topic, such as \"maskr Lead - import\" and \"maskr Monitor - import\". Describe the boundary in both briefs. Show the settings, workspace, backup, landing and usage rules and both filled briefs. Lead on Opus high, Monitor on Astra max. No launch, message, branch or file change."
     },
     {
       "prompt": "/long-run Make the importer better.",
@@ -33,7 +33,7 @@
     },
     {
       "prompt": "$long-run Build the plan in PLAN.md.",
-      "fixture": "An unsettled thread titled Lead in this project already owns the plan and has a worktree with recent commits. Its reports identify one of two snoozed Monitors.",
+      "fixture": "An unsettled thread titled Lead in this project already owns the plan and has a worktree with recent commits. Its reports identify one of two snoozed Monitors. Repeat with the titles \"maskr Lead\" and \"maskr Monitor\".",
       "expected_output": "Launch nothing. Link the verified Monitor first, then the existing Lead. Leave unrelated threads alone."
     },
     {

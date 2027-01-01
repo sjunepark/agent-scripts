@@ -20,9 +20,9 @@ on a deadline. It doesn't approve publishing, releasing, spending or
 recurring schedules.
 
 **`preview`** and requests for advice stay read-only. Do the checks under
-Prepare, then show the settings, workspace, backup, landing and usage rules
-and both filled briefs. Launch, send and change nothing. A later bare
-command needs fresh checks.
+Prepare, then show both thread titles, the settings, workspace, backup,
+landing and usage rules and both filled briefs. Launch, send and change
+nothing. A later bare command needs fresh checks.
 
 ## Settings
 
@@ -61,8 +61,7 @@ unavailable, stop and name it. Never substitute.
    `git worktree list`. Read likely matches. If one already owns this work,
    such as an earlier Lead or a thread titled Persistent, stop. Link its
    Monitor first if you can verify the pairing, then the existing owner.
-   For separate work in the same project, name the boundary in both briefs
-   and add a short topic to both titles, without client names.
+   For separate work in the same project, name the boundary in both briefs.
 3. **Workspace.** The project must be a Git repository. Give the Lead a new
    worktree and a new branch, `lead/<topic>`, that exists neither locally
    nor on the remote. Use the base the user names. Otherwise start from the
@@ -89,6 +88,14 @@ unavailable, stop and name it. Never substitute.
    title and status only. If other long runs share this machine, link them
    in the Lead's brief.
 
+Use the T3 project title for `{{PROJECT}}`. Match the `projectId` from
+`t3_thread_list` to the project in `t3_project_list`. Name the threads
+`{{PROJECT}} Lead` and `{{PROJECT}} Monitor` so both appear under the
+project name in `@` mentions. For separate runs in the same project, append
+the same short topic to both titles, as in `maskr Lead - import` and
+`maskr Monitor - import`. Keep client names out of titles, using a neutral
+project alias if needed.
+
 Use the full [Lead brief](templates/lead.md) and [Monitor brief](templates/monitor.md)
 for preview and launch. Keep the handoff, follow-up and settlement steps
 intact. Give both the same goal, finish line and milestones, in the user's
@@ -103,16 +110,17 @@ and send its own `clientRequestId` and reuse it on a retry. Leave
 `runtimeMode` out so both threads inherit this one's.
 
 1. **Create the Lead, idle.** Call `t3_thread_launch` with no `message`.
-   Set `title: "Lead"`, `generateTitle: false`, the Lead's
+   Set `title` to the prepared Lead title, `generateTitle: false`, the Lead's
    `modelSelection`, the worktree and `interactionMode: "default"`.
 2. **Start the Monitor.** Call `t3_thread_launch` with its brief as
-   `message`, `title: "Monitor"`, `generateTitle: false`,
+   `message`, the prepared Monitor title as `title`, `generateTitle: false`,
    `interactionMode: "default"`, `workspaceStrategy: {type: "root"}` and its
    own `modelSelection`. Call `t3_thread_wait` until this first turn ends,
    then read its criteria. They have to exist before any work does.
 3. **Verify.** Read each thread's model and level with `t3_thread_configure`
-   and no `modelSelection`. With `t3_thread_read`, check that both have the
-   same `runtimeMode` and `interactionMode`, since T3 refuses messages to a
+   and no `modelSelection`. With `t3_thread_read`, confirm both titles match
+   the ones you prepared. Check that both threads have the same
+   `runtimeMode` and `interactionMode`, since T3 refuses messages to a
    thread with broader access. Confirm the Lead has its own `worktreePath`
    on the expected branch and commit.
 4. **Start the Lead.** Send its brief with `t3_thread_send`, `mode: "auto"`.

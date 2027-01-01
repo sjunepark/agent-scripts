@@ -383,6 +383,10 @@ checks each milestone, chooses what comes next and decides for me, so the
 Lead doesn't stop to ask. It never edits and wakes only when the Lead or I
 write to it.
 
+Both thread titles start with the T3 project name, so I can type `@maskr`
+to find `maskr Monitor` and `maskr Lead`. Separate runs in the same project
+get a short topic after the role, as in `maskr Monitor - import`.
+
 | Role | Codex | Claude |
 | --- | --- | --- |
 | Monitor | Astra Max | Opus Max |
