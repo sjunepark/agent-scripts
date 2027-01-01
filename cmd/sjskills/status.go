@@ -111,8 +111,9 @@ func (a *application) collectStatus(ctx context.Context) statusCollection {
 	if errors.As(registryErr, &registryIssue) && registryIssue.Code == sjskills.IssueRegistryVersion {
 		registryUnavailable = registryIssue.Message
 	}
-	home, configErr := a.selectedGlobalHome()
-	if configErr == nil {
+	home, homeErr := a.selectedGlobalHome()
+	var configErr error
+	if homeErr == nil {
 		report.result.GlobalProfiles, configErr = sjskills.ReadGlobalProfiles(home)
 	}
 	results := make([]*sjskills.Advisory, 2)
@@ -155,6 +156,10 @@ func (a *application) collectStatus(ctx context.Context) statusCollection {
 					report.result.ProjectConfiguration = sjskills.ProjectUnavailable
 				}
 				unavailable(registryUnavailable)
+				return
+			}
+			if homeErr != nil {
+				unavailable("global home is unavailable")
 				return
 			}
 			if configErr != nil {
