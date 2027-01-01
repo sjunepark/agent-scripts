@@ -11,7 +11,7 @@ manual in both hosts. Establish the requested scope and authority below
 before changing a manifest, applying a plan or restoring a quarantine.
 
 Use `sjskills` to reconcile the exact skill state selected by a project's
-committed `sjskills.toml` or by the tool's fixed global baseline. The tool owns
+committed `sjskills.toml` or by this machine's global selection. The tool owns
 verified placement, provenance, quarantine, and restore; it does not publish
 source changes or perform ad hoc catalog installs.
 
@@ -34,7 +34,7 @@ same source: identical copies show as `unchanged` with reason
 `former-source-identity`, and apply re-records their provenance under the
 current identity.
 
-Keep four states distinct:
+Keep these sources of intent distinct:
 
 1. A source repository's local catalog is editable but not yet published.
 2. The registry published on the source repository's `main` identifies the
@@ -43,6 +43,8 @@ Keep four states distinct:
 3. A project's committed `sjskills.toml` selects project profiles and direct
    declarations.
 4. The registry defines one fixed, machine-independent global baseline.
+5. The optional `~/.config/sjskills/local.toml` adds registry profiles to that
+   baseline on this machine and records local exceptions.
 
 Prefer `sjskills` on `PATH`. In the tool's source repository, use
 `bin/sjskills` when the command is not installed. Do not install the command or
@@ -57,18 +59,21 @@ Neither status nor configuration alone authorizes reconciliation.
 ## Classify the request
 
 - **Sync configured state:** An unqualified request to sync or reconcile with
-  this skill authorizes both the fixed global baseline and the current project's
+  this skill authorizes both the global selection and the current project's
   committed `sjskills.toml`, when present. Honor an explicit project-only,
   global-only, machine, or preservation limit. If no project manifest exists,
-  reconcile only the global baseline and report that the project is unconfigured;
+  reconcile only global skills and report that the project is unconfigured;
   do not initialize it or infer profiles from installed copies.
-- **Sync all machines:** Include the baseline and every configured project
+- **Sync all machines:** Include each global selection and every configured project
   under each machine's trusted roots. Follow [all-project sync](#sync-all-projects).
   A narrower request stays narrow. Never infer a project from installed files.
 - **Explain or inspect:** Use `status` for both scopes, `profiles` for available
   selections, or `plan` / `plan --global` for a full selected-scope review. These
   preserve managed roots but may fetch expected content temporarily. A bare
   invocation without an action defaults to status inspection.
+- **Configure global profiles:** Follow [global selection](#global-selection)
+  when the user wants a profile in all current and future projects on a
+  machine. Configuration alone does not authorize apply.
 - **Configure a project:** Create or edit `sjskills.toml` when the user asks to
   adopt managed project skills or change the selection. Use selected profiles,
   direct declarations, or both using the project-selection reference. Preserve unrelated entries;
@@ -94,8 +99,9 @@ not reconciliation.
 
 ## Use configured authority
 
-For an authorized sync, prefer the fixed global baseline, then selected
-profiles, then remaining direct entries. Review `direct-shadowed` warnings.
+For an authorized sync, prefer the baseline and machine-selected global
+profiles, then project profiles, then remaining direct entries. Review
+`profile-shadowed` and `direct-shadowed` warnings.
 The CLI ignores duplicates without editing manifests or fetching displaced
 sources. Verify the global copy for the same host before quarantining a
 project shadow. A project-only request can check global state read-only.
@@ -143,8 +149,8 @@ targets = [".agents", ".claude"]
 
 Verify a `global-protected` warning per target and no operations on those
 paths. This neither creates missing skills nor changes the registry or project
-manifest. Baseline placements and trusted installation records cannot be
-excluded. Configuration alone does not authorize a sync.
+manifest. Selected global placements and trusted installation records cannot
+be excluded. Configuration alone does not authorize a sync.
 
 Beyond central conflicts, require explicit authority for replacing unowned
 direct-only copies or quarantining unrelated links. For that one run add
@@ -236,12 +242,37 @@ edited backup replaces the new installation's provenance with no ownership
 record. Run `sjskills plan` afterward and report how the next sync would
 treat each restored path.
 
-## Global boundary
+## Global selection
 
-Global reconciliation uses the fixed, machine-independent baseline. Profiles
-select project skills; do not invent a global profile, infer one from the
-hostname, or synthesize Pi-specific copies. An inspection request runs only
-`sjskills plan --global`; configured sync continues through verified apply.
+Use `sjskills profiles` to check the requested names and access. Confirm
+`sjskills plan --help` mentions `local.toml`. If the executable lacks support,
+report that it needs an upgrade before configuring or syncing global profiles.
+Never use an older binary that could remove them as extras.
+
+For example, to select `dev` for Codex and Claude Code across projects on
+one machine, put this at the top of `~/.config/sjskills/local.toml`, before
+any `[[preserve]]` tables.
+
+```toml
+profiles = ["dev"]
+```
+
+Edit only the requested names. Keep a single sorted, unique list and preserve
+other settings. Use a regular file under real directories. Do not infer
+profiles, add direct sources, edit the central baseline or create a parent
+manifest. Without a list, only the baseline applies. Verify
+`plan.desired.globalProfiles` and registry targets in the global JSON plan.
+The home copies cover future and independent Git repositories without
+manifests. A running session may need a restart to discover them.
+
+For removal, delete only the requested names from the list. Review the
+proposed global quarantines. If project sync is also authorized, reconcile
+projects still selecting those profiles first to avoid an availability gap.
+Leave the manifests intact. For a global-only request, report the effect
+on project copies and keep the scope global.
+
+An inspection request runs only `sjskills plan --global`. An authorized
+sync follows [global rollout](references/global-rollout.md).
 
 The `--approved-plan` and `--approved-plan-sha256` flags bind global apply to
 the agent-reviewed evidence. Their names do not require a separate human
@@ -254,7 +285,7 @@ or unrelated setup request does not. Restore remains a separate request.
 
 Report:
 
-- project or fixed-global scope and whether work was read-only or mutating;
+- project or global scope and whether work was read-only or mutating;
 - the selected profiles or direct manifest declarations when relevant;
 - plan and final-plan results, including remaining extras, blocks, and
   out-of-scope legacy state;

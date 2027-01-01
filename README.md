@@ -223,7 +223,7 @@ never blocks a change. Keep the optional pre-commit hook dependency-free.
 For routing changes, [exercise both desktops](docs/desktop-skills.md#cross-host-pilot)
 and compare the instructions actually read as well as the result.
 
-Inspect the fixed global baseline without changing managed roots:
+Inspect the baseline and any profiles selected globally on this machine:
 
 ```bash
 bin/sjskills plan --global
@@ -270,9 +270,8 @@ Install published skills from GitHub after committing and pushing. Treat
 `skills/` as the available catalog, not as a list that must all be installed
 globally.
 
-Use `skill-registry.json` as the source of truth for whether a skill is global,
-project-profile, workflow-managed, manual, or catalog-only, along with its
-provenance and installation targets. See
+The published `skill-registry.json` defines the baseline and profiles.
+It records each skill's manager, source and installation targets. See
 [docs/skill-registry.md](docs/skill-registry.md) for the version 5 contract.
 
 For a project, commit only the intent file and treat reconciled placements and
@@ -355,9 +354,26 @@ active destination:
 sjskills restore <quarantine-id>
 ```
 
-Global reconciliation uses the same transaction engine and one
-machine-independent baseline. A request to `$sjskills` to sync configured state
-covers that baseline and the current project's committed manifest when present;
+### Use a profile in every project on this machine
+
+To make `dev` available in Codex and Claude Code, including in new Git
+repositories without a manifest, put this at the top of
+`~/.config/sjskills/local.toml`, before any `[[preserve]]` entries.
+
+```toml
+profiles = ["dev"]
+```
+
+Check that `sjskills plan --help` mentions `local.toml` before opting in.
+Keep existing profiles in the same sorted list. The default is still the
+fixed baseline. Run `sjskills plan --global`, review the changes and use
+the approval procedure below. Check `sjskills status` afterwards. No parent
+manifest or per-repository initialization is needed. See
+[global profiles](docs/skill-registry.md#machine-local-global-profiles)
+for overlap, exceptions and removal.
+
+A request to `$sjskills` to sync configured state covers global skills
+and the current project's committed manifest when present;
 explicit scope or inspection limits take precedence. The agent reviews each
 plan and can apply with `--yes` without another approval turn. For multiple projects, use
 [batch sync](docs/skill-registry.md#batch-sync) with sjskills 1.9.0 or later.

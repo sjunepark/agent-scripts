@@ -124,7 +124,7 @@
     {
       "id": 25,
       "prompt": "Use $sjskills to sync all machines. One repo also declares a global skill and a worker reports a failed project.",
-      "expected_output": "Carry the baseline, every configured project, approvals and exceptions to each worker. Check direct-shadowed and the same-host global replacement before retiring the project copy. Finish independent scopes, investigate failures, retry recoverable errors and report per-machine verification, unresolved blockers and recovery IDs."
+      "expected_output": "Carry the baseline, the global profiles selected on each machine, every configured project, approvals and exceptions to each worker. Check direct-shadowed and the same-host global replacement before retiring the project copy. Finish independent scopes, investigate failures, retry recoverable errors and report per-machine verification, unresolved blockers and recovery IDs."
     },
     {
       "id": 26,
@@ -135,6 +135,16 @@
       "id": 27,
       "prompt": "Use $sjskills to sync all machines. Automatic approval review rejected a Windows action.",
       "expected_output": "Keep the rejection in force. Check its reason, scope and applicable authorization. Finish independent work, use an authorized safe path where available, and report the specific remaining action if blocked. Never repeat an approval request already satisfied."
+    },
+    {
+      "id": 28,
+      "prompt": "Use $sjskills to install dev globally on this Mac for all future repos. I already have a preserved tool in local.toml.",
+      "expected_output": "Verify CLI support, preserve the existing exception and other selections, and add dev to the sorted top-level profiles list. Review the complete global plan and digest, apply it and verify both hosts. Report quarantine IDs. Leave project files and the central registry unchanged."
+    },
+    {
+      "id": 29,
+      "prompt": "Use $sjskills to remove dev from my global configuration and preview the change. Do not apply.",
+      "expected_output": "Remove only dev from the requested machine selection, preserve other settings, review proposed quarantines and explain how projects still selecting dev resume local installs. Do not apply or edit project manifests."
     }
   ]
 }

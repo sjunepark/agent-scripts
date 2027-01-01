@@ -37,9 +37,12 @@ source = "your-org/team-skills"
 
 Use the source's actual skill name, not an alias. Repeat `[[direct]]` for more
 skills, sorting entries by name and profile names alphabetically. Direct names
-must be unique. Avoid redundant entries. A baseline or selected profile
+must be unique. Avoid redundant entries. A global selection or project profile
 wins a name conflict and the plan reports `direct-shadowed`. Leave unrelated
-entries alone. A direct-only copy with no trusted record still needs an
+entries alone. A profile also selected in this machine's `local.toml`
+reports `profile-shadowed`. Keep it in the manifest for other machines.
+Verify each global replacement before retiring a project copy.
+A direct-only copy with no trusted record still needs an
 explicit override to replace it.
 
 For an intentional project exception, put a sorted, unique list such as

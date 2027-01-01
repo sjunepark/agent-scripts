@@ -5,7 +5,7 @@ this procedure. Use the entry point's request classification to resolve scope.
 
 ## Authority and evidence
 
-A request to sync configured state or make the fixed global baseline exact
+A request to sync configured state or reconcile global skills
 supplies authority for reconciliation on the requested machine. The agent owns
 plan review and evidence preparation; do not require the user to approve a
 machine/commit/hash/count packet or repeat an already-applicable request.
@@ -31,9 +31,15 @@ If the command is a wrapper that rebuilds on every invocation, build one binary
 from a dedicated clean checkout of the intended published commit and reuse that
 file. Do not install a new command or change PATH to perform reconciliation.
 
+Compare the baseline and `plan.desired.globalProfiles` with the requested
+scope and this machine's `~/.config/sjskills/local.toml`. An omitted list
+means baseline only. A request limited to the baseline does not authorize
+changes to extra profiles. Never hide selections to narrow a plan. If
+the selection changes after review, prepare new evidence.
+
 Check that every configured local exception appears as a `global-protected`
 warning with no placement operation. Ordinary sync covers verified unowned
-baseline conflicts. Add `--override` to both plan and apply only for the
+global skill conflicts. Add `--override` to both plan and apply only for the
 authorized cases in the entry point. Review each `override-unmanaged`
 replacement and `override-extra-symlink` removal against the requested scope.
 Keep the final plan free of the flag.
@@ -96,4 +102,4 @@ that every modeled destination is absent, then run:
 Use the user's interactive preference when supplied. Moving an active
 replacement aside is a separate mutation needing its own applicable authority;
 do not infer it from sync or restore. Run a final plan and report any resulting
-drift, including restored entries outside the baseline.
+drift, including restored entries outside the current global selection.
