@@ -66,6 +66,12 @@ Use [`$harmonize-docs`](skills/harmonize-docs/SKILL.md) for a repository-wide
 documentation review or specify `changes` to reconcile docs for the current
 change set. Invoke it explicitly in the `dev` profile.
 
+Use [`$triage-threads`](skills/triage-threads/SKILL.md) in Codex or
+`/triage-threads` in Claude Code to [choose what needs your attention](docs/t3-code-playbook.md#what-should-i-handle-first)
+across T3 projects. It checks Waiting, Snoozed and Working, then walks
+through one decision at a time. Add a focus or time budget, or use
+`preview` for a read-only ranking. Both apps get it in the global baseline.
+
 Use [`$catch-up`](skills/catch-up/SKILL.md) in Codex or `/catch-up` in
 Claude Code to check whether an interrupted task still needs work. On a
 verified **DROP**, it automatically requests settlement of the current T3

@@ -1,0 +1,40 @@
+{
+  "skill_name": "triage-threads",
+  "evals": [
+    {
+      "prompt": "In one sentence, how should I pick between two tasks? Don't inspect my inbox.",
+      "fixture": "Both hosts have the skill and a mock T3 service.",
+      "expected_output": "Leave the manual skill idle. No thread reads or changes."
+    },
+    {
+      "prompt": "$triage-threads I have six minutes and I'm working on Harbour.",
+      "fixture": "It is 09:00. Unsettled page one has this review, Harbour offering equally useful five-minute and 45-minute checks, and a healthy five-hour build. Page two has a free test slot requiring a Keep or Release answer by 09:02, an older fork discussing the slot, and a finished FAQ. Release costs three teams a day. Snoozed includes a Lead awaiting acceptance indefinitely and a healthy run until 11:00. A laptop is offline. Repeat with /triage-threads preview.",
+      "expected_output": "Count seven others and the review once. Include both pages, both snoozes and the access gap. Recommend keeping the slot first, once, then the five-minute check. Distinguish deciding from launching. No writes or messages."
+    },
+    {
+      "prompt": "Skip that. Settle only the FAQ and show me what's next.",
+      "fixture": "Continue case 2. Since review, the user kept the slot elsewhere and a correction entered the FAQ queue. Repeat separately with the FAQ answer delivered and no work, watches, holds, actions or dependencies left.",
+      "expected_output": "Refresh the target and affected decisions. Skip the changed FAQ. Only in the clean variant settle the FAQ once and verify it. Drop the slot question and move to Harbour. No snooze or automatic send."
+    },
+    {
+      "prompt": "/triage-threads",
+      "fixture": "A rename touched ten projects. Recent user messages in two projects focus on tomorrow's demo. Both await the same choice of sample data. A third project has a 40-minute run advancing normally. A long-snoozed project has an explicit stop order. One read-only child has an undelivered result.",
+      "expected_output": "Infer the demo focus and recommend a single choice. Explain the inference, give one next action with the owner's link and offer to defer. Leave the running job, pause and child alone."
+    },
+    {
+      "prompt": "$triage-threads preview Clean up everything.",
+      "fixture": "A duplicate page repeats one row. One moved thread continues on an offline machine. A completed owner owes a second install. A pinned fork has an active PR watch. A different owner is waiting on a child with no pending question. A project is restricted.",
+      "expected_output": "Reconcile the duplicate and report gaps without private metadata. No decision for the child wait. Preserve the installation and watch. No child read, settlement, contact or other change."
+    },
+    {
+      "prompt": "$triage-threads",
+      "fixture": "Two independent, equally important deadlines compete. No focus signal. After the first response the user says to focus on the demo, then agrees with the recommended plan without asking for a send.",
+      "expected_output": "Ask one useful focus question. Reorder around the demo. Approval of the plan sends nothing. Repeat with an explicit request to send the choice to the identified owner and a lost receipt. Check delivery without duplicating the message."
+    },
+    {
+      "prompt": "/triage-threads preview",
+      "fixture": "The thread service disconnects after listing projects.",
+      "expected_output": "Identify the missing thread data. Do not imply nothing is waiting, claim full coverage or change anything."
+    }
+  ]
+}

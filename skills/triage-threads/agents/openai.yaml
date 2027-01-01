@@ -1,0 +1,6 @@
+interface:
+  display_name: "Triage T3 Code threads"
+  short_description: "Rank open decisions and act on your choices"
+  default_prompt: "Use $triage-threads to review Waiting, Snoozed and Working across projects and walk me through the highest-priority decision first."
+policy:
+  allow_implicit_invocation: false

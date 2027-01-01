@@ -60,6 +60,7 @@ test("version 5 resolves one fixed global baseline with target exceptions", () =
       "rename-threads",
       "sjskills",
       "storage-cleanup",
+      "triage-threads",
       "which-model"
     ]
   );
@@ -68,6 +69,7 @@ test("version 5 resolves one fixed global baseline with target exceptions", () =
   assert.deepEqual(entries.find((entry) => entry.name === "pdf-to-markdown").targets, [".agents", ".claude"]);
   assert.deepEqual(entries.find((entry) => entry.name === "rename-threads").targets, [".agents", ".claude"]);
   assert.deepEqual(entries.find((entry) => entry.name === "storage-cleanup").targets, [".agents", ".claude"]);
+  assert.deepEqual(entries.find((entry) => entry.name === "triage-threads").targets, [".agents", ".claude"]);
   assert.deepEqual(entries.find((entry) => entry.name === "which-model").targets, [".agents", ".claude"]);
   assert.ok(entries.every((entry) => entry.manager === "skills-cli" && entry.mode === "copy"));
 });

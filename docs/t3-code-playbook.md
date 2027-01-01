@@ -8,6 +8,7 @@ handles the work and verifies the result. No workflow command is needed.
 | My question | What to do |
 | --- | --- |
 | [Where do I start?](#starting-work) | Say what should work, how to tell and where to stop. Use the mini for development. [Reconnect from the MacBook](#changing-machines). |
+| [What should I handle first?](#what-should-i-handle-first) | Use `$triage-threads` to work through decisions across projects. Add what I'm focused on or how much time I have. |
 | [Continue, delegate, fork or start fresh?](#which-thread) | Keep the owner for the same result. Let it choose with [`$proceed`](#let-the-owner-choose) in `dev`. Use `/side` for a question, a fork for an alternative and a new thread for independent delivery. |
 | [What if tasks overlap?](#when-threads-overlap) | Let the owner check [Lineage and shared resources](#finding-related-work). Isolate writers. Ask for `$coordinate preview` only when several owners need untangling. |
 | [Can it build for days without me?](#long-runs) | Use `$long-run` with a goal and what finished means. A Lead builds on its own branch. A Monitor checks each milestone and decides for me, so they don't stop to ask. |
@@ -143,6 +144,26 @@ and the index. A PR adds a review and delivery step.** Choose them separately.
 | Two independent edits need to progress now | One writer per worktree. Give one thread the next update to the destination. |
 | Both edits touch the same contract, generated output or plan | Sequence the shared edit. Parallelize investigation, fixtures or review. Have one owner update shared files. |
 | B requires A | Finish the smallest stable part of A first. Give B that exact commit, or keep both in one thread as ordered commits. |
+
+### What should I handle first?
+
+In any T3 project or scratch session, use [`$triage-threads`](../skills/triage-threads/SKILL.md)
+in Codex or `/triage-threads` in Claude Code. It reviews Waiting, Snoozed
+and Working across projects and reachable machines. It puts shared
+decisions together, points to the owner and recommends one next step.
+
+> $triage-threads I have ten minutes. I'm preparing tomorrow's demo.
+
+That puts the demo first unless something else genuinely needs attention
+now. Without a focus, it uses recent requests, project goals and what a
+decision would unblock. Ask for `preview` for a ranked list without actions.
+
+Suppose two threads ask which dataset to show. A third already has my
+answer but still needs a presenter. The skill should ask about the
+presenter once. I can name one, ask it to send the decision to the demo
+owner, or say “next” to leave the threads as they are. To tidy up, I can
+say “Settle just the completed sample review.” The skill checks again
+before changing it and moves on to the next decision.
 
 ### Review unsettled threads
 
@@ -753,7 +774,7 @@ Check its installed skill version before relying on it.
 | Keep building for hours or days | Manual [`long-run`](#long-runs) starts a Lead and a read-only Monitor that decides for me. Add `preview` to read both briefs first. |
 | Understand or change code | `explore-repo` for upstream source, `modern-go` or `modern-rust` for version constraints. Ask directly for a local comparison. |
 | Decide what to delegate | Manual [`agent-readiness`](#can-a-fresh-session-run-this-project) chooses useful isolated checks. Add `inspect` for a read-only review. |
-| Review open threads | Manual [`coordinate`](#review-unsettled-threads) recommends cleanup. With [an explicit task](#when-threads-overlap) it can contact affected owners. |
+| Review open threads | [`triage-threads`](#what-should-i-handle-first) ranks decisions across projects. [`coordinate`](#review-unsettled-threads) reviews one project's ownership and cleanup. Both are manual. |
 | Research a dependency or explore a design | `context7-cli` for current library syntax, `impeccable` for interface alternatives. Keep private details out of queries. |
 | Integrate or deliver | `merge-branch` for actual Git integration or a dry plan, `github-pr` for PRs and feedback. Explicit `cleanup-branches` covers local and remote branches by default. Add `preview` for inspection only. |
 | Learn or reconcile documentation | Manual `teach-project` for a revision-specific lesson, `harmonize-docs changes` for affected docs. |

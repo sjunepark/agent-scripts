@@ -1,3 +1,23 @@
+# Choose the next T3 decision across projects (2027-01-01)
+
+- [Thread triage](skills/triage-threads/SKILL.md) is manual in both apps.
+  It ranks shared decisions, respects a time budget and rechecks targets
+  before acting. The existing project and single-thread commands keep
+  their original scope. A live read-only pass found the same decision in
+  several projects and a newer answer while the review was in progress.
+- Tried the [cases](skills/triage-threads/evals/evals.json) with disposable
+  project copies on this Mac. Codex CLI 0.180.0 (Astra high) and Claude
+  Code 2.1.358 (Opus 5.6, default effort) left a general question alone.
+  With entry hash prefix `a1660f94`, both refused to settle a mock FAQ
+  with a queued correction. Both settled only the approved clean FAQ and
+  read back the new state.
+- An early preview offered to send an answer. After clarifying preview
+  and fixing a disconnected test service, both hosts on `3da38fa5`
+  covered two pages and two snoozes, put the expiring reservation first,
+  returned to the user's focus and reported the offline laptop. Neither
+  sent a message or requested a decision. Real mutations and linked
+  machine actions remain untested.
+
 # Review interfaces before the user looks (2026-12-31)
 
 - Judging interfaces by hand held up most projects. The taste that repeats

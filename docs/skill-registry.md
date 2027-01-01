@@ -80,6 +80,10 @@ The baseline includes the manual [catch-up](../skills/catch-up/SKILL.md)
 in both apps. It works across code, research and engagement folders, including
 projects without a manifest. Keep it out of project profiles and direct lists.
 
+The manual [triage-threads](../skills/triage-threads/SKILL.md) belongs in
+the baseline for both apps so a single T3 session can review priorities
+across projects, including those without a manifest.
+
 The baseline installs [rename-threads](../skills/rename-threads/SKILL.md)
 for both apps. Sync globally on each machine before syncing projects that
 use `dev`. Project sync quarantines the redundant local copies. Review

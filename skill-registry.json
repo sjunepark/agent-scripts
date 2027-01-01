@@ -20,6 +20,7 @@
       "rename-threads",
       "sjskills",
       "storage-cleanup",
+      "triage-threads",
       "which-model"
     ]
   },
@@ -531,6 +532,12 @@
     },
     {
       "name": "tone",
+      "source": "agent-scripts",
+      "manager": "skills-cli",
+      "mode": "copy"
+    },
+    {
+      "name": "triage-threads",
       "source": "agent-scripts",
       "manager": "skills-cli",
       "mode": "copy"
